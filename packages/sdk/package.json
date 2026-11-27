@@ -1,0 +1,15 @@
+{
+  "name": "@nide/sdk",
+  "private": true,
+  "type": "module",
+  "description": "插件作者 API：插件唯一能看到的宿主入口",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*"
+  },
+  "sideEffects": false,
+  "dependencies": {
+    "@nide/core": "workspace:*",
+    "@nide/ui": "workspace:*"
+  }
+}

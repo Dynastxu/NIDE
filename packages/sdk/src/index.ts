@@ -1,0 +1,117 @@
+import type { WindowId } from '@nide/core/contracts/window.ts'
+
+/**
+ * 插件作者 API。
+ *
+ * 插件**只能**通过这里调宿主：拿不到 `host` 的实现，也没有任意 IPC 通道。
+ * 每次调用都会带上 `caller.pluginId`（由宿主侧的桥注入），宿主据此按插件的 manifest
+ * 判断权限（ADR 0015 / 0016 的依赖面收口也靠这条边界）。
+ *
+ * 这个包**不导出** Cordis 的上下文，也不导出任何 host 侧实现。
+ */
+
+/**
+ * preload 暴露在 `window.nideHost` 上的桥。
+ *
+ * 这是 preload 与 sdk 之间的约定；插件不应该直接碰它，而是用 {@link useHost}。
+ */
+export interface HostBridge {
+  /** host 的 port 是否已经挂上 */
+  available(): boolean
+  /** 调一个 host 方法 */
+  invoke<T = unknown>(namespace: string, method: string, ...args: unknown[]): Promise<T>
+}
+
+/** 建窗时注入的启动信息（首帧之前就确定，见 ADR 0017）。 */
+export interface BootInfo {
+  /** 本窗口的 id（窗口是注册的，见 ADR 0018） */
+  window: WindowId
+  /** 当前语言（BCP 47，例如 `zh-CN`） */
+  locale: string
+  /** 当前项目根的绝对路径；欢迎窗口为 `null` */
+  projectPath: string | null
+}
+
+declare global {
+  interface Window {
+    /** preload 注入的宿主桥；独立运行的页面里可能不存在 */
+    nideHost?: HostBridge
+    /** preload 注入的启动信息 */
+    __NIDE_BOOT__?: BootInfo
+  }
+}
+
+/** 宿主 API 门面。 */
+export interface HostApi {
+  /**
+   * host 是否可用。
+   *
+   * @returns port 已挂上时为 `true`
+   */
+  available(): boolean
+
+  /**
+   * 调一个宿主方法。
+   *
+   * @param namespace - 服务名，与 host 侧 `ctx.<name>` 对应（例如 `project`）
+   * @param method - 方法名（例如 `list`）
+   * @param args - 参数；会原样交给 host 的 handler
+   * @returns host 的返回值
+   * @throws {Error} 桥不存在、桥在调用期间断开、或 host 返回错误时
+   */
+  invoke<T = unknown>(namespace: string, method: string, ...args: unknown[]): Promise<T>
+}
+
+/**
+ * 取当前可用的宿主桥。
+ *
+ * @returns 桥；不在 Electron 里（例如单测）或 preload 未注入时为 `undefined`
+ */
+function bridge(): HostBridge | undefined {
+  return typeof window === 'undefined' ? undefined : window.nideHost
+}
+
+/**
+ * 取宿主 API 门面。
+ *
+ * **不是 React Hook**：可以在任何地方调用（组件里、事件回调里、模块顶层）。
+ * 每次调用都读一次全局桥，所以 host 重启后不需要重新获取。
+ *
+ * @returns 门面对象；桥不存在时 `available()` 为 `false`，`invoke` 会 reject
+ */
+export function useHost(): HostApi {
+  return {
+    available: () => bridge()?.available() ?? false,
+    invoke: <T>(namespace: string, method: string, ...args: unknown[]): Promise<T> => {
+      const current = bridge()
+      if (!current) return Promise.reject(new Error('host bridge is not available'))
+      return current.invoke<T>(namespace, method, ...args)
+    }
+  }
+}
+
+/**
+ * 读启动信息（窗口 id、语言、当前项目）。
+ *
+ * @returns 启动信息；不在窗口里运行时返回 `null`
+ */
+export function bootInfo(): BootInfo | null {
+  if (typeof window === 'undefined') return null
+  return window.__NIDE_BOOT__ ?? null
+}
+
+/**
+ * 当前窗口的 id。
+ *
+ * @returns 窗口 id；没有启动信息时返回 `'main'`（宁可画主窗口，也不要白屏）
+ */
+export function currentWindow(): WindowId {
+  return bootInfo()?.window ?? 'main'
+}
+
+/**
+ * 插件 UI 可以直接用的类型：模板与插槽内容。
+ *
+ * 只是转出，方便插件作者只依赖 `sdk` 一个包就能写界面（实现仍在 `ui`）。
+ */
+export type { Slots, SlotContent, TemplateComponent } from '@nide/ui/templates'
