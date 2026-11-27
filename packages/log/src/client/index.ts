@@ -32,17 +32,17 @@ export interface LogClientOptions {
  */
 export function createLogClientPlugin(options: LogClientOptions = {}): {
   name: string
+  /**
+   * 注册 console exporter；给了 `sink` 就再写一份出去。
+   *
+   * @param ctx - client 上下文
+   */
   apply: (ctx: LogClientContext) => void
 } {
   const level = options.level ?? 'info'
 
   return {
     name: 'nide:log:client',
-    /**
-     * 注册 console exporter；给了 `sink` 就再写一份出去。
-     *
-     * @param ctx - client 上下文
-     */
     apply(ctx: LogClientContext): void {
       ctx.logger.exporter(createConsoleExporter({ level }))
       if (options.sink) {

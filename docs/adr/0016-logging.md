@@ -34,17 +34,27 @@
 | 位置 | 用什么 | 做什么 |
 | --- | --- | --- |
 | `core` | 纯函数 | `LogLevel`、`formatLogLine(message)`（级别 + 时间 + scope + 文本） |
-| `log`（host 半） | Cordis 插件 | 装 console exporter + file exporter（`<userData>/logs/nide-YYYYMMDD.log`，保留 7 天）；提供 `ctx.log`（固定 scope 的薄封装） |
+| `log`（host 半） | Cordis 插件 | console exporter + 普通日志文件 + **crash 日志**；提供 `ctx.log` 的出口 |
 | `log`（client 半） | Cordis 插件 | console exporter + 把消息经 IPC 交给主进程写盘（渲染进程没有 fs） |
 | 主进程 | `core` 的 `formatLogLine` + 自己的写盘（约 20 行） | 主进程没有 Cordis 树，不能当插件；但格式化是共享的 |
-| `preferences` | 字段 | `logLevel`（默认 `info`）；`NIDE_LOG_LEVEL` 可在开发时覆盖 |
+| `preferences` | 字段 | `logLevel`（默认 `info`）；开发时 `NIDE_LOG_LEVEL` 覆盖 |
+
+### 落盘规则
+
+- **文件名用进程启动时间戳**，不是日期：`nide-YYYYMMDD-HHmmss.log`。按天分文件时，同一天
+  启动多次会把几次运行的日志混在一起，排障时分不清哪段属于哪次启动。
+- **crash 日志单独一个文件**：`crash-YYYYMMDD-HHmmss.log`，只收未捕获异常与未处理的
+  rejection（带完整堆栈）。混进普通日志会被 info/debug 淹没。
+- **按文件数保留**，不是按天数：默认各保留 20 个，`NIDE_LOG_KEEP` 可覆盖。按天保留在
+  "一天启动五十次"或"一周没打开"两种情况下都不合理。
+- 目录统一 `<userData>/logs/`；写盘失败一律吞掉并只警告一次，崩溃路径里不能再抛错。
 
 ### 规则
 
 - 业务代码只用 `ctx.log` / `ctx.logger`，**不许直接 `console.*`**（唯一例外：bootstrap
   在日志装好之前的失败路径）。
 - 日志里**不许打印密钥**；`secrets` 的返回值天然是掩码，但调用方仍要自觉。
-- 文件日志按天分文件，不引入轮转库；超过 7 天的删掉。
+- 根入口只导出平台中立的部分；`node:fs` 只能出现在 `@nide/log/host` 与 `@nide/log/crash`。
 
 ## 后果
 

@@ -15,6 +15,7 @@
       "@nide/log": ["./packages/log/src/index.ts"],
       "@nide/log/host": ["./packages/log/src/host/index.ts"],
       "@nide/log/client": ["./packages/log/src/client/index.ts"],
+      "@nide/log/crash": ["./packages/log/src/crash.ts"],
       "@nide/log/*": ["./packages/log/src/*"]
     }
   },

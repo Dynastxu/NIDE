@@ -7,49 +7,63 @@ import { renderLine, shouldEmit, type LogExporter, type LogMessageLike } from '.
 export interface FileExporterOptions {
   /** 日志目录；不存在会创建 */
   dir: string
+  /** 文件名前缀，默认 `nide`（crash 日志用 `crash`） */
+  prefix?: string
   /** 输出阈值，默认 `info` */
   level?: LogLevel
-  /** 保留天数，默认 7；更早的 `nide-YYYYMMDD.log` 会被删掉 */
-  keepDays?: number
-  /** 取当前时间（测试注入用），默认 `new Date()` */
-  now?: () => Date
+  /** 保留多少个文件，默认 20；超出后删最旧的 */
+  keepFiles?: number
+  /** 进程启动时间；文件名用它，默认 `new Date()` */
+  startedAt?: Date
 }
 
-/** 文件名形如 `nide-20261127.log`。 */
-const FILE_PATTERN = /^nide-(\d{8})\.log$/
+/** 文件 exporter，额外带一个"我写到哪个文件"的属性。 */
+export interface FileLogExporter extends LogExporter {
+  /** 本次启动对应的日志文件绝对路径 */
+  readonly path: string
+}
+
+/** 文件名形如 `nide-20261128-001430.log`（启动时间戳，精确到秒）。 */
+const FILE_PATTERN = /^([a-z0-9-]+)-(\d{8})-(\d{6})\.log$/
 
 /**
  * 创建文件 exporter。
  *
- * 行为：
- * - 按天分文件（`nide-YYYYMMDD.log`），追加写入；
- * - 首次写入前清理超过 `keepDays` 的文件；
- * - **写盘失败不抛错**：日志本身不能把应用搞崩，失败只在控制台警告一次。
+ * 关键决定：**文件名用进程启动时间戳，而不是日期**。按天分文件时，同一天启动多次会把
+ * 几次运行的日志混在一个文件里，排障时分不清哪段属于哪次启动。
  *
- * @param options - 目录、阈值、保留天数
- * @returns exporter
+ * 行为：
+ * - 每次启动一个文件：`<prefix>-YYYYMMDD-HHmmss.log`；
+ * - 只保留最近 `keepFiles` 个同前缀文件（按文件名里的时间排序），超出的删掉；
+ * - **写盘失败不抛错**：日志自己不能把应用搞崩，失败只警告一次。
+ *
+ * @param options - 目录、前缀、阈值、保留数量
+ * @returns exporter，附带本次日志文件路径
  */
-export function createFileExporter(options: FileExporterOptions): LogExporter {
+export function createFileExporter(options: FileExporterOptions): FileLogExporter {
+  const prefix = options.prefix ?? 'nide'
   const level = options.level ?? 'info'
-  const keepDays = options.keepDays ?? 7
-  const now = options.now ?? (() => new Date())
+  const keepFiles = Math.max(1, options.keepFiles ?? 20)
+  const filePath = path.join(options.dir, fileNameOf(prefix, options.startedAt ?? new Date()))
   let prepared = false
   let warned = false
 
   const ensureDir = (): void => {
     if (prepared) return
     fs.mkdirSync(options.dir, { recursive: true })
-    prune(options.dir, keepDays, now())
+    // 本次文件可能已经存在（同一秒重启），存在就不占额外名额
+    const budget = keepFiles - (fs.existsSync(filePath) ? 0 : 1)
+    pruneFiles(options.dir, prefix, Math.max(1, budget))
     prepared = true
   }
 
   return {
+    path: filePath,
     export(message: LogMessageLike): void {
       if (!shouldEmit(message, level)) return
       try {
         ensureDir()
-        const file = path.join(options.dir, fileNameOf(now()))
-        fs.appendFileSync(file, `${renderLine(message)}\n`, 'utf8')
+        fs.appendFileSync(filePath, `${renderLine(message)}\n`, 'utf8')
       } catch (error) {
         if (!warned) {
           warned = true
@@ -61,59 +75,57 @@ export function createFileExporter(options: FileExporterOptions): LogExporter {
 }
 
 /**
- * 当前日期对应的文件名。
+ * 启动时间戳对应的文件名。
  *
- * @param date - 时间
- * @returns `nide-YYYYMMDD.log`（本地时区）
+ * @param prefix - 前缀（`nide` / `crash`）
+ * @param date - 启动时间（本地时区）
+ * @returns `<prefix>-YYYYMMDD-HHmmss.log`
  */
-export function fileNameOf(date: Date): string {
-  const year = String(date.getFullYear())
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
-  return `nide-${year}${month}${day}.log`
+export function fileNameOf(prefix: string, date: Date): string {
+  const stamp = [String(date.getFullYear()), pad(date.getMonth() + 1), pad(date.getDate())].join('')
+  const clock = [pad(date.getHours()), pad(date.getMinutes()), pad(date.getSeconds())].join('')
+  return `${prefix}-${stamp}-${clock}.log`
 }
 
 /**
- * 删掉超过保留天数的日志文件。
+ * 两位补零。
  *
- * 只认 `nide-YYYYMMDD.log` 这一种名字；其它文件一律不动。
+ * @param value - 数字
+ * @returns 至少两位的字符串
+ */
+function pad(value: number): string {
+  return String(value).padStart(2, '0')
+}
+
+/**
+ * 只保留最近 `keepFiles` 个同前缀日志。
+ *
+ * 按文件名里的时间戳排序（名字本身可比较），删掉更早的；别的文件一律不动。
  *
  * @param dir - 日志目录
- * @param keepDays - 保留天数
- * @param today - 今天
+ * @param prefix - 前缀
+ * @param keepFiles - 保留数量
  * @returns 删掉的文件数
  */
-export function prune(dir: string, keepDays: number, today: Date): number {
-  let removed = 0
-  const cutoff = new Date(today.getFullYear(), today.getMonth(), today.getDate())
-  cutoff.setDate(cutoff.getDate() - keepDays)
-
+export function pruneFiles(dir: string, prefix: string, keepFiles: number): number {
+  const matched: string[] = []
   for (const name of fs.readdirSync(dir)) {
     const match = FILE_PATTERN.exec(name)
-    if (!match) continue
-    const date = parseCompactDate(match[1] as string)
-    if (!date || date >= cutoff) continue
+    if (match && match[1] === prefix) matched.push(name)
+  }
+
+  matched.sort()
+  const overflow = matched.length - keepFiles
+  if (overflow <= 0) return 0
+
+  let removed = 0
+  for (const name of matched.slice(0, overflow)) {
     try {
       fs.rmSync(path.join(dir, name), { force: true })
       removed += 1
     } catch {
-      // 删不掉就算了：下一次导出还会再试
+      // 删不掉就算了：下一次启动还会再试
     }
   }
   return removed
-}
-
-/**
- * `20261127` → `Date`（本地时区零点）。
- *
- * @param compact - 8 位日期
- * @returns 日期；格式不对时返回 `null`
- */
-function parseCompactDate(compact: string): Date | null {
-  if (compact.length !== 8) return null
-  const year = Number(compact.slice(0, 4))
-  const month = Number(compact.slice(4, 6))
-  const day = Number(compact.slice(6, 8))
-  if (!Number.isFinite(year) || !Number.isFinite(month) || !Number.isFinite(day)) return null
-  return new Date(year, month - 1, day)
 }

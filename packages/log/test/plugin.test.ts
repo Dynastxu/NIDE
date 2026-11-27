@@ -3,7 +3,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { LogExporter, LogMessageLike } from '@nide/log'
-import logHostPlugin, { type LogHostContext } from '@nide/log/host'
+import { createLogHostPlugin, type LogHostContext } from '@nide/log/host'
 import { createLogClientPlugin, type LogClientContext } from '@nide/log/client'
 
 /** 造一个只收集 exporter 的 logger。 */
@@ -39,13 +39,31 @@ describe('host 半', () => {
     const { logger, exporters } = fakeLogger()
     const ctx: LogHostContext = { logger, hostEnv: { userDataDir } }
 
-    logHostPlugin.apply(ctx)
+    createLogHostPlugin({ crashHandlers: false }).apply(ctx)
     expect(exporters).toHaveLength(2)
 
     for (const exporter of exporters) exporter.export(message('written'))
     const files = fs.readdirSync(path.join(userDataDir, 'logs'))
     expect(files).toHaveLength(1)
-    expect(files[0]).toMatch(/^nide-\d{8}\.log$/)
+    expect(files[0]).toMatch(/^nide-\d{8}-\d{6}\.log$/)
+  })
+
+  it('可以配置保留数量', () => {
+    const userDataDir = tempDir()
+    const logs = path.join(userDataDir, 'logs')
+    fs.mkdirSync(logs, { recursive: true })
+    for (const name of ['nide-20260101-000000.log', 'nide-20260102-000000.log']) {
+      fs.writeFileSync(path.join(logs, name), 'old\n', 'utf8')
+    }
+
+    const { logger, exporters } = fakeLogger()
+    createLogHostPlugin({ crashHandlers: false, keepFiles: 2 }).apply({
+      logger,
+      hostEnv: { userDataDir }
+    })
+    exporters[1]?.export(message('new'))
+
+    expect(fs.readdirSync(logs)).toHaveLength(2)
   })
 })
 
@@ -56,7 +74,7 @@ describe('client 半', () => {
     expect(exporters).toHaveLength(1)
   })
 
-  it('给了 sink 就多一个出口，内容带级别与来源', () => {
+  it('给了 sink 就多一个出口，内容与 core 格式一致', () => {
     const { logger, exporters } = fakeLogger()
     const lines: string[] = []
     createLogClientPlugin({ sink: (line) => lines.push(line) }).apply({ logger })

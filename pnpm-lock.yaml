@@ -239,6 +239,12 @@ importers:
 
   packages/core: {}
 
+  packages/log:
+    dependencies:
+      '@nide/core':
+        specifier: workspace:*
+        version: link:../core
+
   packages/sdk:
     dependencies:
       '@nide/core':

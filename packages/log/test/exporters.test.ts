@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import type { LogLevel } from '@nide/core/log/format.ts'
 import { createConsoleExporter, type LogMessageLike } from '@nide/log'
 // 文件 exporter 只给 host 用，故意不在根入口导出（见 AGENTS.md 第 2 条）
-import { createFileExporter } from '../src/exporters/file.ts'
+import { createFileExporter, fileNameOf, pruneFiles } from '../src/exporters/file.ts'
 
 /** 造一条消息。 */
 function message(type: LogLevel, text = 'hello'): LogMessageLike {
@@ -44,28 +44,58 @@ describe('console exporter', () => {
   })
 })
 
+describe('fileNameOf', () => {
+  it('用启动时间戳，精确到秒', () => {
+    expect(fileNameOf('nide', new Date(2026, 10, 28, 0, 14, 30))).toBe('nide-20261128-001430.log')
+    expect(fileNameOf('crash', new Date(2026, 0, 2, 3, 4, 5))).toBe('crash-20260102-030405.log')
+  })
+})
+
 describe('file exporter', () => {
-  it('按天写文件，一行一条', () => {
+  it('文件名是启动时间戳：同一天启动两次不会混在一个文件里', () => {
     const dir = tempDir()
-    const exporter = createFileExporter({ dir, now: () => new Date(2026, 10, 27, 10, 0, 0) })
+    const first = createFileExporter({ dir, startedAt: new Date(2026, 10, 28, 9, 0, 0) })
+    const second = createFileExporter({ dir, startedAt: new Date(2026, 10, 28, 21, 30, 0) })
+
+    first.export(message('info', 'morning'))
+    second.export(message('info', 'evening'))
+
+    expect(path.basename(first.path)).toBe('nide-20261128-090000.log')
+    expect(path.basename(second.path)).toBe('nide-20261128-213000.log')
+    expect(fs.readFileSync(first.path, 'utf8')).toContain('morning')
+    expect(fs.readFileSync(second.path, 'utf8')).toContain('evening')
+  })
+
+  it('一行一条', () => {
+    const dir = tempDir()
+    const exporter = createFileExporter({ dir, startedAt: new Date(2026, 10, 27, 10, 0, 0) })
 
     exporter.export(message('info', 'first'))
     exporter.export(message('warn', 'second'))
 
-    const content = fs.readFileSync(path.join(dir, 'nide-20261127.log'), 'utf8')
-    expect(content.trimEnd().split('\n')).toHaveLength(2)
-    expect(content).toContain('first')
+    const lines = fs.readFileSync(exporter.path, 'utf8').trimEnd().split('\n')
+    expect(lines).toHaveLength(2)
   })
 
-  it('超过保留天数的文件会被删掉', () => {
+  it('只保留最近 keepFiles 个同前缀文件', () => {
     const dir = tempDir()
-    const old = path.join(dir, 'nide-20200101.log')
-    fs.writeFileSync(old, 'old\n', 'utf8')
+    for (const name of [
+      'nide-20260101-000000.log',
+      'nide-20260102-000000.log',
+      'nide-20260103-000000.log'
+    ]) {
+      fs.writeFileSync(path.join(dir, name), 'old\n', 'utf8')
+    }
 
-    const exporter = createFileExporter({ dir, now: () => new Date(2026, 10, 27, 10, 0, 0) })
+    const exporter = createFileExporter({
+      dir,
+      keepFiles: 2,
+      startedAt: new Date(2026, 0, 4, 0, 0, 0)
+    })
     exporter.export(message('info'))
 
-    expect(fs.existsSync(old)).toBe(false)
+    const files = fs.readdirSync(dir).sort()
+    expect(files).toEqual(['nide-20260103-000000.log', 'nide-20260104-000000.log'])
   })
 
   it('其它文件不碰', () => {
@@ -73,7 +103,7 @@ describe('file exporter', () => {
     const other = path.join(dir, 'notes.txt')
     fs.writeFileSync(other, 'keep me\n', 'utf8')
 
-    const exporter = createFileExporter({ dir, now: () => new Date(2026, 10, 27, 10, 0, 0) })
+    const exporter = createFileExporter({ dir, startedAt: new Date(2026, 10, 27, 10, 0, 0) })
     exporter.export(message('info'))
 
     expect(fs.existsSync(other)).toBe(true)
@@ -81,8 +111,23 @@ describe('file exporter', () => {
 
   it('目录不存在时自动创建', () => {
     const dir = path.join(tempDir(), 'nested', 'logs')
-    const exporter = createFileExporter({ dir, now: () => new Date(2026, 10, 27, 10, 0, 0) })
+    const exporter = createFileExporter({ dir, startedAt: new Date(2026, 10, 27, 10, 0, 0) })
     exporter.export(message('info'))
-    expect(fs.existsSync(path.join(dir, 'nide-20261127.log'))).toBe(true)
+    expect(fs.existsSync(exporter.path)).toBe(true)
+  })
+
+  it('pruneFiles 只删同前缀', () => {
+    const dir = tempDir()
+    for (const name of [
+      'nide-20260101-000000.log',
+      'nide-20260102-000000.log',
+      'crash-20260101-000000.log'
+    ]) {
+      fs.writeFileSync(path.join(dir, name), 'x\n', 'utf8')
+    }
+    const removed = pruneFiles(dir, 'nide', 1)
+    expect(removed).toBe(1)
+    expect(fs.existsSync(path.join(dir, 'nide-20260101-000000.log'))).toBe(false)
+    expect(fs.existsSync(path.join(dir, 'crash-20260101-000000.log'))).toBe(true)
   })
 })
