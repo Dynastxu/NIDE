@@ -1,0 +1,29 @@
+{
+  /*
+   * Node 侧编译单元：能力包的 host 半、Electron 主进程 / preload、脚本、test/{core,host}。
+   * host 由 `node apps/desktop/src/host/index.ts` 直跑，所以跨包 import 必须写 `.ts` 后缀。
+   */
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "paths": {
+      "@nide/core": ["./packages/core/src/index.ts"],
+      "@nide/core/*": ["./packages/core/src/*"]
+    }
+  },
+  "include": [
+    "packages/*/src/host/**/*.ts",
+    "packages/*/*/src/host/**/*.ts",
+    "packages/core/src/**/*.ts",
+    "apps/desktop/src/main/**/*.ts",
+    "apps/desktop/src/host/**/*.ts",
+    "apps/desktop/src/preload/**/*.ts",
+    "scripts/**/*.mts",
+    /* host 单元的测试统一用 .ts（client 单元用 .tsx），见 AGENTS.md 的「交付节奏」 */
+    "packages/*/test/**/*.ts",
+    "packages/*/*/test/**/*.ts"
+  ]
+}

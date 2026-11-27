@@ -1,0 +1,17 @@
+{
+  /* 两个编译单元共用的部分。平台差异（module / lib / jsx）放在各自的 config 里。 */
+  "compilerOptions": {
+    "target": "ES2023",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    /* host 由 Node 直跑（类型剥离），相对导入带 `.ts`；两个单元都允许 */
+    "allowImportingTsExtensions": true,
+    "noEmit": true
+  },
+  "include": []
+}

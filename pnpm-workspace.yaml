@@ -1,0 +1,6 @@
+# 工作区：包可以任意深度（ADR 0011），apps 只有一层。
+packages:
+  - 'packages/**'
+  - 'apps/*'
+allowBuilds:
+  esbuild: true

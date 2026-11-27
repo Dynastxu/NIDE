@@ -1,0 +1,11 @@
+# 统一行尾：prettier 要求 LF，`.editorconfig` 也是 LF。
+# 不写这一行，Windows 上 core.autocrlf 会把工作区换成 CRLF，`pnpm format:check` 在干净检出里失败。
+* text=auto eol=lf
+
+# 二进制文件不参与行尾转换
+*.png binary
+*.jpg binary
+*.ico binary
+*.ttf binary
+*.woff binary
+*.woff2 binary

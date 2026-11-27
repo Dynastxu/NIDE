@@ -1,0 +1,35 @@
+{
+  /* 渲染进程编译单元：ui、sdk、core、能力包的 client 半、apps 的渲染进程、test/ui。 */
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "types": [],
+    "paths": {
+      "@nide/core": ["./packages/core/src/index.ts"],
+      "@nide/core/*": ["./packages/core/src/*"],
+      "@nide/ui": ["./packages/ui/src/index.ts"],
+      "@nide/ui/*": ["./packages/ui/src/*"],
+      "@nide/sdk": ["./packages/sdk/src/index.ts"],
+      "@nide/sdk/*": ["./packages/sdk/src/*"]
+    }
+  },
+  "include": [
+    "packages/core/src/**/*.ts",
+    "packages/ui/src/**/*.ts",
+    "packages/ui/src/**/*.tsx",
+    "packages/sdk/src/**/*.ts",
+    "packages/sdk/src/**/*.tsx",
+    "packages/*/src/client/**/*.ts",
+    "packages/*/src/client/**/*.tsx",
+    "packages/*/*/src/client/**/*.ts",
+    "packages/*/*/src/client/**/*.tsx",
+    "apps/desktop/src/renderer/src/**/*.ts",
+    "apps/desktop/src/renderer/src/**/*.tsx",
+    /* client 单元的测试统一用 .tsx（host 单元用 .ts），这样两条 glob 就能分开两个单元 */
+    "packages/*/test/**/*.tsx",
+    "packages/*/*/test/**/*.tsx"
+  ]
+}

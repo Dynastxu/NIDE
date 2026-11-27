@@ -1,0 +1,10 @@
+out
+dist
+coverage
+node_modules
+.nide-dev
+.nide-dist
+.tmp
+.pnpm-store
+pnpm-lock.yaml
+*.md
