@@ -1,0 +1,21 @@
+{
+  "name": "@nide/log",
+  "private": true,
+  "type": "module",
+  "description": "日志能力：控制台与文件 exporter；host 与渲染进程各半",
+  "exports": {
+    ".": "./src/index.ts",
+    "./host": "./src/host/index.ts",
+    "./client": "./src/client/index.ts",
+    "./*": "./src/*"
+  },
+  "nide": {
+    "host": "./src/host/index.ts",
+    "client": {
+      "entry": "./src/client/index.ts"
+    }
+  },
+  "dependencies": {
+    "@nide/core": "workspace:*"
+  }
+}

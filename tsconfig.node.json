@@ -11,7 +11,11 @@
     "types": ["node"],
     "paths": {
       "@nide/core": ["./packages/core/src/index.ts"],
-      "@nide/core/*": ["./packages/core/src/*"]
+      "@nide/core/*": ["./packages/core/src/*"],
+      "@nide/log": ["./packages/log/src/index.ts"],
+      "@nide/log/host": ["./packages/log/src/host/index.ts"],
+      "@nide/log/client": ["./packages/log/src/client/index.ts"],
+      "@nide/log/*": ["./packages/log/src/*"]
     }
   },
   "include": [

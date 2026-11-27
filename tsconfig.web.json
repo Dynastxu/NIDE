@@ -10,6 +10,9 @@
     "paths": {
       "@nide/core": ["./packages/core/src/index.ts"],
       "@nide/core/*": ["./packages/core/src/*"],
+      "@nide/log": ["./packages/log/src/index.ts"],
+      "@nide/log/client": ["./packages/log/src/client/index.ts"],
+      "@nide/log/*": ["./packages/log/src/*"],
       "@nide/ui": ["./packages/ui/src/index.ts"],
       "@nide/ui/*": ["./packages/ui/src/*"],
       "@nide/sdk": ["./packages/sdk/src/index.ts"],
