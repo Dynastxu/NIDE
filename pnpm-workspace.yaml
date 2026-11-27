@@ -4,3 +4,7 @@ packages:
   - 'apps/*'
 allowBuilds:
   esbuild: true
+minimumReleaseAgeExclude:
+  - '@es-joy/jsdoccomment@1.2.2'
+  - comment-parser@1.4.11
+  - eslint-plugin-jsdoc@65.5.7
