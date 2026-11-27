@@ -1,0 +1,11 @@
+{
+  "name": "@nide/core",
+  "private": true,
+  "type": "module",
+  "description": "跨进程形状与领域纯规则：三个进程唯一都能 import 的包",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*"
+  },
+  "sideEffects": false
+}
