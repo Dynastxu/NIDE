@@ -301,7 +301,10 @@ packages/<能力>/
 - 事件必须带自己的命名空间；核心事件在 `core` 里静态声明（ADR 0007）。
 - **第三方插件是同一个形状**，差别只有两点：装在 `userData/plugins`；UI 打成 IIFE
   bundle 由宿主注入（因为它进不了主 bundle）。安装时有一次信任确认。
-- 权限点是数据（`package.json` 的权限声明），由 `plugins` 能力展开并在 RPC 上拦。
+- **没有 `manifest.json`**：插件的 id / 权限 / 贡献点 / 后端入口都在 `package.json` 的
+  `nide.plugin` 里（ADR 0019）。Cordis 本身不需要任何元数据文件 —— 它只要求一个导出
+  `{ name, inject, apply }` 的模块。
+- 权限点是数据（`nide.plugin.permissions`），由 `plugins` 能力展开并在 RPC 上拦。
   沙箱排在 M7（ADR 0008），今天只保证三条缝：插件后端已在独立进程、权限点是数据、
   插件不持有裸 `ctx`。
 

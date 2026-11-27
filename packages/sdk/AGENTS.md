@@ -11,8 +11,8 @@
 
 1. 先问：**第三方插件需要它吗？** 不需要 → 放 `ui` 或窗口目录。
 2. 需要 → 在这里加方法，并在 host 侧对应 namespace 上加 handler。
-3. 权限：调用会自动带 `caller.pluginId`，host 的 `plugin-permissions` 按 manifest 判断。
-   加新能力时同步设计权限点（`manifest.permissions`）。
+3. 权限：调用会自动带 `caller.pluginId`，host 的 `plugins` 能力按 `nide.plugin.permissions` 判断。
+   加新能力时同步设计权限点（`nide.plugin.permissions`）。
 4. 补 `packages/sdk/test` 里的用法示例，保证 API 的形状能跑通。
 
 ## 检查
@@ -21,4 +21,5 @@
 pnpm typecheck
 pnpm vitest run packages/sdk
 ```
+
 
