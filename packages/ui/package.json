@@ -1,0 +1,15 @@
+{
+  "name": "@nide/ui",
+  "private": true,
+  "type": "module",
+  "description": "前端公共层：模板与插槽契约、插槽注册表、渲染器",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*"
+  },
+  "sideEffects": false,
+  "dependencies": {
+    "@nide/core": "workspace:*",
+    "react": "^19.3.1"
+  }
+}

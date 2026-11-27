@@ -1,0 +1,11 @@
+/**
+ * `@nide/ui` 的唯一入口。
+ *
+ * 子路径也可以直接引（`@nide/ui/templates`、`@nide/ui/slots`、`@nide/ui/kit/Button`）——
+ * `exports` 是 `./*`。这里再列一遍，是为了让"这个包到底有什么"在 IDE 里一眼可见。
+ */
+export * from './templates/index.ts'
+export * from './slots/index.ts'
+export * from './renderer/index.tsx'
+export { Button, type ButtonProps } from './kit/Button.tsx'
+export { Input, type InputProps } from './kit/Input.tsx'
