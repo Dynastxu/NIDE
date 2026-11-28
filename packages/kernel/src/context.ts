@@ -86,16 +86,43 @@ export interface NideContext extends Context {
 }
 
 /**
+ * 宿主服务的登记表。
+ *
+ * 能力包用**模块增强**往这里加自己的服务名，`HostPlugin.inject` 就能被检查：
+ *
+ * ```ts
+ * declare module '@nide/kernel/context' {
+ *   interface NideServices { project: true }
+ *   interface NideContext { project: ProjectService }
+ * }
+ * ```
+ *
+ * 为什么增强 kernel 而不是 `@deepseek-ai/cordis`：cordis 只应该被 kernel 一个包 import。
+ * 能力包只依赖 kernel，框架就换得动。
+ */
+export interface NideServices {
+  /** RPC 注册表（bootstrap 提供） */
+  rpc: true
+  /** 宿主环境（bootstrap 提供） */
+  hostEnv: true
+  /** 反向桥（bootstrap 提供） */
+  shell: true
+}
+
+/** 合法的 `inject` 名字：内置三个 + 能力包自己登记的。 */
+export type ServiceName = keyof NideServices
+
+/**
  * 宿主能力的插件形状。
  *
- * 与 Cordis 的插件对象一致，只是把 `apply` 的参数收窄成 {@link NideContext}，
- * 让能力包不用自己 cast。
+ * 与 Cordis 的插件对象一致，只是把 `apply` 的参数收窄成 {@link NideContext}、
+ * `inject` 收窄成 {@link ServiceName}，让能力包不用自己 cast。
  */
 export interface HostPlugin {
   /** 插件名，例如 `nide:project` */
   name: string
   /** 依赖的服务名；Cordis 等它们就绪后才调用 `apply` */
-  inject?: readonly string[]
+  inject?: readonly ServiceName[]
   /**
    * 挂载时调用。
    *
