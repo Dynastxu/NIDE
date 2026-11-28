@@ -1,6 +1,6 @@
 # ADR 0022 — 项目在磁盘上的形状
 
-- 状态：草案（7 个待确认问题见文末）
+- 状态：已采纳
 - 日期：2026-11-28
 
 ## 背景
@@ -8,8 +8,7 @@
 `project` 是**项目模型的所有者**：它管项目结构、配置、当前项目与最近列表。其它能力
 （`document` / `content` / `git`）从 `ctx.project` 拿分区路径，而不是自己拼。
 
-但 DESIGN 之前完全没写"一个小说项目在磁盘上长什么样"。这份 ADR 把它定下来，`project`
-包才能开始实现。
+DESIGN 之前没写"一个小说项目在磁盘上长什么样"。这份 ADR 把它定下来。
 
 ## 结论：目录树
 
@@ -27,9 +26,11 @@
   WRITING-STYLE.md   写作风格
 ```
 
-目录名与文件名**都可以被 `project.yaml` 覆盖**：上树只是初始化时生成的默认值。
+目录名与文件名**都可以被 `project.yaml` 覆盖**：上面只是初始化时生成的默认值。
 
-## 四个文件的形状
+`.nide/.gitignore` 只有一行 `config.yaml`——只忽略会话状态，别的都进版本库。
+
+## 文件的形状
 
 ### `.nide/project.yaml`：项目参数
 
@@ -42,38 +43,39 @@ writing_style: WRITING-STYLE.md
 ```
 
 - 所有路径**相对项目根**（不是相对 `.nide/`）。
-- 缺省键取默认值；值必须是字符串，且指向项目内的相对路径（绝对路径拒绝——项目被移动
+- 缺省键取默认值；值必须是字符串，且指向项目内的相对路径（**拒绝绝对路径**——项目被移动
   或换机器后，绝对路径指向别处）。
 
-### `.nide/config.yaml`：会话状态（进 `.gitignore`）
+### `.nide/config.yaml`：会话状态（git 忽略）
 
-小说无关、与"这台机器"相关的状态：最近打开的章节、视图状态等。**待确认内容**。
+小说无关、与"这台机器"相关的状态：
 
-### `.nide/.gitignore`
+- 最近打开的章节（相对项目根的路径）；
+- 视图状态（侧栏宽度、面板展开与否等，具体键由 `ui` 定）。
 
-初始化为：
-
-```
-config.yaml
-```
+改这份文件**不发** `project/config-changed` 事件（它不影响其它能力）。
 
 ### `chapter/`：章节，可嵌套
 
-目录可以有 `chapter.yaml` 声明"这一卷"：
+- 目录可以有 `chapter.yaml` 声明"这一卷"：
 
-```yaml
-# chapter/卷一/chapter.yaml
-name: 卷一
-id: J-1        # 用户自己起
-sort: 1        # 显示顺序按 sort 升序
-```
+  ```yaml
+  # chapter/卷一/chapter.yaml
+  name: 卷一
+  id: J-1        # 用户自己起
+  sort: 1        # 显示顺序按 sort 升序
+  ```
 
-```yaml
-# chapter/卷一/第一章.md
-```
+- **每章两个文件，同级**：正文 `第一章.md` + 元数据 `第一章.yaml`：
 
-- 目录可任意嵌套；`chapter.yaml` 可选（没有就不成卷，只是分组）。
-- **待确认**：正文文件是 `.md`，那 frontmatter 归谁解析（见问题 3/6）。
+  ```yaml
+  # chapter/卷一/第一章.yaml
+  name: 第一章
+  id: C-1        # 全项目唯一
+  sort: 1
+  ```
+
+  正文里**不放 frontmatter**：元数据全在 `.yaml` 里，`document` 只读 `.md`。
 
 ### `compendium/`：图鉴，可嵌套
 
@@ -89,12 +91,17 @@ field:
     type: int | '未知'
 ```
 
-- `field[].type` 是一套**小型类型表达式**：标量类型名（`str` / `int` / `float` /
-  `bool` / `date`）或带引号的字面量，用 `|` 组成联合。**待确认语法细节**（问题 5）。
+`field[].type` 先只支持**标量类型名 + 带引号字面量的联合**：
+
+- 标量名：`str` / `int` / `float` / `bool` / `date`；
+- 字面量：`'未知'`（带引号）；
+- `|` 连接，空格可有可无。
+
+数组（`str[]`）、嵌套对象、引用其它图鉴——**先不做**，等真需要时扩展（见"何时重看"）。
 
 ### `clue/`：线索，可嵌套
 
-一条线索一个 YAML 文件：
+一条线索一个 YAML：
 
 ```yaml
 # clue/伏笔/张癌.yaml
@@ -107,30 +114,16 @@ related:
     desc: 病历掉在地上，被发现了
 ```
 
-- `related[].id` 引用**章节 id**（`chapter.yaml` 的 `id`）。
-- `related[].desc` 是"这一章里它怎么体现的"。
+- `related[].id` 引用**章节 id**（`第一章.yaml` 的 `id`）。
+- 引用是**单向的**：只从线索指向章节；章节不列"本章埋了哪些线索"。
 
-## 解析与容错
+## 通用规则
 
-- **用 YAML 库**，不手写解析器（旧实现手写过一版"只认顶层标量"的最小 YAML；这份草案
-  里有嵌套数组，手写不划算）。选 `yaml`（eemeli，YAML 1.2，能给出行列位置）。
-- JSON 用内置 `JSON`（`projects.json`、`plugins.json`）。若"json 库"指的是 schema 校验，
-  再单独讨论（问题 7）。
+- **id 全项目唯一**（章节、卷、线索都用同一套 id 空间）。`sort` 缺失时按 `id` 兜底排序。
+- **解析用 `yaml` 库**（eemeli 的 `yaml`，YAML 1.2，带行列位置），不手写解析器。
+- **JSON 用内置 `JSON`**（`projects.json`、`plugins.json`）。需要 schema 校验时再引库。
 - **严格**：未知键、类型错、路径指向项目外 → 报错，并带 `文件:行:列`。
-- 单个文件坏掉不能让应用崩：`project.open` 返回失败原因，启动落到 `window-error`。
-
-## 待确认的问题
-
-1. **`config.yaml` 放什么**：最近打开的章节？侧栏宽度之类的视图状态？还是先留空？
-2. **`.nide/.gitignore` 除了 `config.yaml` 还要忽略什么**（比如导出物、临时文件）？
-3. **章节正文的命名**：`chapter/卷一/第一章.md` 就行，还是文件名就是章节名、正文里不再
-   需要 frontmatter？（frontmatter 归 `document` 解析，但格式要在本 ADR 定。）
-4. **id 的规则**：`id` 只在同级唯一，还是全项目唯一？（`clue.related` 要跨目录引用，
-   建议**全项目唯一**。）`sort` 缺失时按什么排？
-5. **`compendium` 的 type 语法**：`int | '未知'` 这个写法要支持到什么程度？是否允许
-   数组（`str[]`）、嵌套对象？
-6. **`clue` 与章节的引用方向**：只从线索指向章节，还是章节也可以列出"本章埋了哪些线索"？
-7. **"json 库"指什么**：内置 `JSON` 就够，还是要一个带 schema 校验的（zod / arktype）？
+- **单个文件坏掉不崩应用**：`project.open` 返回失败原因，启动落到 `window-error`。
 
 ## 后果
 
@@ -139,10 +132,11 @@ related:
 - `project` 依赖 `core`（格式类型 + 名字规则）、`host`（`ctx.host`）、`fs`、`yaml`。
 - **依赖规则要改**：能力包可以依赖库（`core` / `host` / `fs` / `yaml` / `ui` / `sdk`），
   能力包之间仍然禁止互相 import。
-- `document`（Markdown / frontmatter）与 `content`（章节树）都要从 `ctx.project` 拿根路径。
+- `document` 只读 `.md`（元数据在 `.yaml`），`content` 从 `ctx.project` 拿章节根与卷结构。
 
 ## 何时重看
 
-- 需要"一个项目里多本书"→ 根目录要多一层，`project.yaml` 的位置跟着变。
-- 章节正文不再是 Markdown（比如富文本 JSON）→ 本 ADR 的 `chapter` 段重写。
-- `compendium` 的类型表达式复杂到需要独立语法（引用其它图鉴、嵌套对象）→ 拆出格式 ADR。
+- 需要"一个项目里多本书"→ 根目录多一层，`project.yaml` 位置跟着变。
+- 章节正文不再是 Markdown（比如富文本 JSON）→ `chapter` 段重写。
+- `compendium` 需要数组 / 嵌套 / 跨图鉴引用 → 扩类型语法，或拆出格式 ADR。
+- 需要 `config.yaml` 之外的机器级状态（窗口位置等）→ 放 `preferences`，别塞进项目。

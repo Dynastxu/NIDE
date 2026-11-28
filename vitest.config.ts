@@ -21,7 +21,9 @@ export default defineConfig({
       { find: '@nide/ui', replacement: resolve(pkg('ui'), 'index.ts') },
       { find: '@nide/sdk', replacement: resolve(pkg('sdk'), 'index.ts') },
       { find: '@nide/log', replacement: resolve(pkg('log'), 'index.ts') },
-      { find: '@nide/host', replacement: resolve(pkg('host'), 'index.ts') }
+      { find: '@nide/host', replacement: resolve(pkg('host'), 'index.ts') },
+      { find: '@nide/fs', replacement: resolve(pkg('fs'), 'index.ts') },
+      { find: '@nide/yaml', replacement: resolve(pkg('yaml'), 'index.ts') }
     ]
   },
   // 与 tsconfig 的 `jsx: react-jsx` 保持一致；不然测试里的 .tsx 会按 classic JSX 编译

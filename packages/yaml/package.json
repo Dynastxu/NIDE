@@ -1,0 +1,14 @@
+{
+  "name": "@nide/yaml",
+  "private": true,
+  "type": "module",
+  "description": "YAML 解析与序列化（yaml 库的薄封装，失败带行列位置）",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*"
+  },
+  "sideEffects": false,
+  "dependencies": {
+    "yaml": "^2.9.1"
+  }
+}

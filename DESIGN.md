@@ -521,9 +521,9 @@ git log -S "asarUnpack" --oneline                # 考古某个决定
 <项目根>/
   .nide/
     project.yaml     项目参数（进版本库）：chapter / compendium / outline / agents / writing_style
-    config.yaml      会话状态（小说无关，git 忽略）
+    config.yaml      会话状态（最近章节 + 视图状态，git 忽略）
     .gitignore
-  chapter/           章节，可嵌套；目录里可有 chapter.yaml（name / id / sort）
+  chapter/           章节，可嵌套；目录可有 chapter.yaml（卷），每章 .md + 同级 .yaml
   compendium/        图鉴，可嵌套；目录里可有 compendium.yaml（name / field[]）
   clue/              线索，可嵌套；一条线索一个 YAML（name / desc / related[]）
   OUTLINE.md
@@ -535,4 +535,5 @@ git log -S "asarUnpack" --oneline                # 考古某个决定
 - `project` 包是这份格式的所有者：其它能力从 `ctx.project` 拿分区路径，不自己拼。
 - 解析用 `yaml` 库（ADR 0022），失败带 `文件:行:列`；单个文件坏掉不崩应用，启动落到
   `window-error`。
+
 

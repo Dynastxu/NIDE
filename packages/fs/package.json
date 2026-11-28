@@ -1,0 +1,11 @@
+{
+  "name": "@nide/fs",
+  "private": true,
+  "type": "module",
+  "description": "文件读写：读 JSON、原子写、建目录、追加行",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*"
+  },
+  "sideEffects": false
+}
