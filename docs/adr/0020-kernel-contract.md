@@ -50,14 +50,17 @@ bootstrap**（`apps/desktop/src/host/kernel/`）。谁创建 ctx、谁安装服�
 
 另外两条：
 
-- **增强目标是 kernel，不是 cordis**。`NideContext extends Context` 只导出类型；不往
-  `declare module '@deepseek-ai/cordis'` 里塞 `rpc`/`hostEnv`，否则渲染进程那棵树也会被
-  类型系统说成有 `rpc`（它没有）。
-- 能力包**不依赖 cordis**：它们只写一行
-  `declare module '@nide/kernel/context' { interface NideServices { project: ProjectService } }`
-  —— 这一行同时给出 `ctx.project` 的类型与 `inject: ['project']` 的合法性
-  （`NideContext` 继承 `NideServices`，`ServiceName = keyof NideServices`）。
-  于是 **cordis 只在一个包里出现**，将来换框架只改 kernel。
+- **cordis 是别名**：`pnpm-workspace.yaml` 的 catalog 写
+  `cordis: npm:@deepseek-ai/cordis@4.1.0`，代码一律 `import ... from 'cordis'`。
+  **换实现只改这一行**，所有包（含能力包）一行都不用动。
+- **增强目标是 `cordis` 的 `Context`**，能力包也用同一个目标增强自己的服务：
+  `declare module 'cordis' { interface Context { project: ProjectService } }`。
+- **`inject` 的校验放在 `HostPlugin` 里**：Cordis 自己的 `Plugin.inject` 是
+  `Inject<Dict>` = `(string|number)[]`，拼错不报错；`HostPlugin` 把它收窄成
+  `keyof Context`，于是 `inject: ['projectt']` 会被挡住，而增强过的 `project` 自动合法
+  —— **不需要再维护一份服务名表**。
+- 增强只在**引入了 kernel 的编译单元**里生效（host 侧）；渲染进程不依赖 kernel，
+  那棵树不会凭空多出 `rpc` / `hostEnv`。
 - `kernel` 是**库**不是插件：不导出 `apply`，不参与装配，不进 host 的 rows。
 
 ## 后果
@@ -74,4 +77,6 @@ bootstrap**（`apps/desktop/src/host/kernel/`）。谁创建 ctx、谁安装服�
   而不是让一个包同时服务两种入口。
 - Cordis 自己开始提供类型化的服务注册（不需要 `declare module`）→ 删掉增强，kernel 只剩
   `HostEnvironment` 这类纯接口。
+
+
 

@@ -181,6 +181,12 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+catalogs:
+  default:
+    cordis:
+      specifier: npm:@deepseek-ai/cordis@4.1.0
+      version: 4.1.0
+
 importers:
 
   .:
@@ -241,9 +247,9 @@ importers:
 
   packages/kernel:
     dependencies:
-      '@deepseek-ai/cordis':
-        specifier: 4.1.0
-        version: 4.1.0
+      cordis:
+        specifier: 'catalog:'
+        version: '@deepseek-ai/cordis@4.1.0'
 
   packages/log:
     dependencies:

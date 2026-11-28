@@ -2,6 +2,11 @@
 packages:
   - 'packages/**'
   - 'apps/*'
+
+# 依赖别名：代码里统一 import 'cordis'，换实现只改这一行（ADR 0020）。
+# 用 catalog 而不是每个包各写一遍 npm 别名，才有"唯一一处"。
+catalog:
+  cordis: 'npm:@deepseek-ai/cordis@4.1.0'
 allowBuilds:
   esbuild: true
 minimumReleaseAgeExclude:

@@ -1,14 +1,14 @@
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from 'cordis'
 
 /**
  * 宿主运行时的**契约**（ADR 0020）。
  *
- * 这里只有类型，没有任何实现：`RpcRegistry`、`ShellBridge`、MessagePort 协议都在
- * bootstrap（`apps/desktop/src/host/kernel/`）。能力包只依赖这里的接口。
+ * `cordis` 这个名字是别名（`pnpm-workspace.yaml` 的 catalog 指向
+ * `npm:@deepseek-ai/cordis@4.1.0`）。所以：
+ * - 换 cordis 实现 = 改 catalog 那一行，代码一行不用动；
+ * - 能力包 import 的也是 `cordis`，与 Cordis 文档一致。
  *
- * 为什么不把契约放进 `core`：`NideContext extends Context` 必须 import
- * `@deepseek-ai/cordis`，而 `core` 的规则是零依赖。为什么不放进 `apps`：能力包不许
- * import bootstrap（ADR 0009）。
+ * 这里只多两样东西：三个宿主专属的服务类型，和对 `Context` 的增强。
  */
 
 /** 宿主进程的运行环境，由 bootstrap 在启动时填好。 */
@@ -70,74 +70,55 @@ export interface ShellFacade {
 }
 
 /**
- * 宿主侧能力包拿到的 ctx。
+ * 给 Cordis 的 `Context` 补上三个宿主专属服务。
  *
- * 在 Cordis 的 `Context` 之上多了三样由 bootstrap 提供的东西。**它只是类型**：
- * 不在 `declare module '@deepseek-ai/cordis'` 里做全局增强，否则渲染进程那棵树也会被
- * 类型系统说成有 `rpc`（它没有）。能力包只增强**自己的**服务。
- */
-export interface NideContext extends Context {
-  /** RPC 注册表：服务把自己的方法暴露给渲染进程 */
-  rpc: RpcFacade
-  /** 宿主环境 */
-  hostEnv: HostEnvironment
-  /** 反向桥 */
-  shell: ShellFacade
-}
-
-/**
- * 宿主服务表：**名字与类型都放这里**，一处登记。
- *
- * 能力包用模块增强往里加自己的服务：
+ * 能力包增强**自己的**服务时也用同一个目标：
  *
  * ```ts
- * declare module '@nide/kernel/context' {
- *   interface NideServices { project: ProjectService }
+ * declare module 'cordis' {
+ *   interface Context { project: ProjectService }
  * }
  * ```
  *
- * 这一行同时给出两件事：
- * - `ctx.project` 的类型（{@link NideContext} 继承本接口）；
- * - `inject: ['project']` 的合法性（{@link ServiceName} = 本接口的键）。
- *
- * 为什么不增强 `@deepseek-ai/cordis` 的 `Context`：那样每个宿主能力都得 import cordis。
- * 增强这里之后，**cordis 只出现在 kernel 一个包里**，换框架只改这一处。
+ * 增强只对**引入了 kernel 的编译单元**生效（host 侧）；渲染进程不依赖 kernel，
+ * 所以它那棵树不会凭空多出 `rpc` / `hostEnv`。
  */
-export interface NideServices {
-  /** RPC 注册表（bootstrap 提供） */
-  rpc: RpcFacade
-  /** 宿主环境（bootstrap 提供） */
-  hostEnv: HostEnvironment
-  /** 反向桥（bootstrap 提供） */
-  shell: ShellFacade
+declare module 'cordis' {
+  interface Context {
+    /** RPC 注册表：服务把自己的方法暴露给渲染进程 */
+    rpc: RpcFacade
+    /** 宿主环境 */
+    hostEnv: HostEnvironment
+    /** 反向桥 */
+    shell: ShellFacade
+  }
 }
 
-/** 合法的 `inject` 名字：内置三个 + 能力包自己登记的。 */
-export type ServiceName = keyof NideServices
-
-/**
- * 宿主侧能力包拿到的 ctx。
- *
- * 在 Cordis 的 `Context` 之上叠加 {@link NideServices}。能力包只增强 `NideServices`，
- * 不需要 import cordis。
- */
-export interface NideContext extends Context, NideServices {}
+/** 宿主侧能力包拿到的 ctx（增强后的 `Context`，只是为了读起来直白）。 */
+export type NideContext = Context
 
 /**
  * 宿主能力的插件形状。
  *
- * 与 Cordis 的插件对象一致，只是把 `apply` 的参数收窄成 {@link NideContext}、
- * `inject` 收窄成 {@link ServiceName}，让能力包不用自己 cast。
+ * 为什么不直接用 Cordis 的 `Plugin`：它的 `inject?: Inject` 默认是
+ * `Inject<Dict>` → `(string | number)[]`，**拼错了不会报错**。这里把 `inject`
+ * 收窄成 `keyof Context`（增强后的），于是 `inject: ['projectt']` 会被类型挡住；
+ * 而 `project` 这类服务只要在 `declare module 'cordis'` 里增强过，就自动合法 ——
+ * 不需要再维护一份服务名表。
+ *
+ * 已知误报：`on` / `emit` / `logger` 这些 `Context` 成员也会被接受，但没人会
+ * 去 inject 它们；误报方向是"放过"，不会挡住正确写法。
  */
 export interface HostPlugin {
   /** 插件名，例如 `nide:project` */
   name: string
   /** 依赖的服务名；Cordis 等它们就绪后才调用 `apply` */
-  inject?: readonly ServiceName[]
+  inject?: (keyof Context & string)[]
   /**
    * 挂载时调用。
    *
    * @param ctx - 宿主上下文
+   * @param config - profile 行里给的配置（可选）
    */
-  apply(ctx: NideContext): void
+  apply(ctx: NideContext, config?: unknown): void
 }
