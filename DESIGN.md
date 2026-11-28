@@ -65,15 +65,17 @@ NIDE 是小说工程化 IDE：把一本书拆成结构化的工程（章节、�
 3. **库与 bootstrap 不是插件。** "一切皆插件"说的是**能力**。
 4. **内置与第三方没有区别**，只差装在哪（仓库 vs `userData`）与信任确认。
 
-三十个包 + 一个应用：
+三十二个包 + 一个应用：
 
 | 分组 | 包 | 侧 | 提供什么 |
 | --- | --- | --- | --- |
 | 库 | `core` | — | 跨进程形状 + 领域纯规则 + **生成的词条 key 类型** |
 | | `host` | host | 宿主运行时：环境路径 + RPC 注册表（`ctx.host`） |
+| | `fs` | host | 文件读写：`readJson` / `writeJsonAtomic` / `ensureDir` / `appendLine` |
+| | `yaml` | host | YAML 解析与序列化（`yaml` 库的薄封装） |
 | | `ui` | client | 模板 / 插槽契约、stores、渲染器 |
 | | `sdk` | client（内置与第三方） | 客户端桥：调宿主方法 |
-| 宿主能力 | `project` | host | `ctx.project`：`projects.json` |
+| 宿主能力 | `project` | host | `ctx.project`：项目模型（`project.yaml`、分区根路径、当前项目、最近列表） |
 | | `content` | host | `ctx.content`：文件树 / 章节 / 伏笔 / 图鉴 / 概述 |
 | | `config` | host | `ctx.config`：`.nide/config.yml` |
 | | `preferences` | host | `ctx.preferences`：用户级偏好（语言 / 主题 / 密度 / 日志级别） |
@@ -509,4 +511,28 @@ git log -S "asarUnpack" --oneline                # 考古某个决定
 
 
 
+
+
+## 14. 项目磁盘格式
+
+一个小说项目长这样（完整规则见 [ADR 0022](docs/adr/0022-project-disk-format.md)）：
+
+```
+<项目根>/
+  .nide/
+    project.yaml     项目参数（进版本库）：chapter / compendium / outline / agents / writing_style
+    config.yaml      会话状态（小说无关，git 忽略）
+    .gitignore
+  chapter/           章节，可嵌套；目录里可有 chapter.yaml（name / id / sort）
+  compendium/        图鉴，可嵌套；目录里可有 compendium.yaml（name / field[]）
+  clue/              线索，可嵌套；一条线索一个 YAML（name / desc / related[]）
+  OUTLINE.md
+  AGENTS.md
+  WRITING-STYLE.md
+```
+
+- `project.yaml` 里的路径**相对项目根**，拒绝绝对路径。
+- `project` 包是这份格式的所有者：其它能力从 `ctx.project` 拿分区路径，不自己拼。
+- 解析用 `yaml` 库（ADR 0022），失败带 `文件:行:列`；单个文件坏掉不崩应用，启动落到
+  `window-error`。
 
