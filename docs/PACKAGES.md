@@ -14,7 +14,7 @@
 | `core` | 跨进程形状 + 领域纯规则 + 生成的词条 key 类型 | 三个进程各写一份频道名与解析规则；改一处漏两处，且不报错 |
 | `host` | 宿主运行时：环境路径 + RPC 注册表（`ctx.host`） | 每个能力各算一遍路径、各开一条 IPC |
 | `ui` | 模板 / 插槽契约、stores、渲染器 | 每扇窗各写一套控件；"插槽只进模板"这条约束消失 |
-| `sdk` | 插件作者 API | 插件直接摸 `window.hostAPI`，权限与形状失控 |
+| `sdk` | 客户端桥：调宿主方法（内置与第三方共用） | client 代码直接摸 `window.hostAPI`，权限与形状失控 |
 
 ## 宿主能力（只跑在 host）
 
@@ -117,6 +117,7 @@
 - `rows.generated.ts` / `roster.generated.ts`：装配清单的生成物（ADR 0014），不是包。
 - 第三方插件：形状与上表的包完全一样，只是装在 `userData/plugins`，由 `plugins` 能力管理。
 - 每个包的 `test/` 目录：不是包，跟着它所在的编译单元（host 用 `.ts`，client 用 `.tsx`）。
+
 
 
 

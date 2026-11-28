@@ -33,7 +33,7 @@ packages/           一个包 = 一个能力 = 每个进程最多一个插件（
   core/             库：跨进程形状 + 领域纯规则（零依赖）
   host/             库：宿主运行时（环境路径 + RPC 注册表，ctx.host）
   ui/               库：模板与插槽契约、stores、渲染器
-  sdk/              库：插件作者 API
+  sdk/              库：客户端桥（调宿主方法，内置与第三方共用）
   project/ content/ config/ secrets/ plugin-backend/   宿主能力（只跑在 host）
   preferences/                                       用户级偏好（语言/主题/密度/日志级别）
   i18n/   theme/   metrics/                          三个变体轴（ADR 0012）
@@ -85,6 +85,7 @@ Electron 与 Cordis 的版本选择见 [ADR 0013](docs/adr/0013-toolchain-alignm
 ## 许可
 
 AGPL-3.0
+
 
 
 

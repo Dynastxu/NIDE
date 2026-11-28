@@ -92,8 +92,8 @@ pnpm build            # electron-vite（main / preload / renderer）
 
 ## 交付节奏
 
-- **一次交付一个包**，顺序：`core` → `ui` → `sdk` → `log` → `project` → `window-main` →
-  `apps/desktop`（M0 的六包一应用，见 ROADMAP）。每次交付说清四件事：
+- **一次交付一个包**，顺序：`core` → `ui` → `sdk` → `log` → `host` → `project` → `windows-launcher` →
+  `window-project` → `window-error` → `apps/desktop`（M0 的六包一应用，见 ROADMAP）。每次交付说清四件事：
   **加了哪些文件 / 这个包现在能做什么 / 怎么验证 / 还没做什么**。
 - 每个包交付时就要**可验证**：`pnpm typecheck` / `pnpm lint` / `pnpm test` 覆盖到它，
   不许攒到最后一起验。
@@ -157,3 +157,4 @@ git grep "关键字" main -- packages             # 在旧树里搜
 - 禁止把 `node:` / `electron` 拖进 `core` 与 `ui`。
 - 禁止在 `apps/desktop` 里写业务逻辑（读项目文件、解析章节这类事只能在 host）。
 - 禁止提交 `out/`、`dist/`、`node_modules`、`.nide-dev/`、`.nide-dist/`。
+

@@ -72,7 +72,7 @@ NIDE 是小说工程化 IDE：把一本书拆成结构化的工程（章节、�
 | 库 | `core` | — | 跨进程形状 + 领域纯规则 + **生成的词条 key 类型** |
 | | `host` | host | 宿主运行时：环境路径 + RPC 注册表（`ctx.host`） |
 | | `ui` | client | 模板 / 插槽契约、stores、渲染器 |
-| | `sdk` | client（给插件） | 插件 API |
+| | `sdk` | client（内置与第三方） | 客户端桥：调宿主方法 |
 | 宿主能力 | `project` | host | `ctx.project`：`projects.json` |
 | | `content` | host | `ctx.content`：文件树 / 章节 / 伏笔 / 图鉴 / 概述 |
 | | `config` | host | `ctx.config`：`.nide/config.yml` |
@@ -504,6 +504,7 @@ git log -S "asarUnpack" --oneline                # 考古某个决定
 ```
 
 具体决定了什么、为什么：[docs/adr](docs/adr)。
+
 
 
 
