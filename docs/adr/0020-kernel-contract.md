@@ -53,8 +53,11 @@ bootstrap**（`apps/desktop/src/host/kernel/`）。谁创建 ctx、谁安装服�
 - **增强目标是 kernel，不是 cordis**。`NideContext extends Context` 只导出类型；不往
   `declare module '@deepseek-ai/cordis'` 里塞 `rpc`/`hostEnv`，否则渲染进程那棵树也会被
   类型系统说成有 `rpc`（它没有）。
-- 能力包**不依赖 cordis**：它们在 `declare module '@nide/kernel/context'` 里登记自己的服务
-  （`NideServices`）并扩展 `NideContext`。于是 **cordis 只在一个包里出现**，将来换框架只改 kernel。
+- 能力包**不依赖 cordis**：它们只写一行
+  `declare module '@nide/kernel/context' { interface NideServices { project: ProjectService } }`
+  —— 这一行同时给出 `ctx.project` 的类型与 `inject: ['project']` 的合法性
+  （`NideContext` 继承 `NideServices`，`ServiceName = keyof NideServices`）。
+  于是 **cordis 只在一个包里出现**，将来换框架只改 kernel。
 - `kernel` 是**库**不是插件：不导出 `apply`，不参与装配，不进 host 的 rows。
 
 ## 后果
