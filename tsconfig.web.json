@@ -15,6 +15,8 @@
       "@nide/log/*": ["./packages/log/src/*"],
       "@nide/ui": ["./packages/ui/src/index.ts"],
       "@nide/ui/*": ["./packages/ui/src/*"],
+      "@nide/window-error": ["./packages/window-error/src/index.ts"],
+      "@nide/window-error/*": ["./packages/window-error/src/*"],
       "@nide/sdk": ["./packages/sdk/src/index.ts"],
       "@nide/sdk/*": ["./packages/sdk/src/*"]
     }
@@ -33,6 +35,9 @@
     "apps/desktop/src/renderer/src/**/*.tsx",
     /* client 单元的测试统一用 .tsx（host 单元用 .ts），这样两条 glob 就能分开两个单元 */
     "packages/*/test/**/*.tsx",
+    "packages/window-error/src/client/**/*.ts",
+    "packages/window-error/src/client/**/*.tsx",
+    "apps/desktop/src/preview/**/*.tsx",
     "packages/*/*/test/**/*.tsx"
   ]
 }

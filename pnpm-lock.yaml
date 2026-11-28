@@ -304,6 +304,18 @@ importers:
         specifier: ^19.3.1
         version: 19.3.1
 
+  packages/window-error:
+    dependencies:
+      '@nide/core':
+        specifier: workspace:*
+        version: link:../core
+      '@nide/windows-launcher':
+        specifier: workspace:*
+        version: link:../windows-launcher
+      cordis:
+        specifier: 'catalog:'
+        version: '@deepseek-ai/cordis@4.1.0'
+
   packages/windows-launcher:
     dependencies:
       '@nide/core':

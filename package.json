@@ -13,6 +13,7 @@
   "packageManager": "pnpm@12.23.0",
   "scripts": {
     "dev": "electron-vite dev",
+    "dev:preview": "vite --config apps/desktop/vite.preview.config.ts",
     "build": "electron-vite build",
     "host:dev": "node apps/desktop/src/host/index.ts --home .nide-dev",
     "host:dump": "node apps/desktop/src/host/index.ts --home .nide-dev --dump",

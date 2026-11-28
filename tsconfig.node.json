@@ -12,6 +12,8 @@
     "paths": {
       "@nide/core": ["./packages/core/src/index.ts"],
       "@nide/core/*": ["./packages/core/src/*"],
+      "@nide/window-error": ["./packages/window-error/src/index.ts"],
+      "@nide/window-error/*": ["./packages/window-error/src/*"],
       "@nide/windows-launcher": ["./packages/windows-launcher/src/index.ts"],
       "@nide/windows-launcher/*": ["./packages/windows-launcher/src/*"],
       "@nide/project": ["./packages/project/src/index.ts"],
@@ -36,10 +38,14 @@
     "packages/host/src/**/*.ts",
     "packages/project/src/**/*.ts",
     "packages/windows-launcher/src/**/*.ts",
+    "packages/window-error/src/descriptor.ts",
+    "packages/window-error/src/index.ts",
+    "packages/window-error/src/host/**/*.ts",
     "packages/fs/src/**/*.ts",
     "packages/yaml/src/**/*.ts",
     "apps/desktop/src/main/**/*.ts",
     "apps/desktop/src/host/**/*.ts",
+    "apps/desktop/vite.preview.config.ts",
     "apps/desktop/src/preload/**/*.ts",
     "scripts/**/*.mts",
     /* host 单元的测试统一用 .ts（client 单元用 .tsx），见 AGENTS.md 的「交付节奏」 */

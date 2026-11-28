@@ -1,0 +1,24 @@
+{
+  "name": "@nide/window-error",
+  "private": true,
+  "type": "module",
+  "description": "错误窗口：窗口缺失或启动失败时的兜底界面（必须存在）",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*"
+  },
+  "nide": {
+    "host": "./src/host/index.ts",
+    "client": {
+      "entry": "./src/client/index.ts",
+      "windowTypes": [
+        "window-error"
+      ]
+    }
+  },
+  "dependencies": {
+    "@nide/core": "workspace:*",
+    "@nide/windows-launcher": "workspace:*",
+    "cordis": "catalog:"
+  }
+}
