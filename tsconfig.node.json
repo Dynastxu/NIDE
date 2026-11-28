@@ -12,6 +12,8 @@
     "paths": {
       "@nide/core": ["./packages/core/src/index.ts"],
       "@nide/core/*": ["./packages/core/src/*"],
+      "@nide/kernel": ["./packages/kernel/src/index.ts"],
+      "@nide/kernel/*": ["./packages/kernel/src/*"],
       "@nide/log": ["./packages/log/src/index.ts"],
       "@nide/log/host": ["./packages/log/src/host/index.ts"],
       "@nide/log/client": ["./packages/log/src/client/index.ts"],
@@ -23,6 +25,7 @@
     "packages/*/src/host/**/*.ts",
     "packages/*/*/src/host/**/*.ts",
     "packages/core/src/**/*.ts",
+    "packages/kernel/src/**/*.ts",
     "apps/desktop/src/main/**/*.ts",
     "apps/desktop/src/host/**/*.ts",
     "apps/desktop/src/preload/**/*.ts",

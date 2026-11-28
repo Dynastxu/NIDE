@@ -17,18 +17,19 @@
 0009（包=插件）、0010（花名册）、0018（窗口注册）的骨架要在本阶段一起立起来 ——
 它们互相牵制，分两次做等于改两遍。
 
-**做什么**：工程可跑的最小闭环，只建**必要**的包（不一次建 31 个）。交付顺序固定，
+**做什么**：工程可跑的最小闭环，只建**必要**的包（不一次建 32 个）。交付顺序固定，
 一次一个：
 
 0. 工程脚手架（不是包）：根 `package.json`、`pnpm-workspace.yaml`、tsconfig ×3、
    eslint（含 `eslint-plugin-jsdoc`）、prettier、vitest、两个门禁脚本 ✅
-1. `core` ✅ 2. `ui` 3. `sdk` 4. `log` 5. `project` 6. `windows` 7. `windows-launcher`
+1. `core` ✅ 2. `ui` ✅ 3. `sdk` ✅ 4. `log` ✅ 5. `kernel` 6. `project` 6. `windows` 7. `windows-launcher`
 8. `window-main` 9. `window-error` 10. `apps/desktop`
 
 | 建什么 | 为什么是它 |
 | --- | --- |
 | `core` / `ui` / `sdk` | 三棵树都依赖底座；模板与插槽契约在 `ui` |
 | `log` | 三个进程从第一天就要日志；晚建等于到处 `console.log` 再回收 |
+| `kernel`（库） | 宿主运行时契约；`project` 起就要 `ctx.rpc` / `ctx.hostEnv` 的类型（ADR 0020） |
 | `project`（host） | 唯一需要的最小宿主能力：证明生成的清单能装、RPC 能通 |
 | `windows` / `windows-launcher`（host） | 启动时不写死窗口：注册表 + 规则函数（ADR 0018） |
 | `window-main` / `window-error`（双半） | 最小可启动组合：一扇正常窗口 + 一扇"缺窗口时"的错误窗口 |
@@ -189,4 +190,5 @@ Monaco 只在主窗口动态加载（欢迎/设置窗口不该付这份代价）
 - 插件沙箱隔离（第三方插件拿完整 Node 权限，安装时明确确认）；
 - 跨平台之外的系统集成（如 macOS 原生菜单以外的深度定制）；
 - 通用编辑器能力（LSP、调试器、终端）。需要时再单独立项，不塞进里程碑。
+
 

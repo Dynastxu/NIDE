@@ -65,11 +65,12 @@ NIDE 是小说工程化 IDE：把一本书拆成结构化的工程（章节、�
 3. **库与 bootstrap 不是插件。** "一切皆插件"说的是**能力**。
 4. **内置与第三方没有区别**，只差装在哪（仓库 vs `userData`）与信任确认。
 
-三十一个包 + 一个应用：
+三十二个包 + 一个应用：
 
 | 分组 | 包 | 侧 | 提供什么 |
 | --- | --- | --- | --- |
 | 库 | `core` | — | 跨进程形状 + 领域纯规则 + **生成的词条 key 类型** |
+| | `kernel` | host | 宿主运行时契约：`NideContext`、RPC 与反桥的**接口**（实现留在 bootstrap） |
 | | `ui` | client | 模板 / 插槽契约、stores、渲染器 |
 | | `sdk` | client（给插件） | 插件 API |
 | 宿主能力 | `project` | host | `ctx.project`：`projects.json` |
@@ -504,5 +505,6 @@ git log -S "asarUnpack" --oneline                # 考古某个决定
 ```
 
 具体决定了什么、为什么：[docs/adr](docs/adr)。
+
 
 
