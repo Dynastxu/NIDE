@@ -12,6 +12,8 @@
     "paths": {
       "@nide/core": ["./packages/core/src/index.ts"],
       "@nide/core/*": ["./packages/core/src/*"],
+      "@nide/project": ["./packages/project/src/index.ts"],
+      "@nide/project/*": ["./packages/project/src/*"],
       "@nide/fs": ["./packages/fs/src/index.ts"],
       "@nide/fs/*": ["./packages/fs/src/*"],
       "@nide/host": ["./packages/host/src/index.ts"],
@@ -30,6 +32,7 @@
     "packages/*/*/src/host/**/*.ts",
     "packages/core/src/**/*.ts",
     "packages/host/src/**/*.ts",
+    "packages/project/src/**/*.ts",
     "packages/fs/src/**/*.ts",
     "packages/yaml/src/**/*.ts",
     "apps/desktop/src/main/**/*.ts",

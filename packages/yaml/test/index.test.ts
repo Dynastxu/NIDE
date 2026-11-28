@@ -65,4 +65,3 @@ describe('stringifyYaml', () => {
     expect(result).toEqual({ ok: true, value })
   })
 })
-

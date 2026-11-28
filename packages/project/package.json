@@ -1,0 +1,20 @@
+{
+  "name": "@nide/project",
+  "private": true,
+  "type": "module",
+  "description": "项目模型：project.yaml 配置、当前项目与最近列表",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*"
+  },
+  "nide": {
+    "host": "./src/host/index.ts"
+  },
+  "dependencies": {
+    "@nide/core": "workspace:*",
+    "@nide/fs": "workspace:*",
+    "@nide/host": "workspace:*",
+    "@nide/yaml": "workspace:*",
+    "cordis": "catalog:"
+  }
+}
