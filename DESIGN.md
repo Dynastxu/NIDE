@@ -53,7 +53,7 @@ NIDE 是小说工程化 IDE：把一本书拆成结构化的工程（章节、�
 | 种类 | 是什么 | 导出插件吗 | 例子 |
 | --- | --- | --- | --- |
 | **库** | 被插件 import 的纯代码 | 否 | `core` `ui` `sdk` |
-| **能力** | 一个插件：提供 ctx 名字，或注册窗口 / 插槽 / 模板 | 是（每进程最多一个） | `project` `content` `git` `window-main` |
+| **能力** | 一个插件：提供 ctx 名字，或注册窗口 / 插槽 / 模板 | 是（每进程最多一个） | `project` `content` `git` `window-project` |
 | **Bootstrap** | 创建 ctx、加载清单、Electron 平台适配 | 否 | `apps/desktop` |
 
 **四条规则**（ADR 0009）：
@@ -65,12 +65,12 @@ NIDE 是小说工程化 IDE：把一本书拆成结构化的工程（章节、�
 3. **库与 bootstrap 不是插件。** "一切皆插件"说的是**能力**。
 4. **内置与第三方没有区别**，只差装在哪（仓库 vs `userData`）与信任确认。
 
-三十二个包 + 一个应用：
+三十个包 + 一个应用：
 
 | 分组 | 包 | 侧 | 提供什么 |
 | --- | --- | --- | --- |
 | 库 | `core` | — | 跨进程形状 + 领域纯规则 + **生成的词条 key 类型** |
-| | `kernel` | host | 宿主运行时契约：`NideContext`、RPC 与反桥的**接口**（实现留在 bootstrap） |
+| | `host` | host | 宿主运行时：环境路径 + RPC 注册表（`ctx.host`） |
 | | `ui` | client | 模板 / 插槽契约、stores、渲染器 |
 | | `sdk` | client（给插件） | 插件 API |
 | 宿主能力 | `project` | host | `ctx.project`：`projects.json` |
@@ -82,17 +82,16 @@ NIDE 是小说工程化 IDE：把一本书拆成结构化的工程（章节、�
 | | `metrics` | host | `ctx.metrics`：尺度 token 注册表 + 解析（**容器**） |
 | | `secrets` | host | `ctx.secrets`：密钥仓 |
 | | `plugin-backend` | host | 插件后端子进程的 fork / 握手 / 调用 |
-| | `windows` | host | `ctx.windows`：窗口注册表（`register` / `open` / `list`），描述符含 id 与尺寸 |
-| | `windows-launcher` | host | 启动规则：按 project 是否为空决定开哪扇窗；缺窗口时的回退在 `open` 里统一处理（ADR 0018） |
+| | `windows-launcher` | host | `ctx.windows`：窗口注册表（`register` / `open` / `list`）+ 启动规则（有项目 → `project`，否则 `welcome`） |
 | 变体（数据插件） | `i18n-zh-cn` `i18n-en-us` | host | 词条；`zh-cn` 是唯一真相源 |
 | | `theme-dark` `theme-light` | host | 配色 token 的值 |
 | | `metrics-compact` `metrics-comfortable` | host | 尺度 token 的值（间距 / 尺寸 / 圆角 / 字号） |
-| 双半 | `log` | host + client | `ctx.log`：控制台 + 文件 exporter；渲染进程转发主进程写盘（ADR 0016） |
+| 双半 | `log` | host + client | `ctx.logger`：控制台 + 文件 exporter；渲染进程转发主进程写盘（ADR 0016） |
 | | `ai-provider` | host + client | `ctx.aiProvider`：供应商注册表 + 流式请求；**唯一持有密钥**；client 半是供应商设置页 |
 | | `agent` | host + client | `ctx.agent`：回合 / 流式消费 / 工具；client 半是对话面板（ADR 0015） |
 | | `git` | host + client | `ctx.git` + 版本控制 / 提交视图 |
 | | `plugins` | host + client | `ctx.plugins`（清单 / 启停 / 贡献点 / 权限 / 存储）+ 插件管理界面 |
-| | `window-main` `window-welcome` `window-settings` `window-error` | host + client | host 半注册窗口描述符；client 半是窗口本体（错误窗口必须存在） |
+| | `window-project` `window-welcome` `window-error` | host + client | host 半注册窗口描述符；client 半是窗口本体（错误窗口必须存在） |
 | 客户端 | `editor` `explorer` | client | 编辑器 / 文件树的模板与 store |
 | 应用 | `apps/desktop` | 三进程 | bootstrap：建 ctx、加载清单、Electron 适配 |
 
@@ -210,7 +209,7 @@ RPC 帧（形状在 [packages/core/src/contracts/host-rpc.ts](packages/core/src/
 
 **反向桥（`ctx.shell`）**：host 里没有 Electron，但 `safeStorage`、`nativeTheme`、
 系统对话框只在主进程。host 通过 `ctx.shell.call('safeStorage.encrypt', [明文])` 请求，
-主进程执行后回包。桥在 [apps/desktop/src/host/kernel/shell.ts](apps/desktop/src/host/kernel/shell.ts)。
+主进程执行后回包。桥在 [apps/desktop/src/host/shell.ts](apps/desktop/src/host/shell.ts)。
 
 **为什么形状放在 `core` 而不是各写一份**：同一个字符串（频道名、参数前缀、错误码）
 只要两端各写一次，改的时候就会漏一边，症状是"不报错但界面不对"。`core` 是三个进程
@@ -418,7 +417,7 @@ const onChange = ctx.events.declare('plugin:demo/widget-changed', 'emit', (id: s
 - **namespace = 定义这段界面的包**，由 `package.json` 的 `nide.i18n.namespace` 声明
   （默认取包名去掉 `@nide/`）。`common.*` 保留给 `ui`；第三方插件强制 `plugin.<id>`。
 - **area = 场景**：`tooltip` / `menu` / `button` / `error` / `dialog`，可省略但同一功能内一致。
-- 例子：`editor.tooltip.save`、`window-main.menu.file.open`、`common.button.cancel`。
+- 例子：`editor.tooltip.save`、`window-project.menu.file.open`、`common.button.cancel`。
 
 按"定义者"而不是"场景"分，是因为键必须能回答**谁负责改它**：按场景分会让改一个提示变成
 全仓搜索。
@@ -505,6 +504,8 @@ git log -S "asarUnpack" --oneline                # 考古某个决定
 ```
 
 具体决定了什么、为什么：[docs/adr](docs/adr)。
+
+
 
 
 

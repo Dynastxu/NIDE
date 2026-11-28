@@ -18,7 +18,7 @@ src/
     index.ts            读清单 + 合并用户覆盖 → 建 ctx → 逐条 plugin → 常驻
     rows.generated.ts   生成物：内置能力的宿主入口清单（ADR 0014）
     boot.ts             建 Cordis 树、逐条 ctx.plugin、等激活
-    kernel/             ctx 扩展、RPC 注册表、事件注册表、反向桥
+    shell.ts            反向桥：host 调 Electron 主进程（safeStorage 等）
   preload/
     index.ts            桥：window.hostAPI / window.nideHost / window.__NIDE_BOOT__
   renderer/

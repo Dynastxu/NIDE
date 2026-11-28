@@ -3,7 +3,9 @@ import os from 'node:os'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { LogExporter, LogMessageLike } from '@nide/log'
-import { createLogHostPlugin, type LogHostContext } from '@nide/log/host'
+import type { Context } from 'cordis'
+import type { HostServices } from '@nide/host'
+import { createLogHostPlugin } from '@nide/log/host'
 import { createLogClientPlugin, type LogClientContext } from '@nide/log/client'
 
 /** 造一个只收集 exporter 的 logger。 */
@@ -16,6 +18,18 @@ function fakeLogger(): {
     logger: { exporter: (exporter) => exporters.push(exporter) },
     exporters
   }
+}
+
+/** 造一个最小的宿主上下文：只填 apply 会用到的字段。 */
+function hostContext(
+  logger: { exporter: (exporter: LogExporter) => void },
+  userDataDir: string
+): Context {
+  const host: HostServices = {
+    env: { home: '', profileDir: '', userDataDir, appRoot: '', isDev: false },
+    rpc: { register: () => {}, unregister: () => {} }
+  }
+  return { logger, host } as unknown as Context
 }
 
 const dirs: string[] = []
@@ -37,9 +51,7 @@ describe('host 半', () => {
   it('装上控制台与文件两个 exporter，文件落在 <userData>/logs', () => {
     const userDataDir = tempDir()
     const { logger, exporters } = fakeLogger()
-    const ctx: LogHostContext = { logger, hostEnv: { userDataDir } }
-
-    createLogHostPlugin({ crashHandlers: false }).apply(ctx)
+    createLogHostPlugin({ crashHandlers: false }).apply(hostContext(logger, userDataDir))
     expect(exporters).toHaveLength(2)
 
     for (const exporter of exporters) exporter.export(message('written'))
@@ -57,10 +69,9 @@ describe('host 半', () => {
     }
 
     const { logger, exporters } = fakeLogger()
-    createLogHostPlugin({ crashHandlers: false, keepFiles: 2 }).apply({
-      logger,
-      hostEnv: { userDataDir }
-    })
+    createLogHostPlugin({ crashHandlers: false, keepFiles: 2 }).apply(
+      hostContext(logger, userDataDir)
+    )
     exporters[1]?.export(message('new'))
 
     expect(fs.readdirSync(logs)).toHaveLength(2)

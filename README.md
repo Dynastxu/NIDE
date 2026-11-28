@@ -31,7 +31,7 @@ apps/
   desktop/          bootstrap：三个进程的入口、Electron 适配、两棵树的装配
 packages/           一个包 = 一个能力 = 每个进程最多一个插件（ADR 0009）
   core/             库：跨进程形状 + 领域纯规则（零依赖）
-  kernel/           库：宿主运行时契约（ctx 类型 / RPC / 反桥接口，无实现）
+  host/             库：宿主运行时（环境路径 + RPC 注册表，ctx.host）
   ui/               库：模板与插槽契约、stores、渲染器
   sdk/              库：插件作者 API
   project/ content/ config/ secrets/ plugin-backend/   宿主能力（只跑在 host）
@@ -42,18 +42,18 @@ packages/           一个包 = 一个能力 = 每个进程最多一个插件（
   log/                                               日志：控制台 + 文件 + 渲染进程转发
   ai-provider/ agent/                                供应商（唯一持有密钥） / 对话循环
   git/ plugins/                                      双半能力：host 半 + client 半
-  windows/ windows-launcher/                          窗口注册表 + 启动规则（ADR 0018）
-  window-main/ window-welcome/ window-settings/ window-error/   每扇窗一个包（host 半注册 + client 半界面）
+  windows-launcher/                                   窗口注册表 + 启动规则（ADR 0018）
+  window-project/ window-welcome/ window-error/       每扇窗一个包（host 半注册 + client 半界面）
   editor/ explorer/                                   功能（client 插件）
 docs/
   README.md         文档地图：哪份文件回答哪类问题
-  PACKAGES.md       32 个包各自干什么、提供什么、删了会怎样
+  PACKAGES.md       30 个包各自干什么、提供什么、删了会怎样
   ROADMAP.md        重建顺序（M0–M7）
   adr/              决定记录：为什么是这样
   <包>/test/         每个包自己的测试（host 单元用 .ts，client 单元用 .tsx）
 ```
 
-**32 个包 + 1 个应用，每个包一行**：见 [docs/PACKAGES.md](docs/PACKAGES.md)。包多是因为
+**30 个包 + 1 个应用，每个包一行**：见 [docs/PACKAGES.md](docs/PACKAGES.md)。包多是因为
 「一个包 = 一个能力 = 一个插件」；换来的是每个包的存在理由可以机械回答（导出哪个插件、
 提供哪个 ctx 名字），而不是靠散文解释。语言 / 主题 / 密度是三个**变体轴**：容器服务 +
 各自成包的变体数据。
@@ -62,7 +62,7 @@ docs/
 
 | 文档 | 回答的问题 |
 | --- | --- |
-| [DESIGN.md](DESIGN.md) | 系统现在是怎么组织的：三个进程、32 个包、怎么装配、怎么通信、变体与 token |
+| [DESIGN.md](DESIGN.md) | 系统现在是怎么组织的：三个进程、30 个包、怎么装配、怎么通信、变体与 token |
 | [AGENTS.md](AGENTS.md) | 在这里做事要守什么规矩（人也适用）、有哪些命令 |
 | [docs/PACKAGES.md](docs/PACKAGES.md) | 每个包干什么、依赖谁、删了会怎样 |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | 重建顺序与每个里程碑的验收 |
@@ -85,5 +85,6 @@ Electron 与 Cordis 的版本选择见 [ADR 0013](docs/adr/0013-toolchain-alignm
 ## 许可
 
 AGPL-3.0
+
 
 

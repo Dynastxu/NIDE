@@ -30,9 +30,8 @@
 
 ## 边界
 
-- 依赖：只有 `core`。**不 import cordis**：这里用结构化类型描述 `ctx.logger` /
-  `ctx.hostEnv`，运行时就是 Cordis 的 Context（第一个需要 `ctx.provide` 的宿主能力落地时
-  再统一成 `NideContext`）。
+- 依赖：`core`（格式化）、`@nide/host`（`ctx.host.env.userDataDir`）、`cordis`（`ctx.logger`
+  与 `Context` 类型）。
 - 不碰业务：不解析配置、不管偏好存哪（等 `preferences`）。
 - 日志里**不许打印密钥**。
 
@@ -44,3 +43,4 @@ import { createLogHostPlugin } from '@nide/log/host'
 import { createLogClientPlugin } from '@nide/log/client'
 import { createCrashLog, installCrashHandlers } from '@nide/log/crash'
 ```
+

@@ -1,0 +1,17 @@
+{
+  "name": "@nide/host",
+  "private": true,
+  "type": "module",
+  "description": "宿主运行时：环境路径与 RPC 注册表（所有宿主能力注入它）",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*"
+  },
+  "nide": {
+    "host": "./src/host/index.ts"
+  },
+  "dependencies": {
+    "@nide/core": "workspace:*",
+    "cordis": "catalog:"
+  }
+}

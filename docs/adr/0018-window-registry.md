@@ -15,23 +15,27 @@
 
 ## 结论
 
-### 1. 窗口由包注册，启动器只做决定
+### 1. 窗口由包注册，启动器同时是注册表
 
 | 包 | 侧 | 职责 |
 | --- | --- | --- |
-| `windows` | host | **注册表**：`ctx.windows.register(descriptor)` / `open(id)` / `list()`；描述符含 id 与尺寸 |
-| `windows-launcher` | host | **启动规则**：`inject: ['windows', 'project']`，按规则算出启动窗口 id，交给注册表打开 |
-| `window-main` / `window-welcome` / `window-settings` / `window-error` | host + client | host 半注册描述符；client 半是窗口本身 |
+| `windows-launcher` | host | **注册表 + 启动规则**：`ctx.windows.register(descriptor)` / `open(id)` / `list()`；启动时按 `project` 是否为空算出 id 再 `open` |
+| `window-project` / `window-welcome` / `window-error` | host + client | host 半注册描述符；client 半是窗口本身 |
 | 主进程 | bootstrap | **只执行描述符**：问 host 要"开哪个 + 多大"，然后建 `BrowserWindow`。不再有 `WINDOW_SPECS` |
+
+注册表与启动规则合成一个包（ADR 0021 之后定下的减包方向）：两件事紧邻——先注册、后启动，
+回退逻辑也在同一个包里，不用跨包传状态。
 
 启动规则（`windows-launcher`）：
 
 ```
-有打开过的项目 → 'main'
-没有           → 'welcome'
+有项目 → 'project'
+没有   → 'welcome'
 ```
 
 规则**只产出 id**，不检查它是否存在 —— 存在性由"打开时"统一处理（见下）。
+
+`window-settings` 暂不建：设置页属于 M1 的 `settings` 能力，届时再加一扇窗。
 
 ### 2. 只在打开时发现缺失：回退到错误窗口
 
@@ -59,14 +63,14 @@ open(id):
 ## 选项（为什么不是别的）
 
 1. **保持封闭联合 + 写死启动分支**：最少改动；但加窗口要改三处，且没有失败路径。
-2. **运行时注册表（host 的 `ctx.windows`）+ 启动器**：加窗口 = 加包 + 注册描述符；
+2. **运行时注册表 + 启动器（同一个包 `windows-launcher`）**：加窗口 = 加包 + 注册描述符；
    失败路径明确；主进程只执行描述符。**选它。**
 3. **主进程自己维护注册表**：主进程没有 Cordis 树，等于把注册逻辑塞回 bootstrap，
    又会离"一切皆插件"越来越远。
 
 ## 后果
 
-- 包数 +3：`windows`、`windows-launcher`、`window-error`。
+- 包数 +2：`windows-launcher`、`window-error`（注册表并进启动器，不再单独成包）。
 - 主进程变薄：`WINDOW_SPECS` 消失，只剩"问 host → 建窗 → 交 port"。
 - 加一扇窗 = 加一个包（host 半注册 + client 半实现）+ 跑一次花名册生成器；不改主进程、
   不改 `core`。
@@ -78,3 +82,4 @@ open(id):
 - 需要"第三方插件在运行时新增一扇窗" → 注册表已经支持，只需给 `sdk` 加一个
   `registerWindow`，并确认客户端 bundle 能加载那扇窗的 UI。
 - 错误窗口本身需要更丰富的能力（重试、打开日志目录）→ 它是普通窗口包，按需长大。
+

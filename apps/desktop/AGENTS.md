@@ -11,7 +11,7 @@
 4. **不 import 能力包。** host 侧能力按生成的清单动态 `import()`，client 侧能力按
    花名册动态 `import()`。窗口不 import 功能的具体模板（ADR 0009 / 0006）。
 5. **新窗口 = 新包** `packages/window-<名>`（声明 `nide.client.windowTypes`）+ 跑
-   `pnpm gen:client-roster` + 主进程 `WINDOW_SPECS` 加一项。窗口不是 app 的目录。
+   `pnpm gen:client-roster`。主进程**不写死窗口**（ADR 0018）：它只问 host 要描述符再建窗。
 
 ## preload 的约规
 
@@ -23,9 +23,10 @@
 
 - 启动顺序有理由（日志 → Monaco NLS → 词条 → 主题 → 视图），改动前先读
   `src/renderer/src/main.tsx` 顶部的注释。
-- 窗口形态已定：**三扇独立 `BrowserWindow`**（ADR 0017）。`window-*` 三个包，共用一个
-  HTML 入口，`additionalArguments` 带 `--nide-window=<种类>`；preload 同步读，异步读会闪一帧。
-- Monaco 只在主窗口动态 import；欢迎/设置窗口不该付这份代价。
+- 窗口形态已定：**独立 `BrowserWindow`**（ADR 0017）。`window-project` / `window-welcome` /
+  `window-error` 共用一个 HTML 入口，`additionalArguments` 带 `--nide-window=<id>`；
+  preload 同步读，异步读会闪一帧。
+- Monaco 只在 `window-project` 动态 import；欢迎/错误窗口不该付这份代价。
 
 ## 检查
 
@@ -34,3 +35,4 @@ pnpm dev
 pnpm typecheck
 pnpm build
 ```
+

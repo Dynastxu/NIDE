@@ -245,8 +245,11 @@ importers:
 
   packages/core: {}
 
-  packages/kernel:
+  packages/host:
     dependencies:
+      '@nide/core':
+        specifier: workspace:*
+        version: link:../core
       cordis:
         specifier: 'catalog:'
         version: '@deepseek-ai/cordis@4.1.0'
@@ -256,6 +259,12 @@ importers:
       '@nide/core':
         specifier: workspace:*
         version: link:../core
+      '@nide/host':
+        specifier: workspace:*
+        version: link:../host
+      cordis:
+        specifier: 'catalog:'
+        version: '@deepseek-ai/cordis@4.1.0'
 
   packages/sdk:
     dependencies:

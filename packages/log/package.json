@@ -17,6 +17,8 @@
     }
   },
   "dependencies": {
-    "@nide/core": "workspace:*"
+    "@nide/core": "workspace:*",
+    "@nide/host": "workspace:*",
+    "cordis": "catalog:"
   }
 }
