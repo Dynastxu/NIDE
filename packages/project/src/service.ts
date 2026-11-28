@@ -4,6 +4,7 @@ import { projectNameFromPath } from '@nide/core/domain/project.ts'
 import { parseYaml } from '@nide/yaml'
 import { DEFAULT_PROJECT_CONFIG, parseProjectConfig, type ProjectConfig } from './domain/config.ts'
 import { RecentProjectsStore, type ProjectRecord } from './domain/store.ts'
+import { scanProject, type ProjectScan } from './domain/structure.ts'
 
 /**
  * 项目服务：当前项目 + 最近列表 + 配置读取（ADR 0022）。
@@ -132,6 +133,18 @@ export class ProjectService {
     this.#current = { record, config: config.config }
     this.#deps.emit?.('project/opened', record)
     return { ok: true, project: record, config: config.config }
+  }
+
+  /**
+   * 扫描当前项目的结构（章节树 / 图鉴 / 线索）。
+   *
+   * 只读，不改盘；坏文件进 `errors`，不抛错。
+   *
+   * @returns 扫描结果；没有打开项目时为 `null`
+   */
+  scan(): ProjectScan | null {
+    if (!this.#current) return null
+    return scanProject(this.#current.record.path, this.#current.config)
   }
 
   /**

@@ -51,6 +51,7 @@ export const projectPlugin = {
       list: () => service.list(),
       current: () => service.current(),
       config: () => service.config(),
+      scan: () => service.scan(),
       open: (root: unknown) => service.open(typeof root === 'string' ? root : ''),
       close: () => {
         service.close()

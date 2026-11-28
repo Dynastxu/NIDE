@@ -5,5 +5,6 @@
  */
 export * from './domain/config.ts'
 export * from './domain/store.ts'
+export * from './domain/structure.ts'
 export * from './service.ts'
 export * from './host/index.ts'
