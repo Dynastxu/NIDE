@@ -1,0 +1,19 @@
+{
+  "name": "@nide/windows-launcher",
+  "private": true,
+  "type": "module",
+  "description": "窗口注册表 + 启动规则：决定开哪扇窗，缺窗口时回退错误窗口",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*"
+  },
+  "nide": {
+    "host": "./src/host/index.ts"
+  },
+  "dependencies": {
+    "@nide/core": "workspace:*",
+    "@nide/host": "workspace:*",
+    "@nide/project": "workspace:*",
+    "cordis": "catalog:"
+  }
+}

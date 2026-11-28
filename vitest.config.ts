@@ -22,6 +22,7 @@ export default defineConfig({
       { find: '@nide/sdk', replacement: resolve(pkg('sdk'), 'index.ts') },
       { find: '@nide/log', replacement: resolve(pkg('log'), 'index.ts') },
       { find: '@nide/host', replacement: resolve(pkg('host'), 'index.ts') },
+      { find: '@nide/windows-launcher', replacement: resolve(pkg('windows-launcher'), 'index.ts') },
       { find: '@nide/project', replacement: resolve(pkg('project'), 'index.ts') },
       { find: '@nide/fs', replacement: resolve(pkg('fs'), 'index.ts') },
       { find: '@nide/yaml', replacement: resolve(pkg('yaml'), 'index.ts') }
