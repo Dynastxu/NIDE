@@ -1,7 +1,8 @@
 import path from 'node:path'
 import process from 'node:process'
 import { app, BrowserWindow, utilityProcess } from 'electron'
-import { ERROR_WINDOW_ID, type WindowDescriptor } from '@nide/core/contracts/window.ts'
+import type { WindowDescriptor } from '@nide/core/contracts/window.ts'
+import { ERROR_WINDOW_DESCRIPTOR } from '@nide/window-error'
 import type { HostMessage } from '../host/index.ts'
 
 /**
@@ -15,15 +16,6 @@ import type { HostMessage } from '../host/index.ts'
 
 /** 开发态：electron-vite 会注入渲染进程的 dev server 地址。 */
 const isDev = !app.isPackaged
-
-/** 没有 host 时的兜底描述符（host 起不来才会用到）。 */
-const FALLBACK_DESCRIPTOR: WindowDescriptor = {
-  id: ERROR_WINDOW_ID,
-  width: 720,
-  height: 480,
-  minWidth: 520,
-  minHeight: 360
-}
 
 /**
  * 按描述符建一扇窗。
@@ -83,7 +75,10 @@ app.whenReady().then(() => {
   host.on('message', (message: HostMessage) => {
     if (message.type === 'ready') {
       if (message.plan.kind === 'fatal') {
-        createWindow(FALLBACK_DESCRIPTOR, `窗口 ${message.plan.missing} 没有注册，错误窗口也不可用`)
+        createWindow(
+          ERROR_WINDOW_DESCRIPTOR,
+          `窗口 ${message.plan.missing} 没有注册，错误窗口也不可用`
+        )
         return
       }
       // 回退到错误窗口时，把"缺的是哪扇"带过去，界面才能说清楚
@@ -93,15 +88,15 @@ app.whenReady().then(() => {
       return
     }
 
-    createWindow(FALLBACK_DESCRIPTOR, message.message)
+    createWindow(ERROR_WINDOW_DESCRIPTOR, message.message)
   })
 
   host.on('exit', (code) => {
-    if (code !== 0) createWindow(FALLBACK_DESCRIPTOR, `host 进程退出（code ${code}）`)
+    if (code !== 0) createWindow(ERROR_WINDOW_DESCRIPTOR, `host 进程退出（code ${code}）`)
   })
 
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow(FALLBACK_DESCRIPTOR)
+    if (BrowserWindow.getAllWindows().length === 0) createWindow(ERROR_WINDOW_DESCRIPTOR)
   })
 })
 

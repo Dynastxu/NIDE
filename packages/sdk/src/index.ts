@@ -24,8 +24,13 @@ export interface HostBridge {
 
 /** 建窗时注入的启动信息（首帧之前就确定，见 ADR 0017）。 */
 export interface BootInfo {
-  /** 本窗口的 id（窗口是注册的，见 ADR 0018） */
-  window: WindowId
+  /**
+   * 本窗口的 id（窗口是注册的，见 ADR 0018）。
+   *
+   * `null` 表示启动信息不完整（建窗时没带 `--nide-window=`）——那是装配 bug，
+   * 不要猜一个默认窗口。
+   */
+  window: WindowId | null
   /** 当前语言（BCP 47，例如 `zh-CN`） */
   locale: string
   /** 当前项目根的绝对路径；欢迎窗口为 `null` */
@@ -105,10 +110,11 @@ export function bootInfo(): BootInfo | null {
 /**
  * 当前窗口的 id。
  *
- * @returns 窗口 id；没有启动信息时返回 `'main'`（宁可画主窗口，也不要白屏）
+ * @returns 窗口 id；没有启动信息或启动信息不完整时返回 `null`
+ *   （不猜默认窗口——猜出来的 id 只会让排障更难）
  */
-export function currentWindow(): WindowId {
-  return bootInfo()?.window ?? 'main'
+export function currentWindow(): WindowId | null {
+  return bootInfo()?.window ?? null
 }
 
 /**

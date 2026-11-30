@@ -29,7 +29,8 @@ function readArg(argv: readonly string[], prefix: string): string | undefined {
 const reason = readArg(process.argv, REASON_ARG_PREFIX)
 
 contextBridge.exposeInMainWorld('__NIDE_BOOT__', {
-  window: readArg(process.argv, WINDOW_ARG_PREFIX) ?? 'window-error',
+  // 没有 `--nide-window=` 就是装配 bug：交给渲染壳报错，不要猜一个默认窗口
+  window: readArg(process.argv, WINDOW_ARG_PREFIX) ?? null,
   locale: 'zh-CN',
   projectPath: null,
   reason: reason ? decodeURIComponent(reason) : null

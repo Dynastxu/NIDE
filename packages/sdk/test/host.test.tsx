@@ -66,9 +66,9 @@ describe('启动信息', () => {
     expect(currentWindow()).toBe('settings')
   })
 
-  it('没有启动信息时回落到主窗口，而不是空值', () => {
+  it('没有启动信息时返回 null，不猜默认窗口', () => {
     fakeWindow()
     expect(bootInfo()).toBeNull()
-    expect(currentWindow()).toBe('main')
+    expect(currentWindow()).toBeNull()
   })
 })
