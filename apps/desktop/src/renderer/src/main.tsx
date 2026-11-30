@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import type { BootInfo } from '@nide/sdk'
 import { useWindowView, windowViews } from '@nide/ui'
 import { BUILTIN_WINDOW_VIEWS } from './roster.ts'
+import './styles/app.css'
 
 /**
  * 渲染进程的引导壳。
