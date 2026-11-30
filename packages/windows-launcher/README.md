@@ -28,6 +28,23 @@
 三类结果由 `core` 的 `WindowOpenPlan` 定义：`direct` / `fallback` / `fatal`。
 `fatal` 意味着连 `window-error` 都没注册——那是启动链路自己的 bug。
 
+## 启动窗口可被插件改写：`windows/startup`
+
+`windows.startup` 先算默认计划，再交给瀑布事件：
+
+```ts
+ctx.on('windows/startup', async (plan, next) => {
+  if (someCondition) return next({ kind: 'direct', window: welcomeDescriptor })
+  return next(plan)          // 放行
+  // 不调用 next() 就是否决：本次启动不建窗
+})
+```
+
+- **默认计划已经包含"缺窗口回退"**：监听器拿到的是最终要执行的计划（`direct` / `fallback`）。
+- 监听器可以改窗口、改尺寸，或直接返回一个新计划覆盖。
+- 没有监听器时，瀑布直接返回默认计划。
+- 这是启动路径上唯一的扩展点；`plan(id)`（用户点开某扇窗）暂不开放改写。
+
 ## 边界
 
 - 依赖：`core`（`WindowDescriptor` / `WindowOpenPlan` / `ERROR_WINDOW_ID`）、`host`（RPC）、

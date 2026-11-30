@@ -12,6 +12,22 @@ declare module 'cordis' {
   interface Context {
     windows: WindowsService
   }
+
+  interface Events {
+    /**
+     * 启动窗口的瀑布事件：插件可以改写最终打开的窗口。
+     *
+     * 参数是**默认计划**（`windows-launcher` 按"有项目 → project，否则 welcome"算出来的）
+     * 与 `next` 延续。监听器可以：
+     * - 直接 `return next(plan)` 放行（可先改 `plan`）；
+     * - 不调用 `next` → 否决，本次启动不建窗（例如"等插件加载完再决定"）；
+     * - 直接返回一个新计划 → 覆盖（不再调用 `next`）。
+     */
+    'windows/startup'(
+      plan: WindowOpenPlan,
+      next: (plan: WindowOpenPlan) => Promise<WindowOpenPlan>
+    ): Promise<WindowOpenPlan>
+  }
 }
 
 /**
@@ -33,8 +49,15 @@ export const windowsLauncherPlugin = {
     ctx.provide('windows', service)
 
     ctx.host.rpc.register('windows', {
-      /** 启动时开哪扇（主进程在 window-ready 之前调用） */
-      startup: (): WindowOpenPlan => service.startup(ctx.project.current() !== null),
+      /**
+       * 启动时开哪扇（主进程在 window-ready 之前调用）。
+       *
+       * 先算默认计划，再交给 `windows/startup` 瀑布事件；没有监听器时就是默认计划。
+       */
+      startup: async (): Promise<WindowOpenPlan> => {
+        const base = service.startup(ctx.project.current() !== null)
+        return ctx.waterfall('windows/startup', base, async (plan: WindowOpenPlan) => plan)
+      },
       /** 按 id 开一扇（用户点"设置"这类） */
       plan: (id: unknown): WindowOpenPlan => service.plan(typeof id === 'string' ? id : ''),
       /** 已注册的窗口（排障用） */
