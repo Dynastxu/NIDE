@@ -30,6 +30,8 @@ export interface BootInfo {
   locale: string
   /** 当前项目根的绝对路径；欢迎窗口为 `null` */
   projectPath: string | null
+  /** 启动失败的原因（错误窗口显示）；正常启动为 `null` */
+  reason?: string | null
 }
 
 declare global {

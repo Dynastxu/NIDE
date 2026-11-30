@@ -5,23 +5,6 @@
 它不做能力：不读项目文件、不解析章节、不注册窗口根。能力都在 `packages/<能力>` 里，
 由两棵树装配进来（ADR 0009）。
 
-## 窗口预览（不需要 Electron）
-
-```bash
-pnpm dev:preview
-```
-
-打开 `http://localhost:5173/preview.html`。查询参数：
-
-| 参数 | 作用 |
-| --- | --- |
-| `window` | 要预览哪扇窗（现在只有 `window-error`） |
-| `missing` | 错误窗口显示的"哪个窗口没找到" |
-| `reason` | 失败原因 |
-
-它把窗口的 client 半直接渲染在浏览器里，跳过了主进程 / preload / 客户端树 —— 窗口界面
-写完就能看，不用等整条链路接通。
-
 ## 目录
 
 ```
@@ -62,4 +45,5 @@ src/
 | 主进程 | `src/main/index.ts` | Electron（根 `package.json` 的 `main`） |
 | host | `src/host/index.ts` | 主进程 `utilityProcess.fork` |
 | 渲染进程 | `src/renderer/index.html` → `src/renderer/src/main.tsx` | 主进程建窗加载 |
+
 

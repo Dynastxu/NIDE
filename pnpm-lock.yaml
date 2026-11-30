@@ -239,9 +239,52 @@ importers:
       vite:
         specifier: ^7.3.8
         version: 7.3.8(@types/node@24.19.4)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1)
+      vite-plugin-react-click-to-component:
+        specifier: ^4.3.0
+        version: 4.3.0(react@19.3.1)(vite@7.3.8(@types/node@24.19.4)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1))
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1))
+
+  apps/desktop:
+    dependencies:
+      '@nide/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@nide/host':
+        specifier: workspace:*
+        version: link:../../packages/host
+      '@nide/log':
+        specifier: workspace:*
+        version: link:../../packages/log
+      '@nide/project':
+        specifier: workspace:*
+        version: link:../../packages/project
+      '@nide/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
+      '@nide/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      '@nide/window-error':
+        specifier: workspace:*
+        version: link:../../packages/window-error
+      '@nide/windows-launcher':
+        specifier: workspace:*
+        version: link:../../packages/windows-launcher
+      cordis:
+        specifier: 'catalog:'
+        version: '@deepseek-ai/cordis@4.1.0'
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      electron:
+        specifier: ^44.11.6
+        version: 44.11.6
 
   packages/core: {}
 
@@ -1857,6 +1900,12 @@ packages:
   uri-js@4.4.1:
     resolution: {integrity: sha512-7rKUyy33Q1yc98pQ1DAmLtwX109F7TIfWlW1Ydo8Wl1ii1SeHieeh0HHfPeL2fMXK6z0s8ecKs9frCuLJvndBg==}
 
+  vite-plugin-react-click-to-component@4.3.0:
+    resolution: {integrity: sha512-DMi9wVGM4Y9LmbRJLrX6cL/BIedluHP2PtRIefhZPi9YMxjBMc/75yMe+ih2vGqVem6+9E2MKARIb12gS9jFMg==}
+    peerDependencies:
+      react: ^18.3.1 || ^19.0.0
+      vite: ^7 || ^8
+
   vite@7.3.8:
     resolution: {integrity: sha512-3tTi78MAKhVk9h+YZVXMQ8POmneJuE97QUPAWtJghHzhH7BAyiqQOC2KZh1DWOsu/USB2cRXhznPByaabvYXfw==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -3311,6 +3360,11 @@ snapshots:
   uri-js@4.4.1:
     dependencies:
       punycode: 2.3.1
+
+  vite-plugin-react-click-to-component@4.3.0(react@19.3.1)(vite@7.3.8(@types/node@24.19.4)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1)):
+    dependencies:
+      react: 19.3.1
+      vite: 7.3.8(@types/node@24.19.4)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1)
 
   vite@7.3.8(@types/node@24.19.4)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1):
     dependencies:
