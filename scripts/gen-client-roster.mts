@@ -128,7 +128,7 @@ function render(entries: readonly WindowEntry[]): string {
 import type { WindowView } from './roster.types.ts'
 ${imports}
 
-export const CLIENT_WINDOWS: Readonly<Record<string, WindowView>> = {
+export const BUILTIN_WINDOW_VIEWS: Readonly<Record<string, WindowView>> = {
 ${rows}
 }
 `

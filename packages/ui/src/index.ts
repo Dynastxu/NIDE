@@ -7,5 +7,6 @@
 export * from './templates/index.ts'
 export * from './slots/index.ts'
 export * from './renderer/index.tsx'
+export * from './window-views/index.ts'
 export { Button, type ButtonProps } from './kit/Button.tsx'
 export { Input, type InputProps } from './kit/Input.tsx'

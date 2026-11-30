@@ -1,9 +1,7 @@
-import type { ReactElement } from 'react'
-
 /**
- * 一个窗口的界面组件。
+ * 窗口视图的类型：直接复用 `@nide/ui` 的 `WindowView`。
  *
- * 参数只有启动信息里与界面有关的部分；窗口要读别的东西（项目、设置）应该走
- * `@nide/sdk` 调宿主，而不是让壳注入。
+ * 保留这个文件是为了让生成物只依赖一个稳定的相对路径（`./roster.types.ts`），
+ * 以后视图类型换位置时只改这里。
  */
-export type WindowView = (props: { reason: string | null }) => ReactElement | null
+export type { WindowView } from '@nide/ui'

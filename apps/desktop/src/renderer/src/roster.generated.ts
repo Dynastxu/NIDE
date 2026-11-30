@@ -3,6 +3,6 @@
 import type { WindowView } from './roster.types.ts'
 import ViewWindowError from '@nide/window-error/client'
 
-export const CLIENT_WINDOWS: Readonly<Record<string, WindowView>> = {
+export const BUILTIN_WINDOW_VIEWS: Readonly<Record<string, WindowView>> = {
   'window-error': ViewWindowError
 }
