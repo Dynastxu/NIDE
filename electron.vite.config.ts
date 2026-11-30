@@ -1,6 +1,7 @@
 import { resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'electron-vite'
+import { reactClickToComponent } from 'vite-plugin-react-click-to-component'
 
 /**
  * electron-vite 配置：main / preload / renderer 三个构建目标。
@@ -64,7 +65,8 @@ export default defineConfig({
   renderer: {
     root: 'apps/desktop/src/renderer',
     resolve: { alias },
-    plugins: [react()],
+    // 第二个插件只在 dev server 生效：Option + 右键打开组件源码（生产构建不会注入）
+    plugins: [react(), reactClickToComponent()],
     build: {
       outDir: '../../out/renderer',
       rollupOptions: { input: resolve('apps/desktop/src/renderer/index.html') }

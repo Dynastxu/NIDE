@@ -1,6 +1,6 @@
 import path from 'node:path'
 import process from 'node:process'
-import { app, BrowserWindow, utilityProcess } from 'electron'
+import { app, BrowserWindow, Menu, utilityProcess } from 'electron'
 import type { WindowDescriptor } from '@nide/core/contracts/window.ts'
 import { ERROR_WINDOW_DESCRIPTOR } from '@nide/window-error'
 import type { HostMessage } from '../host/index.ts'
@@ -70,6 +70,10 @@ function forkHost(): Electron.UtilityProcess {
 }
 
 app.whenReady().then(() => {
+  // 默认菜单栏（File / Edit / View / Window）是 Electron 自带的，不是我们的 UI；
+  // 菜单由窗口自己按需画，这里先整个去掉
+  Menu.setApplicationMenu(null)
+
   const host = forkHost()
 
   host.on('message', (message: HostMessage) => {
