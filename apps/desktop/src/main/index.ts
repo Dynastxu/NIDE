@@ -1,9 +1,14 @@
 import path from 'node:path'
 import process from 'node:process'
-import { app, BrowserWindow, Menu, MessageChannelMain, utilityProcess } from 'electron'
+import { app, BrowserWindow, ipcMain, Menu, MessageChannelMain, utilityProcess } from 'electron'
 import type { MessagePortMain } from 'electron'
 import { HOST_PORT_CHANNEL } from '@nide/core/contracts/host-rpc.ts'
-import type { WindowDescriptor } from '@nide/core/contracts/window.ts'
+import {
+  WINDOW_CHANNELS,
+  type WindowAction,
+  type WindowDescriptor,
+  type WindowState
+} from '@nide/core/contracts/window.ts'
 import { ERROR_WINDOW_DESCRIPTOR } from '@nide/window-error'
 import type { HostMessage } from '../host/index.ts'
 
@@ -34,6 +39,8 @@ function createWindow(descriptor: WindowDescriptor, reason?: string, port?: Mess
     minWidth: descriptor.minWidth,
     minHeight: descriptor.minHeight,
     show: false,
+    // 自绘标题栏（ADR 0017）：系统边框与按钮都不要
+    frame: false,
     backgroundColor: '#1b1b1f',
     webPreferences: {
       preload: path.join(__dirname, '../preload/index.cjs'),
@@ -46,6 +53,20 @@ function createWindow(descriptor: WindowDescriptor, reason?: string, port?: Mess
       ]
     }
   })
+
+  /**
+   * 把窗口状态推给渲染进程（最大化按钮的图标要用）。
+   */
+  const sendState = (): void => {
+    if (window.isDestroyed()) return
+    const state: WindowState = { maximized: window.isMaximized(), focused: window.isFocused() }
+    window.webContents.send(WINDOW_CHANNELS.stateChanged, state)
+  }
+
+  window.on('maximize', sendState)
+  window.on('unmaximize', sendState)
+  window.on('focus', sendState)
+  window.on('blur', sendState)
 
   window.once('ready-to-show', () => window.show())
 
@@ -83,6 +104,17 @@ app.whenReady().then(() => {
   // 默认菜单栏（File / Edit / View / Window）是 Electron 自带的，不是我们的 UI；
   // 菜单由窗口自己按需画，这里先整个去掉
   Menu.setApplicationMenu(null)
+
+  // 自绘标题栏的按钮动作：哪个窗口发的就操作哪个窗口
+  ipcMain.on(WINDOW_CHANNELS.action, (event, action: WindowAction) => {
+    const target = BrowserWindow.fromWebContents(event.sender)
+    if (!target) return
+    if (action === 'minimize') target.minimize()
+    else if (action === 'toggle-maximize') {
+      if (target.isMaximized()) target.unmaximize()
+      else target.maximize()
+    } else if (action === 'close') target.close()
+  })
 
   const host = forkHost()
 

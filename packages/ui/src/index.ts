@@ -12,3 +12,11 @@ export { Button, type ButtonProps } from './kit/Button.tsx'
 export { Input, type InputProps } from './kit/Input.tsx'
 export { SidebarLayout, type SidebarLayoutProps } from './kit/SidebarLayout.tsx'
 export { SidebarNav, type SidebarNavItem, type SidebarNavProps } from './kit/SidebarNav.tsx'
+export {
+  TitleBar,
+  TitleBarLabel,
+  WindowControls,
+  type TitleBarLabelProps,
+  type TitleBarProps,
+  type WindowControlsProps
+} from './kit/TitleBar.tsx'

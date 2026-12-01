@@ -1,0 +1,81 @@
+/**
+ * 自绘标题栏的样式。
+ *
+ * `-webkit-app-region: drag` 让整条能拖动窗口；按钮必须 `no-drag`，否则点击会被拖拽吞掉。
+ */
+
+.nide-titlebar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 8px;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--nide-titlebar-height, 36px);
+  padding: 0 8px;
+  border-bottom: 1px solid var(--nide-border);
+  background: var(--nide-panel);
+  -webkit-app-region: drag;
+  user-select: none;
+}
+
+.nide-titlebar__left {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  min-width: 0;
+}
+
+.nide-titlebar__center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+  color: var(--nide-muted);
+}
+
+.nide-titlebar__right {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-width: 0;
+}
+
+.nide-titlebar__label {
+  overflow: hidden;
+  padding-left: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nide-titlebar__no-drag {
+  -webkit-app-region: no-drag;
+}
+
+.nide-titlebar__controls {
+  display: flex;
+  gap: 2px;
+}
+
+.nide-titlebar__controls button {
+  width: 34px;
+  height: 26px;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: var(--nide-muted);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.nide-titlebar__controls button:hover {
+  background: var(--nide-bg);
+  color: var(--nide-text);
+}
+
+.nide-titlebar__controls button.is-close:hover {
+  background: var(--nide-danger);
+  color: #fff;
+}

@@ -1,7 +1,12 @@
 import process from 'node:process'
 import { contextBridge, ipcRenderer } from 'electron'
 import { HOST_PORT_CHANNEL, isRpcResponse } from '@nide/core/contracts/host-rpc.ts'
-import { WINDOW_ARG_PREFIX } from '@nide/core/contracts/window.ts'
+import {
+  WINDOW_ARG_PREFIX,
+  WINDOW_CHANNELS,
+  type WindowAction,
+  type WindowState
+} from '@nide/core/contracts/window.ts'
 
 /**
  * preload：把 RPC 桥暴露成 `window.nideHost`，并把启动信息交给渲染进程。
@@ -127,6 +132,28 @@ contextBridge.exposeInMainWorld('nideHost', {
 })
 
 const reason = readArg(process.argv, REASON_ARG_PREFIX)
+
+// 自绘标题栏的窗口按钮：发动作给主进程，并转发窗口状态
+contextBridge.exposeInMainWorld('nideWindow', {
+  minimize: (): void => {
+    ipcRenderer.send(WINDOW_CHANNELS.action, 'minimize' satisfies WindowAction)
+  },
+  toggleMaximize: (): void => {
+    ipcRenderer.send(WINDOW_CHANNELS.action, 'toggle-maximize' satisfies WindowAction)
+  },
+  close: (): void => {
+    ipcRenderer.send(WINDOW_CHANNELS.action, 'close' satisfies WindowAction)
+  },
+  onStateChange: (listener: (state: WindowState) => void): (() => void) => {
+    const handler = (_event: unknown, state: WindowState): void => {
+      listener(state)
+    }
+    ipcRenderer.on(WINDOW_CHANNELS.stateChanged, handler)
+    return () => {
+      ipcRenderer.off(WINDOW_CHANNELS.stateChanged, handler)
+    }
+  }
+})
 
 contextBridge.exposeInMainWorld('__NIDE_BOOT__', {
   // 没有 `--nide-window=` 就是装配 bug：交给渲染壳报错，不要猜一个默认窗口

@@ -7,6 +7,7 @@
 
 :root {
   color-scheme: dark;
+  --nide-titlebar-height: 36px;
   --nide-bg: #1b1b1f;
   --nide-panel: #232329;
   --nide-text: #e6e6ea;
@@ -30,6 +31,19 @@ body {
     -apple-system,
     'Segoe UI',
     sans-serif;
+}
+
+/* 应用外框：标题栏固定高度，内容占满剩余空间 */
+.nide-app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.nide-app__content {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .nide-error {

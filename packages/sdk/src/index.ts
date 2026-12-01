@@ -1,4 +1,4 @@
-import type { WindowId } from '@nide/core/contracts/window.ts'
+import type { WindowId, WindowState } from '@nide/core/contracts/window.ts'
 
 /**
  * 插件作者 API。
@@ -123,3 +123,51 @@ export function currentWindow(): WindowId | null {
  * 只是转出，方便插件作者只依赖 `sdk` 一个包就能写界面（实现仍在 `ui`）。
  */
 export type { Slots, SlotContent, TemplateComponent } from '@nide/ui/templates'
+
+/**
+ * preload 暴露在 `window.nideWindow` 上的窗口控制桥。
+ *
+ * `frame: false` 的窗口没有系统按钮，最小化 / 最大化 / 关闭都走这里。
+ */
+export interface WindowBridge {
+  /** 最小化当前窗口 */
+  minimize(): void
+  /** 最大化 / 还原 */
+  toggleMaximize(): void
+  /** 关闭当前窗口 */
+  close(): void
+  /**
+   * 订阅窗口状态（最大化、焦点）。
+   *
+   * @param listener - 状态变化时调用
+   * @returns 取消订阅函数
+   */
+  onStateChange(listener: (state: WindowState) => void): () => void
+}
+
+declare global {
+  interface Window {
+    /** preload 注入的窗口控制桥；不在窗口里运行时可能不存在 */
+    nideWindow?: WindowBridge
+  }
+}
+
+/**
+ * 取窗口控制桥。
+ *
+ * 桥不存在时（单测、非 Electron 环境）返回一组空操作——窗口按钮点了没反应，
+ * 但不该让整个界面崩掉。
+ *
+ * @returns 窗口控制 API
+ */
+export function windowControls(): WindowBridge {
+  const bridge = (): WindowBridge | undefined =>
+    typeof window === 'undefined' ? undefined : window.nideWindow
+
+  return {
+    minimize: () => bridge()?.minimize(),
+    toggleMaximize: () => bridge()?.toggleMaximize(),
+    close: () => bridge()?.close(),
+    onStateChange: (listener) => bridge()?.onStateChange(listener) ?? (() => {})
+  }
+}

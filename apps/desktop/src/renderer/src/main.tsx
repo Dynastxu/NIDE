@@ -1,7 +1,7 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import type { BootInfo } from '@nide/sdk'
-import { useWindowView, windowViews } from '@nide/ui'
+import { windowControls, type BootInfo } from '@nide/sdk'
+import { TitleBar, TitleBarLabel, WindowControls, useWindowView, windowViews } from '@nide/ui'
 import { BUILTIN_WINDOW_VIEWS } from './roster.ts'
 import './styles/app.css'
 
@@ -12,7 +12,7 @@ import './styles/app.css'
  * - 窗口 id 由 `windows-launcher` 的计划决定，经 main → `--nide-window=` → preload 传下来；
  * - 界面组件从视图注册表取；内置窗口由花名册在启动时预填，第三方窗口运行时注册。
  *
- * 这里只做三件事：预填内置视图、查注册表、把壳级的失败显示出来。
+ * 壳只负责：预填内置视图、画标题栏、把窗口内容放进去、把壳级的失败显示出来。
  */
 
 // 内置窗口：花名册是生成物，这里只负责"预填"
@@ -48,6 +48,53 @@ function ShellFailure(props: { missing?: string; reason?: string | null }): Reac
 }
 
 /**
+ * 应用外框：自绘标题栏 + 窗口内容。
+ *
+ * 标题栏三段插槽：左边应用名，中间留空（以后放当前文档名），右边窗口按钮。
+ *
+ * @param props - 窗口内容
+ * @returns 外框
+ */
+function AppFrame(props: { children: React.ReactNode }): React.ReactElement {
+  const [maximized, setMaximized] = useState(false)
+
+  useEffect(() => {
+    const controls = windowControls()
+    return controls.onStateChange((state) => {
+      setMaximized(state.maximized)
+    })
+  }, [])
+
+  const controls = windowControls()
+
+  return (
+    <div className="nide-app">
+      <TitleBar
+        slots={{
+          left: <TitleBarLabel text="NIDE" />,
+          center: null,
+          right: (
+            <WindowControls
+              maximized={maximized}
+              onMinimize={() => {
+                controls.minimize()
+              }}
+              onToggleMaximize={() => {
+                controls.toggleMaximize()
+              }}
+              onClose={() => {
+                controls.close()
+              }}
+            />
+          )
+        }}
+      />
+      <div className="nide-app__content">{props.children}</div>
+    </div>
+  )
+}
+
+/**
  * 按启动信息查注册表。
  *
  * @param boot - preload 注入的启动信息
@@ -69,10 +116,12 @@ if (!container) throw new Error('渲染入口缺少 #root')
 const boot = window.__NIDE_BOOT__
 createRoot(container).render(
   <React.StrictMode>
-    {boot ? (
-      <WindowHost boot={boot} />
-    ) : (
-      <ShellFailure reason="启动信息没有注入（preload 未生效）" />
-    )}
+    <AppFrame>
+      {boot ? (
+        <WindowHost boot={boot} />
+      ) : (
+        <ShellFailure reason="启动信息没有注入（preload 未生效）" />
+      )}
+    </AppFrame>
   </React.StrictMode>
 )
