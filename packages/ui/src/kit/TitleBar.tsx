@@ -1,4 +1,3 @@
-import type { ReactElement } from 'react'
 import { defineTemplate, type Slots } from '../templates/index.ts'
 import './TitleBar.css'
 
@@ -56,96 +55,31 @@ export interface WindowControlsProps {
 }
 
 /**
- * 窗口按钮图标。
- *
- * 用内联 SVG 而不是 `─ □ ✕` 这类字符：字形随系统字体、缩放、ClearType 变化，
- * 十有八九对不齐；SVG 的坐标就是像素。
- */
-const ICON_PROPS = {
-  width: 10,
-  height: 10,
-  viewBox: '0 0 10 10',
-  fill: 'none',
-  stroke: 'currentColor',
-  strokeWidth: 1.2,
-  'aria-hidden': true
-} as const
-
-/**
- * 最小化图标。
- *
- * @returns 一条横线
- */
-function MinimizeIcon(): ReactElement {
-  return (
-    <svg {...ICON_PROPS}>
-      <line x1="1.5" y1="5" x2="8.5" y2="5" />
-    </svg>
-  )
-}
-
-/**
- * 最大化图标。
- *
- * @returns 一个方框
- */
-function MaximizeIcon(): ReactElement {
-  return (
-    <svg {...ICON_PROPS}>
-      <rect x="1.5" y="1.5" width="7" height="7" />
-    </svg>
-  )
-}
-
-/**
- * 还原图标（两个错开的方框）。
- *
- * @returns 叠加的两个方框
- */
-function RestoreIcon(): ReactElement {
-  return (
-    <svg {...ICON_PROPS}>
-      <rect x="1.5" y="3.5" width="5" height="5" />
-      <path d="M3.5 3.5v-2h5v5h-2" />
-    </svg>
-  )
-}
-
-/**
- * 关闭图标。
- *
- * @returns 一个叉
- */
-function CloseIcon(): ReactElement {
-  return (
-    <svg {...ICON_PROPS}>
-      <path d="M1.5 1.5l7 7M8.5 1.5l-7 7" />
-    </svg>
-  )
-}
-
-/**
  * 窗口按钮：最小化 / 最大化 / 关闭。
  *
- * 纯展示 + 回调；怎么调 Electron 由调用方决定（`@nide/sdk` 的 `windowControls()`）。
- * 图标是内联 SVG，按钮本身用 `aria-label` 提供可读名称。
+ * 图标是 `icons/*.svg` 独立文件，靠 CSS `mask` 上色（跟随 `currentColor`），
+ * 所以这里只渲染带修饰类的空 `<span>`。按钮用 `aria-label` 提供可读名称。
  */
 export const WindowControls = defineTemplate<WindowControlsProps>(
   { name: 'WindowControls' },
   (props) => (
     <div className="nide-titlebar__controls nide-titlebar__no-drag">
       <button type="button" aria-label="最小化" onClick={props.onMinimize}>
-        <MinimizeIcon />
+        <span className="nide-icon nide-icon--minimize" />
       </button>
       <button
         type="button"
         aria-label={props.maximized ? '还原' : '最大化'}
         onClick={props.onToggleMaximize}
       >
-        {props.maximized ? <RestoreIcon /> : <MaximizeIcon />}
+        <span
+          className={
+            props.maximized ? 'nide-icon nide-icon--restore' : 'nide-icon nide-icon--maximize'
+          }
+        />
       </button>
       <button type="button" className="is-close" aria-label="关闭" onClick={props.onClose}>
-        <CloseIcon />
+        <span className="nide-icon nide-icon--close" />
       </button>
     </div>
   )

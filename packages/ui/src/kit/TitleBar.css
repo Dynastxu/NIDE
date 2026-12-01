@@ -59,14 +59,15 @@
 }
 
 .nide-titlebar__controls button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
   width: 34px;
   height: 26px;
   border: none;
   border-radius: 4px;
   background: none;
   color: var(--nide-muted);
-  font-size: 13px;
-  line-height: 1;
   cursor: pointer;
 }
 
@@ -78,4 +79,42 @@
 .nide-titlebar__controls button.is-close:hover {
   background: var(--nide-danger);
   color: #fff;
+}
+
+/*
+ * 图标：独立 SVG 文件 + CSS mask。
+ * mask 用的是形状的 alpha，颜色来自 background-color（currentColor），
+ * 所以图标能跟着按钮的 hover 颜色变。
+ */
+.nide-icon {
+  display: block;
+  width: 10px;
+  height: 10px;
+  background-color: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+.nide-icon--minimize {
+  -webkit-mask-image: url('./icons/minimize.svg');
+  mask-image: url('./icons/minimize.svg');
+}
+
+.nide-icon--maximize {
+  -webkit-mask-image: url('./icons/maximize.svg');
+  mask-image: url('./icons/maximize.svg');
+}
+
+.nide-icon--restore {
+  -webkit-mask-image: url('./icons/restore.svg');
+  mask-image: url('./icons/restore.svg');
+}
+
+.nide-icon--close {
+  -webkit-mask-image: url('./icons/close.svg');
+  mask-image: url('./icons/close.svg');
 }
