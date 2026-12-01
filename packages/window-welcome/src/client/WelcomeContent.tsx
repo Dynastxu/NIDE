@@ -1,11 +1,11 @@
 import { defineTemplate } from '@nide/ui/templates'
 
 /**
- * 欢迎窗口里的两个可复用片段：
- * - {@link RecentProjects}：左侧导航（最近项目）
- * - {@link WelcomeContent}：右侧内容（标题、动作、空状态）
+ * 右侧内容区的两个面板：
+ * - {@link ProjectList}：项目页
+ * - {@link PluginList}：插件页（占位）
  *
- * 数据收集在 `WelcomeView`，这里只做展示，方便单测。
+ * 左栏导航在 `@nide/ui` 的 `SidebarNav`；这里只管右侧内容。
  */
 
 /** 最近项目的一条记录（只保留界面需要的字段）。 */
@@ -16,53 +16,12 @@ export interface WelcomeProject {
   name: string
 }
 
-/** 左侧导航的属性。 */
-export interface RecentProjectsProps {
+/** 项目面板的属性。 */
+export interface ProjectListProps {
   /** 最近项目，最新在前 */
   projects: readonly WelcomeProject[]
   /** 点某个项目时调用 */
   onOpen: (path: string) => void
-  /** 正在处理某个动作时禁用 */
-  busy?: boolean
-}
-
-/**
- * 左侧导航：最近打开的项目。
- *
- * 空列表时给一句引导，而不是空白——用户第一次打开时这里什么都没有。
- */
-export const RecentProjects = defineTemplate<RecentProjectsProps>(
-  { name: 'RecentProjects' },
-  (props) => (
-    <section className="nide-recent">
-      <h2 className="nide-recent__title">最近打开</h2>
-      {props.projects.length === 0 ? (
-        <p className="nide-recent__empty">还没有打开过项目</p>
-      ) : (
-        <ul className="nide-recent__list">
-          {props.projects.map((project) => (
-            <li key={project.path}>
-              <button
-                type="button"
-                disabled={props.busy}
-                title={project.path}
-                onClick={() => {
-                  props.onOpen(project.path)
-                }}
-              >
-                <span className="nide-recent__name">{project.name}</span>
-                <span className="nide-recent__path">{project.path}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  )
-)
-
-/** 右侧内容的属性。 */
-export interface WelcomeContentProps {
   /** 点"刷新"时调用 */
   onRefresh: () => void
   /** 正在处理某个动作时禁用 */
@@ -72,22 +31,13 @@ export interface WelcomeContentProps {
 }
 
 /**
- * 右侧内容：这是什么、能做什么。
- *
- * 新建/打开按钮先禁用——文件对话框能力（M1）还没落地，禁用比给一个点了没反应的按钮诚实。
+ * 项目页：最近打开的项目 + 新建/打开（先禁用，等文件对话框能力）。
  */
-export const WelcomeContent = defineTemplate<WelcomeContentProps>(
-  { name: 'WelcomeContent' },
-  (props) => (
-    <div className="nide-welcome">
-      <header className="nide-welcome__header">
-        <h1>NIDE</h1>
-        <p className="nide-welcome__lead">写小说的 IDE。左边是项目，右边是正文。</p>
-      </header>
-
-      {props.error ? <p className="nide-welcome__error">{props.error}</p> : null}
-
-      <div className="nide-welcome__actions">
+export const ProjectList = defineTemplate<ProjectListProps>({ name: 'ProjectList' }, (props) => (
+  <section className="nide-project-list">
+    <header className="nide-project-list__header">
+      <h2>项目</h2>
+      <div className="nide-project-list__actions">
         <button type="button" disabled title="等文件对话框能力（M1）">
           新建项目
         </button>
@@ -104,10 +54,48 @@ export const WelcomeContent = defineTemplate<WelcomeContentProps>(
           刷新
         </button>
       </div>
+    </header>
 
-      <p className="nide-welcome__hint">
-        从左侧选一个最近项目，或者等"新建 / 打开"可用之后从这里开始。
+    {props.error ? <p className="nide-project-list__error">{props.error}</p> : null}
+
+    {props.projects.length === 0 ? (
+      <p className="nide-project-list__empty">
+        还没有打开过项目。新建一个，或在"文件 → 打开"里选目录。
       </p>
-    </div>
-  )
-)
+    ) : (
+      <ul className="nide-project-list__items">
+        {props.projects.map((project) => (
+          <li key={project.path}>
+            <button
+              type="button"
+              disabled={props.busy}
+              title={project.path}
+              onClick={() => {
+                props.onOpen(project.path)
+              }}
+            >
+              <span className="nide-project-list__name">{project.name}</span>
+              <span className="nide-project-list__path">{project.path}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+))
+
+/**
+ * 插件页：占位。
+ *
+ * 插件加载器（M4）落地后换成插件列表；现在只说明"这里会有什么"，不给假按钮。
+ */
+export const PluginList = defineTemplate({ name: 'PluginList' }, () => (
+  <section className="nide-plugin-list">
+    <header className="nide-plugin-list__header">
+      <h2>插件</h2>
+    </header>
+    <p className="nide-plugin-list__empty">
+      插件管理还没做（M4）：装在哪、启停了哪些、各自贡献了什么。
+    </p>
+  </section>
+))

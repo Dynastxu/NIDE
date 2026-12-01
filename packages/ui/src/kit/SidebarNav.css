@@ -1,0 +1,54 @@
+/**
+ * 左栏导航的样式。
+ *
+ * 只作用于 `.nide-sidebar-nav*`；颜色用 `--nide-*` 变量（等 tokens 落地后由主题注入）。
+ */
+
+.nide-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px 12px;
+}
+
+.nide-sidebar-nav__title {
+  margin: 0;
+  padding: 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.nide-sidebar-nav__items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nide-sidebar-nav__items button {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: var(--nide-muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nide-sidebar-nav__items button:hover {
+  background: var(--nide-bg);
+  color: var(--nide-text);
+}
+
+.nide-sidebar-nav__items button.is-active {
+  background: var(--nide-bg);
+  color: var(--nide-text);
+  border-color: var(--nide-border);
+  font-weight: 600;
+}

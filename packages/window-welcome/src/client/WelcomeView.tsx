@@ -1,17 +1,33 @@
 import { useCallback, useEffect, useState, type ReactElement } from 'react'
 import { useHost } from '@nide/sdk'
-import { SidebarLayout } from '@nide/ui'
-import { RecentProjects, WelcomeContent, type WelcomeProject } from './WelcomeContent.tsx'
+import { SidebarLayout, SidebarNav, type SidebarNavItem } from '@nide/ui'
+import { PluginList, ProjectList, type WelcomeProject } from './WelcomeContent.tsx'
 import './welcome.css'
 
 /**
- * 欢迎窗口：左侧最近项目、右侧内容。
+ * 欢迎窗口：左栏是"标题 + 导航"，右栏是当前导航项的内容。
  *
- * 负责取数据（`project.list` / `project.open`），布局用 `@nide/ui` 的 `SidebarLayout`。
+ * 数据（`project.list` / `project.open`）在这里取，布局与导航用 `@nide/ui` 的模板。
+ */
+
+/** 左栏导航项。插件页等 M4 的插件加载器，先占位。 */
+const NAV_ITEMS: readonly SidebarNavItem[] = [
+  { id: 'projects', label: '项目' },
+  { id: 'plugins', label: '插件' }
+]
+
+/** 当前选中的导航项。 */
+type Section = 'projects' | 'plugins'
+
+/**
+ * 欢迎窗口。
+ *
+ * @returns 左右布局
  */
 export function WelcomeView(): ReactElement {
   // useHost 每次调用都返回新对象；用 lazy state 固定一份，避免 effect 反复触发
   const [host] = useState(() => useHost())
+  const [section, setSection] = useState<Section>('projects')
   const [projects, setProjects] = useState<readonly WelcomeProject[]>([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -61,8 +77,28 @@ export function WelcomeView(): ReactElement {
   return (
     <SidebarLayout
       slots={{
-        nav: <RecentProjects projects={projects} busy={busy} onOpen={open} />,
-        main: <WelcomeContent busy={busy} error={error} onRefresh={refresh} />
+        nav: (
+          <SidebarNav
+            title="NIDE"
+            items={NAV_ITEMS}
+            activeId={section}
+            onSelect={(id) => {
+              setSection(id === 'plugins' ? 'plugins' : 'projects')
+            }}
+          />
+        ),
+        main:
+          section === 'projects' ? (
+            <ProjectList
+              projects={projects}
+              busy={busy}
+              error={error}
+              onOpen={open}
+              onRefresh={refresh}
+            />
+          ) : (
+            <PluginList />
+          )
       }}
     />
   )
