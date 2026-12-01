@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState, type ReactElement } from 'react'
 import { useHost } from '@nide/sdk'
-import { WelcomeContent, type WelcomeProject } from './WelcomeContent.tsx'
+import { SidebarLayout } from '@nide/ui'
+import { RecentProjects, WelcomeContent, type WelcomeProject } from './WelcomeContent.tsx'
 import './welcome.css'
 
 /**
- * 欢迎窗口的界面。
+ * 欢迎窗口：左侧最近项目、右侧内容。
  *
- * 负责取数据（`project.list` / `project.open`），展示交给 {@link WelcomeContent}。
- * 宿主没起来（`useHost().available()` 为 false）时只显示空列表，不阻塞界面。
+ * 负责取数据（`project.list` / `project.open`），布局用 `@nide/ui` 的 `SidebarLayout`。
  */
 export function WelcomeView(): ReactElement {
   // useHost 每次调用都返回新对象；用 lazy state 固定一份，避免 effect 反复触发
@@ -59,9 +59,11 @@ export function WelcomeView(): ReactElement {
   }, [refresh])
 
   return (
-    <>
-      {error ? <p className="nide-welcome__error">{error}</p> : null}
-      <WelcomeContent projects={projects} busy={busy} onOpen={open} onCreate={refresh} />
-    </>
+    <SidebarLayout
+      slots={{
+        nav: <RecentProjects projects={projects} busy={busy} onOpen={open} />,
+        main: <WelcomeContent busy={busy} error={error} onRefresh={refresh} />
+      }}
+    />
   )
 }

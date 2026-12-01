@@ -7,6 +7,6 @@ import { WelcomeView } from './WelcomeView.tsx'
  * 生成花名册时用的就是它。
  */
 export { WelcomeView }
-export { WelcomeContent } from './WelcomeContent.tsx'
-export type { WelcomeContentProps, WelcomeProject } from './WelcomeContent.tsx'
+export { RecentProjects, WelcomeContent } from './WelcomeContent.tsx'
+export type { RecentProjectsProps, WelcomeContentProps, WelcomeProject } from './WelcomeContent.tsx'
 export default WelcomeView

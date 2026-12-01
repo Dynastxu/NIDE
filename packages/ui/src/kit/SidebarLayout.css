@@ -1,0 +1,29 @@
+/**
+ * 左右布局的样式。
+ *
+ * 只作用于 `.nide-sidebar-layout*`；颜色与间距用 `--nide-*` 变量（等 tokens 落地后由主题注入）。
+ */
+
+.nide-sidebar-layout {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+}
+
+.nide-sidebar-layout__nav {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+  border-right: 1px solid var(--nide-border);
+  background: var(--nide-panel);
+}
+
+.nide-sidebar-layout__main {
+  box-sizing: border-box;
+  min-height: 0;
+  overflow: auto;
+}
