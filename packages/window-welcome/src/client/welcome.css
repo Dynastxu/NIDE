@@ -1,0 +1,121 @@
+/**
+ * 欢迎页的样式。
+ *
+ * 只作用于 `.nide-welcome*`：窗口包不碰全局样式，颜色变量用 `--nide-*`（等 tokens 落地后
+ * 由主题注入）。
+ */
+
+.nide-welcome {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  height: 100%;
+  padding: 40px 44px;
+}
+
+.nide-welcome__header h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.nide-welcome__lead {
+  margin: 6px 0 0;
+  color: var(--nide-muted);
+}
+
+.nide-welcome__actions {
+  display: flex;
+  gap: 10px;
+}
+
+.nide-welcome__actions button {
+  padding: 7px 14px;
+  border: 1px solid var(--nide-border);
+  border-radius: 6px;
+  background: var(--nide-panel);
+  color: var(--nide-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.nide-welcome__actions button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.nide-welcome__recent {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.nide-welcome__recent h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--nide-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.nide-welcome__recent ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nide-welcome__recent li button {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nide-welcome__recent li button:hover:not(:disabled) {
+  border-color: var(--nide-border);
+  background: var(--nide-panel);
+}
+
+.nide-welcome__name {
+  font-weight: 600;
+}
+
+.nide-welcome__path {
+  color: var(--nide-muted);
+  font:
+    12px/1.4 ui-monospace,
+    Consolas,
+    monospace;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nide-welcome__empty {
+  margin: 0;
+  color: var(--nide-muted);
+}
+
+.nide-welcome__error {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--nide-danger);
+  border-radius: 6px;
+  color: var(--nide-danger);
+}

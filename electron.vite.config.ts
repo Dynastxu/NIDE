@@ -20,6 +20,7 @@ const PACKAGES = [
   'project',
   'windows-launcher',
   'window-error',
+  'window-welcome',
   'ui',
   'sdk'
 ]

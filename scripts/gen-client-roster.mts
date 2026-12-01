@@ -87,19 +87,36 @@ function collect(): WindowEntry[] {
 }
 
 /**
- * 包名 → 合法的局部标识符。
+ * 包名 → 合法的局部标识符（不含去重后缀）。
  *
  * @param packageName - 例如 `@nide/window-error`
- * @param index - 序号（避免重名）
  * @returns 标识符
  */
-function identifierOf(packageName: string, index: number): string {
+function identifierOf(packageName: string): string {
   const base = packageName
     .replace(/^@[^/]+\//, '')
     .replace(/[^a-zA-Z0-9]+(.)?/g, (_, next: string | undefined) =>
       next ? next.toUpperCase() : ''
     )
-  return `View${base.charAt(0).toUpperCase()}${base.slice(1)}${index > 0 ? index : ''}`
+  return `View${base.charAt(0).toUpperCase()}${base.slice(1)}`
+}
+
+/**
+ * 给每个包分一个不重名的标识符。
+ *
+ * @param entries - 窗口包
+ * @returns 与 entries 一一对应的标识符
+ */
+function identifiersOf(entries: readonly WindowEntry[]): string[] {
+  const used = new Set<string>()
+  return entries.map((entry) => {
+    const base = identifierOf(entry.packageName)
+    let name = base
+    let suffix = 2
+    while (used.has(name)) name = `${base}${suffix++}`
+    used.add(name)
+    return name
+  })
 }
 
 /**
@@ -109,19 +126,17 @@ function identifierOf(packageName: string, index: number): string {
  * @returns 源码
  */
 function render(entries: readonly WindowEntry[]): string {
+  const identifiers = identifiersOf(entries)
+
   const imports = entries
-    .map(
-      (entry, index) => `import ${identifierOf(entry.packageName, index)} from '${entry.specifier}'`
-    )
+    .map((entry, index) => `import ${identifiers[index]} from '${entry.specifier}'`)
     .join('\n')
 
   const rows = entries
-    .map((entry, index) =>
-      entry.windowTypes
-        .map((windowType) => `  '${windowType}': ${identifierOf(entry.packageName, index)}`)
-        .join('\n')
+    .flatMap((entry, index) =>
+      entry.windowTypes.map((windowType) => `  '${windowType}': ${identifiers[index]}`)
     )
-    .join('\n')
+    .join(',\n')
 
   return `// 生成物，不要手改；运行 \`pnpm gen:client-roster\` 重新生成。
 // 数据来源：各包 package.json 的 nide.client（entry / windowTypes）。

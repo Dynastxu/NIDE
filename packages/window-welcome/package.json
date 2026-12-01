@@ -1,0 +1,27 @@
+{
+  "name": "@nide/window-welcome",
+  "private": true,
+  "type": "module",
+  "description": "欢迎窗口：没有项目时显示，列出最近项目",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*"
+  },
+  "nide": {
+    "host": "./src/host/index.ts",
+    "client": {
+      "entry": "./src/client/index.ts",
+      "windowTypes": [
+        "window-welcome"
+      ]
+    }
+  },
+  "dependencies": {
+    "@nide/core": "workspace:*",
+    "@nide/sdk": "workspace:*",
+    "@nide/ui": "workspace:*",
+    "@nide/windows-launcher": "workspace:*",
+    "cordis": "catalog:",
+    "react": "^19.3.1"
+  }
+}

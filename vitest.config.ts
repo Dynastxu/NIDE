@@ -21,7 +21,8 @@ const PACKAGES = [
   'yaml',
   'project',
   'windows-launcher',
-  'window-error'
+  'window-error',
+  'window-welcome'
 ]
 
 export default defineConfig({

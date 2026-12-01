@@ -1,18 +1,34 @@
 import process from 'node:process'
-import { contextBridge } from 'electron'
+import { contextBridge, ipcRenderer } from 'electron'
+import { HOST_PORT_CHANNEL, isRpcResponse } from '@nide/core/contracts/host-rpc.ts'
 import { WINDOW_ARG_PREFIX } from '@nide/core/contracts/window.ts'
 
 /**
- * preload：只负责把启动信息交给渲染进程。
+ * preload：把 RPC 桥暴露成 `window.nideHost`，并把启动信息交给渲染进程。
  *
- * 约定（ADR 0017）：窗口 id 必须在**首帧之前**确定，所以走 `additionalArguments` 同步读，
- * 不用异步 IPC——异步会让窗口先画出错误的界面再跳一下。
+ * 约定（ADR 0017）：窗口 id 必须在**首帧之前**确定，所以走 `additionalArguments` 同步读。
+ * 端口是异步到的：`invoke` 会**排队等端口**，而不是立刻失败——渲染进程往往在挂载时
+ * 就发第一次请求（比如欢迎页的 `project.list`）。
  *
- * 这里**不写业务**，也不暴露通道名；等 RPC 桥接好之后，`nideHost` 也在这里挂。
+ * 这里**不写业务**，也不暴露通道名。
  */
+
+/**
+ * 渲染进程侧 MessagePort 的最小子集。
+ *
+ * 不直接用 DOM 的 `MessagePort` 类型：node 编译单元不开 DOM lib，而这里只需要这三个成员。
+ */
+interface BridgePort {
+  postMessage(message: unknown): void
+  onmessage: ((event: { data: unknown }) => void) | null
+  start(): void
+}
 
 /** 失败原因前缀。 */
 const REASON_ARG_PREFIX = '--nide-reason='
+
+/** 等端口的超时：主进程挂了就别让界面一直转圈。 */
+const PORT_TIMEOUT_MS = 10_000
 
 /**
  * 从 argv 里读一个前缀参数。
@@ -25,6 +41,90 @@ function readArg(argv: readonly string[], prefix: string): string | undefined {
   const hit = argv.find((arg) => arg.startsWith(prefix))
   return hit ? hit.slice(prefix.length) : undefined
 }
+
+/** 端口；没到时为 `null`。 */
+let port: BridgePort | null = null
+
+/** 等端口的人。 */
+let wake: (() => void) | null = null
+
+/** 请求 id → 等待回包的两个回调。 */
+const pending = new Map<
+  string,
+  { resolve: (value: unknown) => void; reject: (reason: Error) => void }
+>()
+
+/** 请求序号。 */
+let sequence = 0
+
+ipcRenderer.on(HOST_PORT_CHANNEL, (event) => {
+  const received = event.ports[0] as unknown as BridgePort | undefined
+  if (!received) return
+
+  port = received
+  received.onmessage = (message) => {
+    const frame = message.data
+    if (!isRpcResponse(frame)) return
+
+    const waiter = pending.get(frame.id)
+    if (!waiter) return
+    pending.delete(frame.id)
+
+    if (frame.ok) waiter.resolve(frame.result)
+    else waiter.reject(new Error(`${frame.error.code}: ${frame.error.message}`))
+  }
+  received.start()
+
+  wake?.()
+  wake = null
+})
+
+/**
+ * 等端口就绪。
+ *
+ * @returns 端口
+ * @throws {Error} 超时
+ */
+function waitForPort(): Promise<BridgePort> {
+  if (port) return Promise.resolve(port)
+
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      wake = null
+      reject(new Error('host 端口没有到达（主进程未连接）'))
+    }, PORT_TIMEOUT_MS)
+
+    wake = () => {
+      clearTimeout(timer)
+      if (port) resolve(port)
+      else reject(new Error('host 端口没有到达'))
+    }
+  })
+}
+
+/**
+ * 调一个宿主方法。
+ *
+ * @param namespace - 服务名
+ * @param method - 方法名
+ * @param args - 参数
+ * @returns host 的返回值
+ * @throws {Error} 端口没到、或 host 返回错误
+ */
+async function invoke<T>(namespace: string, method: string, ...args: unknown[]): Promise<T> {
+  const target = await waitForPort()
+  const id = `r${++sequence}`
+
+  return new Promise<T>((resolve, reject) => {
+    pending.set(id, { resolve: resolve as (value: unknown) => void, reject })
+    target.postMessage({ type: 'rpc', id, namespace, method, args })
+  })
+}
+
+contextBridge.exposeInMainWorld('nideHost', {
+  available: (): boolean => port !== null,
+  invoke
+})
 
 const reason = readArg(process.argv, REASON_ARG_PREFIX)
 

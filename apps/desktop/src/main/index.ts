@@ -1,6 +1,8 @@
 import path from 'node:path'
 import process from 'node:process'
-import { app, BrowserWindow, Menu, utilityProcess } from 'electron'
+import { app, BrowserWindow, Menu, MessageChannelMain, utilityProcess } from 'electron'
+import type { MessagePortMain } from 'electron'
+import { HOST_PORT_CHANNEL } from '@nide/core/contracts/host-rpc.ts'
 import type { WindowDescriptor } from '@nide/core/contracts/window.ts'
 import { ERROR_WINDOW_DESCRIPTOR } from '@nide/window-error'
 import type { HostMessage } from '../host/index.ts'
@@ -10,8 +12,9 @@ import type { HostMessage } from '../host/index.ts'
  *
  * 它**不做业务**：
  * 1. 拉起 host（`utilityProcess.fork`），把路径通过环境变量传进去；
- * 2. 等 host 报"启动时开哪扇窗"（`ready` 里的 `plan`）；
- * 3. 照着描述符建 `BrowserWindow`，不写死窗口清单。
+ * 2. 建一条 `MessageChannelMain`：一端给 host，一端给渲染进程；
+ * 3. 等 host 报"启动时开哪扇窗"（`ready` 里的 `plan`），照着描述符建窗；
+ * 4. 窗口加载完把端口交给 preload，渲染进程从此直连 host（DESIGN §5）。
  */
 
 /** 开发态：electron-vite 会注入渲染进程的 dev server 地址。 */
@@ -22,8 +25,9 @@ const isDev = !app.isPackaged
  *
  * @param descriptor - 窗口 id 与尺寸
  * @param reason - 出错时的原因（写进窗口参数，界面显示）
+ * @param port - 交给渲染进程的 RPC 端口；只给启动窗口（M0 只有一扇）
  */
-function createWindow(descriptor: WindowDescriptor, reason?: string): void {
+function createWindow(descriptor: WindowDescriptor, reason?: string, port?: MessagePortMain): void {
   const window = new BrowserWindow({
     width: descriptor.width,
     height: descriptor.height,
@@ -44,6 +48,12 @@ function createWindow(descriptor: WindowDescriptor, reason?: string): void {
   })
 
   window.once('ready-to-show', () => window.show())
+
+  if (port) {
+    window.webContents.once('did-finish-load', () => {
+      window.webContents.postMessage(HOST_PORT_CHANNEL, null, [port])
+    })
+  }
 
   const devUrl = process.env.ELECTRON_RENDERER_URL
   if (isDev && devUrl) window.loadURL(devUrl)
@@ -76,6 +86,10 @@ app.whenReady().then(() => {
 
   const host = forkHost()
 
+  // 一条直连通道：port1 给 host，port2 给启动窗口的渲染进程
+  const { port1, port2 } = new MessageChannelMain()
+  host.postMessage({ type: 'port' }, [port1])
+
   host.on('message', (message: HostMessage) => {
     if (message.type === 'ready') {
       if (message.plan.kind === 'fatal') {
@@ -88,7 +102,7 @@ app.whenReady().then(() => {
       // 回退到错误窗口时，把"缺的是哪扇"带过去，界面才能说清楚
       const reason =
         message.plan.kind === 'fallback' ? `窗口 ${message.plan.missing} 没有注册` : undefined
-      createWindow(message.plan.window, reason)
+      createWindow(message.plan.window, reason, port2)
       return
     }
 
