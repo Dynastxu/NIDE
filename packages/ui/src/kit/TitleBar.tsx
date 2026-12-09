@@ -57,8 +57,8 @@ export interface WindowControlsProps {
 /**
  * 窗口按钮：最小化 / 最大化 / 关闭。
  *
- * 图标是 `icons/*.svg` 独立文件，靠 CSS `mask` 上色（跟随 `currentColor`），
- * 所以这里只渲染带修饰类的空 `<span>`。按钮用 `aria-label` 提供可读名称。
+ * 图标保持手写 SVG（`kit/icons/*.svg` + CSS mask）：窗口按钮只有 10px，用 Lucide 的
+ * 16/14px 会显得撑满按钮；手写文件的坐标就是像素，对齐更稳（ADR 0023 的例外）。
  */
 export const WindowControls = defineTemplate<WindowControlsProps>(
   { name: 'WindowControls' },

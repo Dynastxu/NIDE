@@ -4,9 +4,12 @@ import { app, BrowserWindow, ipcMain, Menu, MessageChannelMain, utilityProcess }
 import type { MessagePortMain } from 'electron'
 import { HOST_PORT_CHANNEL } from '@nide/core/contracts/host-rpc.ts'
 import {
+  PROJECT_ARG_PREFIX,
   WINDOW_CHANNELS,
   type WindowAction,
   type WindowDescriptor,
+  type WindowOpenPlan,
+  type WindowOpenRequest,
   type WindowState
 } from '@nide/core/contracts/window.ts'
 import { ERROR_WINDOW_DESCRIPTOR } from '@nide/window-error'
@@ -32,7 +35,12 @@ const isDev = !app.isPackaged
  * @param reason - 出错时的原因（写进窗口参数，界面显示）
  * @param port - 交给渲染进程的 RPC 端口；只给启动窗口（M0 只有一扇）
  */
-function createWindow(descriptor: WindowDescriptor, reason?: string, port?: MessagePortMain): void {
+function createWindow(
+  descriptor: WindowDescriptor,
+  reason?: string,
+  port?: MessagePortMain,
+  projectPath?: string | null
+): void {
   const window = new BrowserWindow({
     width: descriptor.width,
     height: descriptor.height,
@@ -49,7 +57,8 @@ function createWindow(descriptor: WindowDescriptor, reason?: string, port?: Mess
       sandbox: false,
       additionalArguments: [
         `--nide-window=${descriptor.id}`,
-        ...(reason ? [`--nide-reason=${encodeURIComponent(reason)}`] : [])
+        ...(reason ? [`--nide-reason=${encodeURIComponent(reason)}`] : []),
+        ...(projectPath ? [`${PROJECT_ARG_PREFIX}${encodeURIComponent(projectPath)}`] : [])
       ]
     }
   })
@@ -100,6 +109,56 @@ function forkHost(): Electron.UtilityProcess {
   })
 }
 
+/** 等 host 回"窗口计划"的请求：requestId → 回调。 */
+const planWaiters = new Map<string, (plan: WindowOpenPlan) => void>()
+let planSequence = 0
+
+/**
+ * 问 host 要一个窗口的打开计划（尺寸只有注册表知道）。
+ *
+ * @param host - host 子进程
+ * @param id - 目标窗口 id
+ * @returns 打开计划
+ * @throws {Error} 5 秒内没有回应
+ */
+function requestPlan(host: Electron.UtilityProcess, id: string): Promise<WindowOpenPlan> {
+  const requestId = `p${++planSequence}`
+
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      planWaiters.delete(requestId)
+      reject(new Error(`窗口 ${id} 的计划请求超时`))
+    }, 5000)
+
+    planWaiters.set(requestId, (plan) => {
+      clearTimeout(timer)
+      resolve(plan)
+    })
+    host.postMessage({ type: 'plan', requestId, id })
+  })
+}
+
+/**
+ * 处理"再开一扇窗"的请求。
+ *
+ * @param host - host 子进程
+ * @param request - 窗口 id 与可选项目路径
+ */
+async function openWindow(
+  host: Electron.UtilityProcess,
+  request: WindowOpenRequest
+): Promise<void> {
+  const plan = await requestPlan(host, request.id)
+
+  if (plan.kind === 'fatal') {
+    createWindow(ERROR_WINDOW_DESCRIPTOR, `窗口 ${plan.missing} 没有注册`)
+    return
+  }
+
+  const reason = plan.kind === 'fallback' ? `窗口 ${plan.missing} 没有注册` : undefined
+  createWindow(plan.window, reason, undefined, request.projectPath ?? null)
+}
+
 app.whenReady().then(() => {
   // 默认菜单栏（File / Edit / View / Window）是 Electron 自带的，不是我们的 UI；
   // 菜单由窗口自己按需画，这里先整个去掉
@@ -123,6 +182,14 @@ app.whenReady().then(() => {
   host.postMessage({ type: 'port' }, [port1])
 
   host.on('message', (message: HostMessage) => {
+    if (message.type === 'plan-result') {
+      const waiter = planWaiters.get(message.requestId)
+      if (!waiter) return
+      planWaiters.delete(message.requestId)
+      waiter(message.plan)
+      return
+    }
+
     if (message.type === 'ready') {
       if (message.plan.kind === 'fatal') {
         createWindow(
@@ -139,6 +206,11 @@ app.whenReady().then(() => {
     }
 
     createWindow(ERROR_WINDOW_DESCRIPTOR, message.message)
+  })
+
+  // 渲染进程请求"再开一扇窗"：问 host 要计划，再照着描述符建
+  ipcMain.on(WINDOW_CHANNELS.open, (_event, request: WindowOpenRequest) => {
+    void openWindow(host, request)
   })
 
   host.on('exit', (code) => {

@@ -64,7 +64,7 @@ describe('WindowControls', () => {
     expect(html).toContain('nide-titlebar__no-drag')
   })
 
-  it('图标是独立 SVG 文件（CSS mask），不是特殊字符', () => {
+  it('图标是手写 SVG（CSS mask），不是特殊字符', () => {
     const html = renderToStaticMarkup(
       <WindowControls onMinimize={noop} onToggleMaximize={noop} onClose={noop} />
     )

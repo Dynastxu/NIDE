@@ -1,7 +1,14 @@
 import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { windowControls, type BootInfo } from '@nide/sdk'
-import { TitleBar, TitleBarLabel, WindowControls, useWindowView, windowViews } from '@nide/ui'
+import {
+  TitleBar,
+  TitleBarLabel,
+  WindowControls,
+  useTitleBarActions,
+  useWindowView,
+  windowViews
+} from '@nide/ui'
 import { BUILTIN_WINDOW_VIEWS } from './roster.ts'
 import './styles/app.css'
 
@@ -57,6 +64,7 @@ function ShellFailure(props: { missing?: string; reason?: string | null }): Reac
  */
 function AppFrame(props: { children: React.ReactNode }): React.ReactElement {
   const [maximized, setMaximized] = useState(false)
+  const actions = useTitleBarActions()
 
   useEffect(() => {
     const controls = windowControls()
@@ -73,8 +81,11 @@ function AppFrame(props: { children: React.ReactNode }): React.ReactElement {
         slots={{
           left: <TitleBarLabel text="NIDE" />,
           center: null,
-          right: (
+          right: [
+            // 窗口包注册的动作（比如欢迎页的"设置"），排在窗口按钮左边
+            ...actions.map((Action, index) => <Action key={index} />),
             <WindowControls
+              key="window-controls"
               maximized={maximized}
               onMinimize={() => {
                 controls.minimize()
@@ -86,7 +97,7 @@ function AppFrame(props: { children: React.ReactNode }): React.ReactElement {
                 controls.close()
               }}
             />
-          )
+          ]
         }}
       />
       <div className="nide-app__content">{props.children}</div>

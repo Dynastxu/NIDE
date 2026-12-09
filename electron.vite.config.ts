@@ -1,4 +1,5 @@
 import { resolve } from 'node:path'
+import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'electron-vite'
 import { reactClickToComponent } from 'vite-plugin-react-click-to-component'
@@ -21,6 +22,7 @@ const PACKAGES = [
   'windows-launcher',
   'window-error',
   'window-welcome',
+  'window-settings',
   'ui',
   'sdk'
 ]
@@ -40,7 +42,7 @@ export default defineConfig({
   main: {
     resolve: { alias },
     build: {
-      outDir: 'out/main',
+      outDir: resolve('out/main'),
       rollupOptions: {
         input: {
           index: resolve('apps/desktop/src/main/index.ts'),
@@ -55,7 +57,7 @@ export default defineConfig({
   preload: {
     resolve: { alias },
     build: {
-      outDir: 'out/preload',
+      outDir: resolve('out/preload'),
       rollupOptions: {
         input: resolve('apps/desktop/src/preload/index.ts'),
         // Electron 的 preload 必须是 CJS；.js 在 type:module 的包里会被当成 ESM
@@ -67,9 +69,9 @@ export default defineConfig({
     root: 'apps/desktop/src/renderer',
     resolve: { alias },
     // 第二个插件只在 dev server 生效：Option + 右键打开组件源码（生产构建不会注入）
-    plugins: [react(), reactClickToComponent()],
+    plugins: [react(), tailwindcss(), reactClickToComponent()],
     build: {
-      outDir: '../../out/renderer',
+      outDir: resolve('out/renderer'),
       rollupOptions: { input: resolve('apps/desktop/src/renderer/index.html') }
     }
   }

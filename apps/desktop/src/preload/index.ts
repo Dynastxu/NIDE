@@ -2,9 +2,11 @@ import process from 'node:process'
 import { contextBridge, ipcRenderer } from 'electron'
 import { HOST_PORT_CHANNEL, isRpcResponse } from '@nide/core/contracts/host-rpc.ts'
 import {
+  PROJECT_ARG_PREFIX,
   WINDOW_ARG_PREFIX,
   WINDOW_CHANNELS,
   type WindowAction,
+  type WindowOpenRequest,
   type WindowState
 } from '@nide/core/contracts/window.ts'
 
@@ -132,6 +134,7 @@ contextBridge.exposeInMainWorld('nideHost', {
 })
 
 const reason = readArg(process.argv, REASON_ARG_PREFIX)
+const projectPath = readArg(process.argv, PROJECT_ARG_PREFIX)
 
 // 自绘标题栏的窗口按钮：发动作给主进程，并转发窗口状态
 contextBridge.exposeInMainWorld('nideWindow', {
@@ -143,6 +146,9 @@ contextBridge.exposeInMainWorld('nideWindow', {
   },
   close: (): void => {
     ipcRenderer.send(WINDOW_CHANNELS.action, 'close' satisfies WindowAction)
+  },
+  openWindow: (request: WindowOpenRequest): void => {
+    ipcRenderer.send(WINDOW_CHANNELS.open, request)
   },
   onStateChange: (listener: (state: WindowState) => void): (() => void) => {
     const handler = (_event: unknown, state: WindowState): void => {
@@ -159,6 +165,6 @@ contextBridge.exposeInMainWorld('__NIDE_BOOT__', {
   // 没有 `--nide-window=` 就是装配 bug：交给渲染壳报错，不要猜一个默认窗口
   window: readArg(process.argv, WINDOW_ARG_PREFIX) ?? null,
   locale: 'zh-CN',
-  projectPath: null,
+  projectPath: projectPath ? decodeURIComponent(projectPath) : null,
   reason: reason ? decodeURIComponent(reason) : null
 })

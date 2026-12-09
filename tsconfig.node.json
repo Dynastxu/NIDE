@@ -12,6 +12,8 @@
     "paths": {
       "@nide/core": ["./packages/core/src/index.ts"],
       "@nide/core/*": ["./packages/core/src/*"],
+      "@nide/window-settings/host": ["./packages/window-settings/src/host/index.ts"],
+      "@nide/window-settings": ["./packages/window-settings/src/index.ts"],
       "@nide/window-welcome/host": ["./packages/window-welcome/src/host/index.ts"],
       "@nide/window-welcome": ["./packages/window-welcome/src/index.ts"],
       "@nide/window-error/host": ["./packages/window-error/src/host/index.ts"],
@@ -45,6 +47,9 @@
     "packages/host/src/**/*.ts",
     "packages/project/src/**/*.ts",
     "packages/windows-launcher/src/**/*.ts",
+    "packages/window-settings/src/descriptor.ts",
+    "packages/window-settings/src/index.ts",
+    "packages/window-settings/src/host/**/*.ts",
     "packages/window-welcome/src/descriptor.ts",
     "packages/window-welcome/src/index.ts",
     "packages/window-welcome/src/host/**/*.ts",

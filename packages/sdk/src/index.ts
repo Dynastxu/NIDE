@@ -1,4 +1,4 @@
-import type { WindowId, WindowState } from '@nide/core/contracts/window.ts'
+import type { WindowId, WindowOpenRequest, WindowState } from '@nide/core/contracts/window.ts'
 
 /**
  * 插件作者 API。
@@ -137,6 +137,14 @@ export interface WindowBridge {
   /** 关闭当前窗口 */
   close(): void
   /**
+   * 请求主进程再开一扇窗。
+   *
+   * 尺寸与是否回退由 host 的窗口注册表决定；这里只给 id 与可选的项目路径。
+   *
+   * @param request - 窗口 id 与项目路径
+   */
+  openWindow(request: WindowOpenRequest): void
+  /**
    * 订阅窗口状态（最大化、焦点）。
    *
    * @param listener - 状态变化时调用
@@ -168,6 +176,7 @@ export function windowControls(): WindowBridge {
     minimize: () => bridge()?.minimize(),
     toggleMaximize: () => bridge()?.toggleMaximize(),
     close: () => bridge()?.close(),
+    openWindow: (request) => bridge()?.openWindow(request),
     onStateChange: (listener) => bridge()?.onStateChange(listener) ?? (() => {})
   }
 }

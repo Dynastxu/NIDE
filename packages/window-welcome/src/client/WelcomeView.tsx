@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState, type ReactElement } from 'react'
 import { useHost } from '@nide/sdk'
-import { SidebarLayout, SidebarNav, type SidebarNavItem } from '@nide/ui'
+import { SidebarLayout, SidebarNav, titleBarActions, type SidebarNavItem } from '@nide/ui'
 import { PluginList, ProjectList, type WelcomeProject } from './WelcomeContent.tsx'
+import { SettingsAction } from './SettingsAction.tsx'
 import './welcome.css'
 
 /**
@@ -73,6 +74,9 @@ export function WelcomeView(): ReactElement {
   useEffect(() => {
     refresh()
   }, [refresh])
+
+  // 标题栏右侧的"设置"按钮：窗口挂载时注册，卸载时撤销
+  useEffect(() => titleBarActions.register(SettingsAction), [])
 
   return (
     <SidebarLayout

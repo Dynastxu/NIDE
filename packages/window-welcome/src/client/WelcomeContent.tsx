@@ -1,3 +1,4 @@
+import { Button } from '@nide/ui/kit/Button'
 import { defineTemplate } from '@nide/ui/templates'
 
 /**
@@ -38,21 +39,29 @@ export const ProjectList = defineTemplate<ProjectListProps>({ name: 'ProjectList
     <header className="nide-project-list__header">
       <h2>项目</h2>
       <div className="nide-project-list__actions">
-        <button type="button" disabled title="等文件对话框能力（M1）">
-          新建项目
-        </button>
-        <button type="button" disabled title="等文件对话框能力（M1）">
-          打开项目
-        </button>
-        <button
-          type="button"
+        <Button
+          label="新建项目"
+          variant="outline"
+          size="sm"
+          disabled
+          title="等文件对话框能力（M1）"
+        />
+        <Button
+          label="打开项目"
+          variant="outline"
+          size="sm"
+          disabled
+          title="等文件对话框能力（M1）"
+        />
+        <Button
+          label="刷新"
+          variant="default"
+          size="sm"
           disabled={props.busy}
           onClick={() => {
             props.onRefresh()
           }}
-        >
-          刷新
-        </button>
+        />
       </div>
     </header>
 

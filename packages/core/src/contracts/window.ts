@@ -47,6 +47,25 @@ export function isWindowId(value: unknown): value is WindowId {
 export const WINDOW_ARG_PREFIX = '--nide-window='
 
 /**
+ * 传给窗口的项目根路径，形如 `--nide-project=D%3A%5Cbook`（URL 编码）。
+ *
+ * 设置窗口要按项目显示不同内容；没有项目时**不带这个参数**，而不是带空串。
+ */
+export const PROJECT_ARG_PREFIX = '--nide-project='
+
+/**
+ * 渲染进程请求"再开一扇窗"。
+ *
+ * 只带 id 与可选项目路径：尺寸、是否回退都由 host 的窗口注册表决定，渲染进程不碰描述符。
+ */
+export interface WindowOpenRequest {
+  /** 目标窗口 id */
+  id: WindowId
+  /** 项目根路径；与项目无关的窗口不带 */
+  projectPath?: string | null
+}
+
+/**
  * 一个窗口的描述符。由窗口包的 host 半注册进 `ctx.windows`。
  *
  * 主进程不关心窗口做什么，只照着它建窗：尺寸与最小尺寸。

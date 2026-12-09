@@ -35,21 +35,6 @@
   gap: 8px;
 }
 
-.nide-project-list__actions button {
-  padding: 6px 12px;
-  border: 1px solid var(--nide-border);
-  border-radius: 6px;
-  background: var(--nide-panel);
-  color: var(--nide-text);
-  font: inherit;
-  cursor: pointer;
-}
-
-.nide-project-list__actions button:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
 .nide-project-list__empty,
 .nide-plugin-list__empty {
   margin: 0;

@@ -22,7 +22,8 @@ const PACKAGES = [
   'project',
   'windows-launcher',
   'window-error',
-  'window-welcome'
+  'window-welcome',
+  'window-settings'
 ]
 
 export default defineConfig({

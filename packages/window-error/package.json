@@ -18,7 +18,9 @@
   },
   "dependencies": {
     "@nide/core": "workspace:*",
+    "@nide/ui": "workspace:*",
     "@nide/windows-launcher": "workspace:*",
-    "cordis": "catalog:"
+    "cordis": "catalog:",
+    "react": "^19.3.1"
   }
 }

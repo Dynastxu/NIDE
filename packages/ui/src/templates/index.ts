@@ -33,10 +33,12 @@ export interface TemplateMeta {
 /**
  * 一个插槽里允许放的东西。
  *
- * 只接受**模板元素**，外加 `null` / `false` 表示空位。原生 DOM、文本、第三方组件
- * 都不在这个联合里 —— 编译期就挡住（ADR 0006）。
+ * 只接受**模板元素**，外加 `null` / `false` 表示空位；放多个模板用**数组**
+ * （数组里的每一项仍然逐个校验）。原生 DOM、文本、第三方组件都不在这个联合里
+ * —— 编译期就挡住（ADR 0006）。
  */
-export type SlotContent = ReactElement<unknown, TemplateComponent> | null | false
+export type SlotContent =
+  ReactElement<unknown, TemplateComponent> | readonly SlotContent[] | null | false
 
 /** 一组具名插槽的内容。 */
 export type Slots<K extends string = string> = { readonly [P in K]: SlotContent }

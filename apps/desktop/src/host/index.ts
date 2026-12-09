@@ -21,7 +21,9 @@ interface HostBootConfig {
 
 /** 发给主进程的消息。 */
 export type HostMessage =
-  { type: 'ready'; pid: number; plan: WindowOpenPlan } | { type: 'fatal'; message: string }
+  | { type: 'ready'; pid: number; plan: WindowOpenPlan }
+  | { type: 'plan-result'; requestId: string; plan: WindowOpenPlan }
+  | { type: 'fatal'; message: string }
 
 /**
  * 从环境变量读启动配置。
@@ -86,6 +88,20 @@ async function main(): Promise<void> {
 
     const plan = root.windows.startup(root.project.current() !== null)
     process.parentPort.postMessage({ type: 'ready', pid: process.pid, plan } satisfies HostMessage)
+
+    // 主进程随时可能问"再开一扇窗"：按 id 算计划回过去（尺寸只有注册表知道）
+    process.parentPort.on('message', (event) => {
+      const message = event.data as { type?: unknown; requestId?: unknown; id?: unknown } | null
+      if (message?.type !== 'plan' || typeof message.requestId !== 'string') return
+      if (typeof message.id !== 'string') return
+
+      const result = root.windows.plan(message.id)
+      process.parentPort.postMessage({
+        type: 'plan-result',
+        requestId: message.requestId,
+        plan: result
+      } satisfies HostMessage)
+    })
   } catch (error) {
     process.parentPort.postMessage({
       type: 'fatal',

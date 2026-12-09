@@ -2,7 +2,7 @@
   "name": "@nide/ui",
   "private": true,
   "type": "module",
-  "description": "前端公共层：模板与插槽契约、插槽注册表、渲染器",
+  "description": "前端公共层：组件（shadcn 源码）、模板与插槽契约、布局与图标",
   "exports": {
     ".": "./src/index.ts",
     "./*": "./src/*"
@@ -10,6 +10,11 @@
   "sideEffects": false,
   "dependencies": {
     "@nide/core": "workspace:*",
-    "react": "^19.3.1"
+    "@radix-ui/react-slot": "^1.5.3",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.89.0",
+    "react": "^19.3.1",
+    "tailwind-merge": "^3.7.3"
   }
 }

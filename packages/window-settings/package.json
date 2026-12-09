@@ -1,0 +1,27 @@
+{
+  "name": "@nide/window-settings",
+  "private": true,
+  "type": "module",
+  "description": "设置窗口：按项目路径展示设置（路径可为空）",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*"
+  },
+  "nide": {
+    "host": "./src/host/index.ts",
+    "client": {
+      "entry": "./src/client/index.ts",
+      "windowTypes": [
+        "window-settings"
+      ]
+    }
+  },
+  "dependencies": {
+    "@nide/core": "workspace:*",
+    "@nide/sdk": "workspace:*",
+    "@nide/ui": "workspace:*",
+    "@nide/windows-launcher": "workspace:*",
+    "cordis": "catalog:",
+    "react": "^19.3.1"
+  }
+}

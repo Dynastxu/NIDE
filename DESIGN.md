@@ -65,7 +65,7 @@ NIDE 是小说工程化 IDE：把一本书拆成结构化的工程（章节、�
 3. **库与 bootstrap 不是插件。** "一切皆插件"说的是**能力**。
 4. **内置与第三方没有区别**，只差装在哪（仓库 vs `userData`）与信任确认。
 
-三十二个包 + 一个应用：
+三十三个包 + 一个应用：
 
 | 分组 | 包 | 侧 | 提供什么 |
 | --- | --- | --- | --- |
@@ -93,7 +93,7 @@ NIDE 是小说工程化 IDE：把一本书拆成结构化的工程（章节、�
 | | `agent` | host + client | `ctx.agent`：回合 / 流式消费 / 工具；client 半是对话面板（ADR 0015） |
 | | `git` | host + client | `ctx.git` + 版本控制 / 提交视图 |
 | | `plugins` | host + client | `ctx.plugins`（清单 / 启停 / 贡献点 / 权限 / 存储）+ 插件管理界面 |
-| | `window-project` `window-welcome` `window-error` | host + client | host 半注册窗口描述符；client 半是窗口本体（错误窗口必须存在） |
+| | `window-project` `window-welcome` `window-settings` `window-error` | host + client | host 半注册窗口描述符；client 半是窗口本体（错误窗口必须存在） |
 | 客户端 | `editor` `explorer` | client | 编辑器 / 文件树的模板与 store |
 | 应用 | `apps/desktop` | 三进程 | bootstrap：建 ctx、加载清单、Electron 适配 |
 
@@ -535,5 +535,7 @@ git log -S "asarUnpack" --oneline                # 考古某个决定
 - `project` 包是这份格式的所有者：其它能力从 `ctx.project` 拿分区路径，不自己拼。
 - 解析用 `yaml` 库（ADR 0022），失败带 `文件:行:列`；单个文件坏掉不崩应用，启动落到
   `window-error`。
+
+
 
 

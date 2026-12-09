@@ -1,6 +1,15 @@
 # packages/ui
 
-**渲染进程的公共层：模板、插槽契约、stores、渲染器。**
+**渲染进程的公共层：模板、插槽契约、stores、渲染器、组件与布局。**
+
+## 组件来源（ADR 0023）
+
+- 控件外观来自 **shadcn/ui 的源码**（`src/components/ui/`）：白盒，代码属于仓库；
+- 图标统一用 **Lucide**（`lucide-react`）；
+- 样式用 **Tailwind v4**，颜色走 CSS 变量（`--background` 等；`--nide-*` 映射到它们）。
+
+shadcn 组件**不是模板**：要进插槽的控件由 `src/kit/` 包一层 `defineTemplate`（如 `kit/Button`）。
+`components/ui/*` 与 `lib/utils.ts` 的目录与上游一致，`shadcn add` 生成的代码可以直接落进来。
 
 ## 三种类型（ADR 0006）
 

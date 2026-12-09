@@ -8,5 +8,6 @@ import { WelcomeView } from './WelcomeView.tsx'
  */
 export { WelcomeView }
 export { PluginList, ProjectList } from './WelcomeContent.tsx'
+export { SettingsAction } from './SettingsAction.tsx'
 export type { ProjectListProps, WelcomeProject } from './WelcomeContent.tsx'
 export default WelcomeView

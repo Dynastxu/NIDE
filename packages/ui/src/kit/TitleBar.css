@@ -2,6 +2,7 @@
  * 自绘标题栏的样式。
  *
  * `-webkit-app-region: drag` 让整条能拖动窗口；按钮必须 `no-drag`，否则点击会被拖拽吞掉。
+ * 图标来自 Lucide（ADR 0023），颜色跟随按钮的 `color`。
  */
 
 .nide-titlebar {
@@ -81,8 +82,27 @@
   color: #fff;
 }
 
+/* 窗口动作按钮（比如欢迎页的"设置"）：与窗口按钮同高，但宽度固定成方形 */
+.nide-titlebar__action {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 30px;
+  height: 26px;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: var(--nide-muted);
+  cursor: pointer;
+}
+
+.nide-titlebar__action:hover {
+  background: var(--nide-bg);
+  color: var(--nide-text);
+}
+
 /*
- * 图标：独立 SVG 文件 + CSS mask。
+ * 图标：窗口控制按钮用手写 SVG 文件 + CSS mask（10px，坐标即像素）。
  * mask 用的是形状的 alpha，颜色来自 background-color（currentColor），
  * 所以图标能跟着按钮的 hover 颜色变。
  */
