@@ -26,34 +26,34 @@ const ROOT = fileURLToPath(new URL('.', import.meta.url))
 const fromRoot = (...parts: string[]): string => resolve(ROOT, ...parts)
 
 /** 用到的包：别名与 tsconfig 的 paths 对齐。 */
-const PACKAGES = [
-  'core',
-  'host',
-  'log',
-  'fs',
-  'yaml',
-  'project',
-  'windows-launcher',
-  'window-error',
-  'welcome',
-  'settings',
-  'workbench',
-  'ui-contracts',
-  'i18n',
-  'i18n-zh-cn',
-  'i18n-en-us',
-  'ui',
-  'sdk'
+const PACKAGES: ReadonlyArray<readonly [name: string, dir: string]> = [
+  ['core', 'core'],
+  ['ui-contracts', 'ui-contracts'],
+  ['i18n', 'i18n/service'],
+  ['i18n-zh-cn', 'i18n/zh-cn'],
+  ['i18n-en-us', 'i18n/en-us'],
+  ['ui', 'ui'],
+  ['sdk', 'sdk'],
+  ['log', 'log'],
+  ['host', 'host'],
+  ['fs', 'fs'],
+  ['yaml', 'yaml'],
+  ['project', 'project'],
+  ['windows-launcher', 'windows-launcher'],
+  ['window-error', 'window-error'],
+  ['welcome', 'welcome'],
+  ['settings', 'settings'],
+  ['workbench', 'workbench']
 ]
 
 const alias = [
-  ...PACKAGES.map((name) => ({
+  ...PACKAGES.map(([name, dir]) => ({
     find: new RegExp(`^@nide/${name}/`),
-    replacement: `${fromRoot('packages', name, 'src')}/`
+    replacement: `${fromRoot('packages', dir, 'src')}/`
   })),
-  ...PACKAGES.map((name) => ({
+  ...PACKAGES.map(([name, dir]) => ({
     find: `@nide/${name}`,
-    replacement: fromRoot('packages', name, 'src', 'index.ts')
+    replacement: fromRoot('packages', dir, 'src', 'index.ts')
   }))
 ]
 
