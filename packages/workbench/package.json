@@ -1,0 +1,28 @@
+{
+  "name": "@nide/workbench",
+  "private": true,
+  "type": "module",
+  "description": "工作台业务：七视图定义（浏览器 / 编辑器 / 大纲 / 线索 / Git / 搜索 / 状态）与默认布局；具体内容由其他包贡献",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*"
+  },
+  "nide": {
+    "host": "./src/host/index.ts",
+    "client": {
+      "entry": "./src/client/index.ts",
+      "windowTypes": [
+        "window-workbench"
+      ]
+    }
+  },
+  "dependencies": {
+    "@nide/core": "workspace:*",
+    "@nide/sdk": "workspace:*",
+    "@nide/ui": "workspace:*",
+    "@nide/ui-contracts": "workspace:*",
+    "@nide/windows-launcher": "workspace:*",
+    "cordis": "catalog:",
+    "react": "^19.3.1"
+  }
+}

@@ -2,9 +2,10 @@ import hostPlugin from '@nide/host/host'
 import logPlugin from '@nide/log/host'
 import projectPlugin from '@nide/project/host'
 import windowErrorPlugin from '@nide/window-error/host'
-import windowSettingsPlugin from '@nide/window-settings/host'
-import windowWelcomePlugin from '@nide/window-welcome/host'
+import windowSettingsPlugin from '@nide/settings/host'
+import windowWelcomePlugin from '@nide/welcome/host'
 import windowsLauncherPlugin from '@nide/windows-launcher/host'
+import workbenchPlugin from '@nide/workbench/host'
 
 /**
  * 内置能力的宿主入口清单（ADR 0014）。
@@ -26,5 +27,6 @@ export const HOST_ROWS: readonly HostRow[] = [
   { id: 'windows-launcher', plugin: windowsLauncherPlugin },
   { id: 'window-error', plugin: windowErrorPlugin },
   { id: 'window-welcome', plugin: windowWelcomePlugin },
-  { id: 'window-settings', plugin: windowSettingsPlugin }
+  { id: 'window-settings', plugin: windowSettingsPlugin },
+  { id: 'workbench', plugin: workbenchPlugin }
 ]

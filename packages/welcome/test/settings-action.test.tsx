@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { SettingsAction } from '@nide/window-welcome/client'
+import { SettingsAction } from '@nide/welcome/client'
 
 describe('SettingsAction', () => {
   it('是带 aria-label 的标题栏按钮，图标来自 Lucide', () => {

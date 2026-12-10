@@ -1,4 +1,4 @@
-# packages/window-settings
+# packages/settings
 
 **设置窗口。** 从欢迎页（无项目）或项目窗口（带项目路径）打开；路径通过建窗参数传入。
 
@@ -33,7 +33,7 @@ preload 同步读出来放进 `__NIDE_BOOT__.projectPath`。**没有项目时干
 ## 入口
 
 ```ts
-import { SETTINGS_WINDOW_DESCRIPTOR } from '@nide/window-settings'
-import windowSettingsPlugin from '@nide/window-settings/host'
-import SettingsView from '@nide/window-settings/client'
+import { SETTINGS_WINDOW_DESCRIPTOR } from '@nide/settings'
+import windowSettingsPlugin from '@nide/settings/host'
+import SettingsView from '@nide/settings/client'
 ```

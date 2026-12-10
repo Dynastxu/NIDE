@@ -45,7 +45,7 @@ packages/           一个包 = 一个能力 = 每个进程最多一个插件（
   ai-provider/ agent/                                供应商（唯一持有密钥） / 对话循环
   git/ plugins/                                      双半能力：host 半 + client 半
   windows-launcher/                                   窗口注册表 + 启动规则（ADR 0018）
-  window-project/ window-welcome/ window-error/       每扇窗一个包（host 半注册 + client 半界面）
+  welcome/ settings/ workbench/ window-error/          业务包：窗口 + 插槽树 + 默认模板（window-error 是兜底）
   editor/ explorer/                                   功能（client 插件）
 docs/
   README.md         文档地图：哪份文件回答哪类问题
@@ -87,6 +87,7 @@ Electron 与 Cordis 的版本选择见 [ADR 0013](docs/adr/0013-toolchain-alignm
 ## 许可
 
 AGPL-3.0
+
 
 
 

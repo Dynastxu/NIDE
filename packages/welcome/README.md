@@ -1,4 +1,4 @@
-# packages/window-welcome
+# packages/welcome
 
 **欢迎窗口。** 没有项目时启动落到这里（`windows-launcher` 的规则），列最近打开的项目。
 
@@ -36,7 +36,7 @@
 ## 入口
 
 ```ts
-import { WELCOME_WINDOW_DESCRIPTOR } from '@nide/window-welcome'
-import windowWelcomePlugin from '@nide/window-welcome/host'
-import WelcomeView from '@nide/window-welcome/client'
+import { WELCOME_WINDOW_DESCRIPTOR } from '@nide/welcome'
+import windowWelcomePlugin from '@nide/welcome/host'
+import WelcomeView from '@nide/welcome/client'
 ```

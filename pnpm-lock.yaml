@@ -278,24 +278,27 @@ importers:
       '@nide/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
+      '@nide/settings':
+        specifier: workspace:*
+        version: link:../../packages/settings
       '@nide/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       '@nide/ui-contracts':
         specifier: workspace:*
         version: link:../../packages/ui-contracts
+      '@nide/welcome':
+        specifier: workspace:*
+        version: link:../../packages/welcome
       '@nide/window-error':
         specifier: workspace:*
         version: link:../../packages/window-error
-      '@nide/window-settings':
-        specifier: workspace:*
-        version: link:../../packages/window-settings
-      '@nide/window-welcome':
-        specifier: workspace:*
-        version: link:../../packages/window-welcome
       '@nide/windows-launcher':
         specifier: workspace:*
         version: link:../../packages/windows-launcher
+      '@nide/workbench':
+        specifier: workspace:*
+        version: link:../../packages/workbench
       cordis:
         specifier: 'catalog:'
         version: '@deepseek-ai/cordis@4.1.0'
@@ -362,6 +365,30 @@ importers:
         specifier: workspace:*
         version: link:../ui-contracts
 
+  packages/settings:
+    dependencies:
+      '@nide/core':
+        specifier: workspace:*
+        version: link:../core
+      '@nide/sdk':
+        specifier: workspace:*
+        version: link:../sdk
+      '@nide/ui':
+        specifier: workspace:*
+        version: link:../ui
+      '@nide/ui-contracts':
+        specifier: workspace:*
+        version: link:../ui-contracts
+      '@nide/windows-launcher':
+        specifier: workspace:*
+        version: link:../windows-launcher
+      cordis:
+        specifier: 'catalog:'
+        version: '@deepseek-ai/cordis@4.1.0'
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+
   packages/ui:
     dependencies:
       '@base-ui/react':
@@ -395,52 +422,7 @@ importers:
         specifier: ^19.3.1
         version: 19.3.1
 
-  packages/window-error:
-    dependencies:
-      '@nide/core':
-        specifier: workspace:*
-        version: link:../core
-      '@nide/ui':
-        specifier: workspace:*
-        version: link:../ui
-      '@nide/ui-contracts':
-        specifier: workspace:*
-        version: link:../ui-contracts
-      '@nide/windows-launcher':
-        specifier: workspace:*
-        version: link:../windows-launcher
-      cordis:
-        specifier: 'catalog:'
-        version: '@deepseek-ai/cordis@4.1.0'
-      react:
-        specifier: ^19.3.1
-        version: 19.3.1
-
-  packages/window-settings:
-    dependencies:
-      '@nide/core':
-        specifier: workspace:*
-        version: link:../core
-      '@nide/sdk':
-        specifier: workspace:*
-        version: link:../sdk
-      '@nide/ui':
-        specifier: workspace:*
-        version: link:../ui
-      '@nide/ui-contracts':
-        specifier: workspace:*
-        version: link:../ui-contracts
-      '@nide/windows-launcher':
-        specifier: workspace:*
-        version: link:../windows-launcher
-      cordis:
-        specifier: 'catalog:'
-        version: '@deepseek-ai/cordis@4.1.0'
-      react:
-        specifier: ^19.3.1
-        version: 19.3.1
-
-  packages/window-welcome:
+  packages/welcome:
     dependencies:
       '@nide/core':
         specifier: workspace:*
@@ -467,6 +449,27 @@ importers:
         specifier: ^19.3.1
         version: 19.3.1
 
+  packages/window-error:
+    dependencies:
+      '@nide/core':
+        specifier: workspace:*
+        version: link:../core
+      '@nide/ui':
+        specifier: workspace:*
+        version: link:../ui
+      '@nide/ui-contracts':
+        specifier: workspace:*
+        version: link:../ui-contracts
+      '@nide/windows-launcher':
+        specifier: workspace:*
+        version: link:../windows-launcher
+      cordis:
+        specifier: 'catalog:'
+        version: '@deepseek-ai/cordis@4.1.0'
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+
   packages/windows-launcher:
     dependencies:
       '@nide/core':
@@ -481,6 +484,30 @@ importers:
       cordis:
         specifier: 'catalog:'
         version: '@deepseek-ai/cordis@4.1.0'
+
+  packages/workbench:
+    dependencies:
+      '@nide/core':
+        specifier: workspace:*
+        version: link:../core
+      '@nide/sdk':
+        specifier: workspace:*
+        version: link:../sdk
+      '@nide/ui':
+        specifier: workspace:*
+        version: link:../ui
+      '@nide/ui-contracts':
+        specifier: workspace:*
+        version: link:../ui-contracts
+      '@nide/windows-launcher':
+        specifier: workspace:*
+        version: link:../windows-launcher
+      cordis:
+        specifier: 'catalog:'
+        version: '@deepseek-ai/cordis@4.1.0'
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
 
   packages/yaml:
     dependencies:

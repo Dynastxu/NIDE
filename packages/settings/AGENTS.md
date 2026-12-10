@@ -1,4 +1,4 @@
-# AGENTS.md — packages/window-settings
+# AGENTS.md — packages/settings
 
 1. **项目路径是建窗参数，不是全局状态**：从 `__NIDE_BOOT__.projectPath` 读，可能为空。
 2. **没有项目时显示"未指定"，不显示空行**：空行会让人以为是加载失败。

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Context } from 'cordis'
 import type { WindowDescriptor } from '@nide/core/contracts/window.ts'
-import { WELCOME_WINDOW_DESCRIPTOR, windowWelcomePlugin } from '@nide/window-welcome'
+import { WELCOME_WINDOW_DESCRIPTOR, windowWelcomePlugin } from '@nide/welcome'
 
 /** 造一个只收集注册动作的 ctx。 */
 function fakeContext(): { ctx: Context; registered: WindowDescriptor[] } {

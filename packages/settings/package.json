@@ -1,8 +1,8 @@
 {
-  "name": "@nide/window-welcome",
+  "name": "@nide/settings",
   "private": true,
   "type": "module",
-  "description": "欢迎窗口：没有项目时显示，列出最近项目",
+  "description": "设置业务：按项目路径展示设置（路径可为空）；提供 window-settings 窗口、插槽树与默认模板",
   "exports": {
     ".": "./src/index.ts",
     "./*": "./src/*"
@@ -12,18 +12,17 @@
     "client": {
       "entry": "./src/client/index.ts",
       "windowTypes": [
-        "window-welcome"
+        "window-settings"
       ]
     }
   },
   "dependencies": {
     "@nide/core": "workspace:*",
     "@nide/sdk": "workspace:*",
-    "@nide/ui-contracts": "workspace:*",
     "@nide/ui": "workspace:*",
+    "@nide/ui-contracts": "workspace:*",
     "@nide/windows-launcher": "workspace:*",
     "cordis": "catalog:",
-    "lucide-react": "^1.89.0",
     "react": "^19.3.1"
   }
 }

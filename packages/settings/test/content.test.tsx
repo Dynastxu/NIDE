@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { SettingsContent } from '@nide/window-settings/client'
+import { SettingsContent } from '@nide/settings/client'
 
 describe('SettingsContent', () => {
   it('带项目路径时显示路径', () => {

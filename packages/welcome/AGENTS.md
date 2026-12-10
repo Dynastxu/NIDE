@@ -1,4 +1,4 @@
-# AGENTS.md — packages/window-welcome
+# AGENTS.md — packages/welcome
 
 1. **只依赖 `windows`**，不依赖 `project`：窗口包通过 RPC（`project.list` / `project.open`）
    拿数据，不 import 能力实现。

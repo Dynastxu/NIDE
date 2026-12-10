@@ -23,7 +23,7 @@
 0. 工程脚手架（不是包）：根 `package.json`、`pnpm-workspace.yaml`、tsconfig ×3、
    eslint（含 `eslint-plugin-jsdoc`）、prettier、vitest、两个门禁脚本 ✅
 1. `core` ✅ 2. `ui` ✅ 3. `sdk` ✅ 4. `log` ✅ 5. `host` 6. `project` 7. `windows-launcher`
-8. `window-project` 9. `window-error` 10. `apps/desktop`
+8. `workbench` 9. `window-error` 10. `apps/desktop`
 
 | 建什么 | 为什么是它 |
 | --- | --- |
@@ -32,7 +32,7 @@
 | `host`（库） | 宿主运行时：环境路径 + RPC 注册表；`project` 起就要 `ctx.host`（ADR 0021） |
 | `project`（host） | 唯一需要的最小宿主能力：证明生成的清单能装、RPC 能通 |
 | `windows-launcher`（host） | 启动时不写死窗口：注册表 + 规则函数（ADR 0018） |
-| `window-project` / `window-error`（双半） | 最小可启动组合：一扇正常窗口 + 一扇"缺窗口时"的错误窗口 |
+| `workbench` / `window-error`（双半） | 最小可启动组合：一扇正常窗口 + 一扇"缺窗口时"的错误窗口 |
 | `apps/desktop` | bootstrap：三个进程 + 两棵树 |
 
 其余 22 个包在 M1–M7 按里程碑逐个建。
@@ -43,7 +43,7 @@
 - [ ] `pnpm host:dump` 打印出 `project` 这一行
 - [ ] `pnpm host:smoke` 启动后干净退出
 - [ ] `pnpm dev` 打开主窗口，界面显示 host 的 `host.ping` 结果
-- [ ] 主进程不写死窗口：把 `window-project` 的 host 半注释掉 → 启动落到 `window-error`
+- [ ] 主进程不写死窗口：把 `workbench` 的 host 半注释掉 → 启动落到 `window-error`
 - [ ] 把 `window-error` 也注释掉 → host 在 `ready` 之前 `fatal`，启动失败且日志说明原因
 - [ ] `pnpm gen:client-roster` 的生成物与元数据一致（`--check` 通过）
 - [ ] `pnpm check` 全绿（typecheck / lint / lint:imports / lint:docs / format / test）
@@ -190,6 +190,9 @@ Monaco 只在主窗口动态加载（欢迎/设置窗口不该付这份代价）
 - 插件沙箱隔离（第三方插件拿完整 Node 权限，安装时明确确认）；
 - 跨平台之外的系统集成（如 macOS 原生菜单以外的深度定制）；
 - 通用编辑器能力（LSP、调试器、终端）。需要时再单独立项，不塞进里程碑。
+
+
+
 
 
 

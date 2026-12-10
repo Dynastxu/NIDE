@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Context } from 'cordis'
 import type { WindowDescriptor } from '@nide/core/contracts/window.ts'
-import { SETTINGS_WINDOW_DESCRIPTOR, windowSettingsPlugin } from '@nide/window-settings'
+import { SETTINGS_WINDOW_DESCRIPTOR, windowSettingsPlugin } from '@nide/settings'
 
 function fakeContext(): { ctx: Context; registered: WindowDescriptor[] } {
   const registered: WindowDescriptor[] = []

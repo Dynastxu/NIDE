@@ -16,9 +16,10 @@
 @import '../../../../../../packages/ui/src/styles/cn.css';
 
 @source '../../../../../../packages/ui/src';
-@source '../../../../../../packages/window-welcome/src';
-@source '../../../../../../packages/window-settings/src';
+@source '../../../../../../packages/welcome/src';
+@source '../../../../../../packages/settings/src';
 @source '../../../../../../packages/window-error/src';
+@source '../../../../../../packages/workbench/src';
 
 @theme inline {
   --color-background: var(--background);

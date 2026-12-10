@@ -20,5 +20,21 @@ export const TITLE_BAR_INTERFACE = defineInterface('titlebar', {
   right: CONTENT
 })
 
+/**
+ * 工作台七视图（ADR 0027）。
+ *
+ * 只定义"有哪七个区域"，不定义摆放——摆放是当前 UI 包的自由。其他能力包往这些区域
+ * 贡献内容（后续的贡献点注册表），区域本身永远存在。
+ */
+export const WORKBENCH_INTERFACE = defineInterface('window.workbench', {
+  explorer: CONTENT,
+  editor: CONTENT,
+  outline: CONTENT,
+  clues: CONTENT,
+  git: CONTENT,
+  search: CONTENT,
+  status: CONTENT
+})
+
 /** 插槽里的"任意模板"（转出 `CONTENT`，调用方少引一个模块）。 */
 export { CONTENT }

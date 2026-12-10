@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { PluginList, ProjectList, type WelcomeProject } from '@nide/window-welcome/client'
+import { PluginList, ProjectList, type WelcomeProject } from '@nide/welcome/client'
 
 const noop = (): void => {}
 

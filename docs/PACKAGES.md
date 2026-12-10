@@ -52,10 +52,10 @@
 | `log` | `ctx.log`：控制台 + 文件 exporter；渲染进程转发主进程写盘 | 只有裸 `console`，用户报障时拿不到日志文件 |
 | `ai-provider` | `ctx.aiProvider`：供应商注册表 + 流式请求；**唯一持有密钥**；client 半是供应商设置页 | 没有模型可调；或者密钥被迫散落到 agent 里 |
 | `agent` | `ctx.agent`：回合 / 流式消费 / 工具；client 半是对话面板 | 没有对话循环（有 provider 也没人用） |
-| `window-project` | host 半注册项目窗口；client 半是工作区 | 有项目却没地方打开 |
-| `window-welcome` | host 半注册欢迎窗口；client 半是欢迎页 | 没有项目时无处可去 |
+| `workbench` | host 半注册工作台窗口；client 半是七视图布局（内容由其他包贡献） | 有项目却没地方打开 |
+| `welcome` | host 半注册欢迎窗口；client 半是欢迎页（模板插槽树 + 默认实现） | 没有项目时无处可去 |
 | `window-error` | host 半注册错误窗口；client 半显示"哪个窗口不可用" | 缺窗口时白屏；**必须存在** |
-| `window-settings` | host 半注册设置窗口；client 半按传入的项目路径显示设置 | 标题栏的"设置"按钮点了没反应 |
+| `settings` | host 半注册设置窗口；client 半按传入的项目路径显示设置 | 标题栏的"设置"按钮点了没反应 |
 | `git` | `ctx.git` + 版本控制 / 提交视图 | 没有版本控制 |
 | `plugins` | `ctx.plugins`（清单 / 启停 / 贡献点 / 权限 / 存储）+ 插件管理界面 | 装不上、启不了第三方插件 |
 
@@ -121,6 +121,9 @@
 - `rows.generated.ts` / `roster.generated.ts`：装配清单的生成物（ADR 0014），不是包。
 - 第三方插件：形状与上表的包完全一样，只是装在 `userData/plugins`，由 `plugins` 能力管理。
 - 每个包的 `test/` 目录：不是包，跟着它所在的编译单元（host 用 `.ts`，client 用 `.tsx`）。
+
+
+
 
 
 

@@ -53,7 +53,7 @@ NIDE 是小说工程化 IDE：把一本书拆成结构化的工程（章节、�
 | 种类 | 是什么 | 导出插件吗 | 例子 |
 | --- | --- | --- | --- |
 | **库** | 被插件 import 的纯代码 | 否 | `core` `ui` `sdk` |
-| **能力** | 一个插件：提供 ctx 名字，或注册窗口 / 插槽 / 模板 | 是（每进程最多一个） | `project` `content` `git` `window-project` |
+| **能力** | 一个插件：提供 ctx 名字，或注册窗口 / 插槽 / 模板 | 是（每进程最多一个） | `project` `content` `git` `workbench` |
 | **Bootstrap** | 创建 ctx、加载清单、Electron 平台适配 | 否 | `apps/desktop` |
 
 **四条规则**（ADR 0009）：
@@ -93,7 +93,7 @@ NIDE 是小说工程化 IDE：把一本书拆成结构化的工程（章节、�
 | | `agent` | host + client | `ctx.agent`：回合 / 流式消费 / 工具；client 半是对话面板（ADR 0015） |
 | | `git` | host + client | `ctx.git` + 版本控制 / 提交视图 |
 | | `plugins` | host + client | `ctx.plugins`（清单 / 启停 / 贡献点 / 权限 / 存储）+ 插件管理界面 |
-| | `window-project` `window-welcome` `window-settings` `window-error` | host + client | host 半注册窗口描述符；client 半是窗口本体（错误窗口必须存在） |
+| | `workbench` `welcome` `settings` `window-error` | host + client | host 半注册窗口描述符；client 半是窗口本体（错误窗口必须存在） |
 | 客户端 | `editor` `explorer` | client | 编辑器 / 文件树的模板与 store |
 | 应用 | `apps/desktop` | 三进程 | bootstrap：建 ctx、加载清单、Electron 适配 |
 
@@ -228,27 +228,31 @@ RPC 帧（形状在 [packages/core/src/contracts/host-rpc.ts](packages/core/src/
 
 | 类型 | 是什么 | 放在哪 | 有状态吗 | 能进插槽吗 |
 | --- | --- | --- | --- | --- |
-| **窗口** | 页面级单元：host 半注册描述符，client 半声明插槽、按 `windowType` 被装配 | `packages/window-<名>/` | 有（窗口自己的 store） | 不能（窗口不参与装配） |
-| **模板·终态** | 只吃 props 的展示单元（Button / Input / StatusBar） | `packages/ui/src/kit/` | 无 | 能 |
-| **模板·组合** | 自己声明插槽的容器（Workbench / ChatPane / EditorTabs） | `packages/ui/src/kit/` | 无 | 能 |
-| **插槽** | 具名插入点 + 约束，**不是组件** | 由窗口或组合模板声明 | — | — |
+| **窗口** | 页面级单元：host 半注册描述符，client 半是某个业务包的一面 | `packages/<业务>/`（如 `welcome` / `settings` / `workbench`） | 有（窗口自己的 store） | 不能（窗口不参与装配） |
+| **模板·终态** | 只吃 props 的展示单元（Button / Input / StatusBar） | `packages/ui/src/kit/` 或业务包内 | 无 | 能 |
+| **模板·组合** | `implements` 某个布局接口、提供该接口要求的插槽（SidebarLayout / TitleBar / WorkbenchLayout） | `packages/ui/src/kit/` 或业务包内 | 无 | 能 |
+| **插槽** | 接口里的一个签名（名字 + 它接受的接口），**不是组件** | 接口定义在 `packages/ui-contracts/` | — | — |
 
 ```tsx
-// 终态模板：没有插槽，内容只能通过 props 传
-const Button = defineTemplate({ name: 'Button', slots: [] }, (props: ButtonProps) => …)
+// 接口 = 插槽签名表（ADR 0024）；模板 implements 后，插槽集合由接口推导
+const LayoutInterface = defineInterface('layout.workbench', {
+  nav: CONTENT,
+  main: CONTENT,
+  status: CONTENT
+})
 
-// 组合模板：必须声明插槽，内容只能来自插槽
-const Workbench = defineTemplate({ name: 'Workbench', slots: ['nav', 'main', 'status'] },
-  (props: { slots: Slots<'nav' | 'main' | 'status'> }) => …)
+const Button = defineTemplate({ name: 'Button' }, (props: ButtonProps) => …)
 
-// 窗口：声明插槽，由引导壳按 windowType 选中
-const MainWindow = defineWindow({ name: 'main', slots: ['main.root', 'main.leftTop'] }, …)
+const WorkbenchLayout = defineTemplate(
+  { name: 'WorkbenchLayout', implements: [LayoutInterface] },
+  (props) => …
+)
 
-// 装配：插槽里只能是模板元素
-<Workbench
+// 装配：插槽里只能是模板元素，且必须实现该插槽要求的接口
+<WorkbenchLayout
   slots={{
-    nav: <ExplorerPane slots={{ tree: <FileTree nodes={nodes} /> }} />,
-    main: <EditorTabs slots={{ editor: <MonacoHost path={path} /> }} />,
+    nav: <ExplorerPane />,
+    main: <EditorTabs />,
     status: <StatusBar text={status} />
   }}
 />
@@ -258,9 +262,11 @@ const MainWindow = defineWindow({ name: 'main', slots: ['main.root', 'main.leftT
 
 1. **插槽里只能是模板元素**。原生 DOM、纯文本、第三方组件一律不允许；空位用 `null` /
    `false`，多个模板用数组（keyed / list），不用 Fragment。
-2. **终态模板不得声明插槽**，也不接收 `children` —— 内容只能走 props。
-3. **组合模板必须声明插槽**；插槽名是它的公开契约，改名即破坏性变更。
-4. **模板无业务状态**：数据向下（props）、事件向上（回调）。状态在窗口或功能 store 里。
+2. **插槽是接口**：模板必须 `implements` 该插槽要求的接口才能插进去（ADR 0024）；
+   接口名与插槽名都是公开契约，改名即破坏性变更。
+3. **终态模板不得声明插槽**，也不接收 `children` —— 内容只能走 props。
+4. **组合模板必须声明插槽**；插槽来自它实现的接口。
+5. **模板无业务状态**：数据向下（props）、事件向上（回调）。状态在窗口或功能 store 里。
 
 两种装配，各有各的场合：
 
@@ -419,7 +425,7 @@ const onChange = ctx.events.declare('plugin:demo/widget-changed', 'emit', (id: s
 - **namespace = 定义这段界面的包**，由 `package.json` 的 `nide.i18n.namespace` 声明
   （默认取包名去掉 `@nide/`）。`common.*` 保留给 `ui`；第三方插件强制 `plugin.<id>`。
 - **area = 场景**：`tooltip` / `menu` / `button` / `error` / `dialog`，可省略但同一功能内一致。
-- 例子：`editor.tooltip.save`、`window-project.menu.file.open`、`common.button.cancel`。
+- 例子：`editor.tooltip.save`、`workbench.menu.file.open`、`common.button.cancel`。
 
 按"定义者"而不是"场景"分，是因为键必须能回答**谁负责改它**：按场景分会让改一个提示变成
 全仓搜索。
@@ -535,6 +541,9 @@ git log -S "asarUnpack" --oneline                # 考古某个决定
 - `project` 包是这份格式的所有者：其它能力从 `ctx.project` 拿分区路径，不自己拼。
 - 解析用 `yaml` 库（ADR 0022），失败带 `文件:行:列`；单个文件坏掉不崩应用，启动落到
   `window-error`。
+
+
+
 
 
 
