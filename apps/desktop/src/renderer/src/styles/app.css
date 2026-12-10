@@ -45,18 +45,27 @@
 }
 
 :root {
-  /* 1. 语义 token：唯一 palette。等 tokens 能力落地后由主题注入 */
-  --nide-color-bg: #1b1b1f;
-  --nide-color-fg: #e6e6ea;
-  --nide-color-surface: #232329;
-  --nide-color-surface-fg: #e6e6ea;
-  --nide-color-muted-fg: #9a9aa5;
-  --nide-color-muted-bg: #2b2b33;
-  --nide-color-accent-bg: #33333c;
-  --nide-color-accent-fg: #e6e6ea;
-  --nide-color-border: #33333c;
-  --nide-color-danger: #e5534b;
-  --nide-color-ring: #6b6b78;
+  color-scheme: dark;
+
+  /* 1. 语义 token：唯一 palette。用 shadcn 官方暗色（zinc / neutral）的 oklch 值，
+        等 tokens 能力落地后由主题注入 */
+  --nide-color-bg: oklch(0.145 0 0);
+  --nide-color-fg: oklch(0.985 0 0);
+  --nide-color-surface: oklch(0.205 0 0);
+  --nide-color-surface-fg: oklch(0.985 0 0);
+  --nide-color-primary: oklch(0.922 0 0);
+  --nide-color-primary-fg: oklch(0.205 0 0);
+  --nide-color-secondary: oklch(0.269 0 0);
+  --nide-color-secondary-fg: oklch(0.985 0 0);
+  --nide-color-muted-fg: oklch(0.708 0 0);
+  --nide-color-muted-bg: oklch(0.269 0 0);
+  --nide-color-accent-bg: oklch(0.269 0 0);
+  --nide-color-accent-fg: oklch(0.985 0 0);
+  /* 官方暗色的边框是半透明白，比实色"轻"很多 */
+  --nide-color-border: oklch(1 0 0 / 10%);
+  --nide-color-input: oklch(1 0 0 / 15%);
+  --nide-color-danger: oklch(0.704 0.191 22.216);
+  --nide-color-ring: oklch(0.556 0 0);
   --nide-radius: 0.625rem;
   --nide-titlebar-height: 36px;
 
@@ -67,17 +76,17 @@
   --card-foreground: var(--nide-color-surface-fg);
   --popover: var(--nide-color-surface);
   --popover-foreground: var(--nide-color-surface-fg);
-  --primary: var(--nide-color-fg);
-  --primary-foreground: var(--nide-color-bg);
-  --secondary: var(--nide-color-muted-bg);
-  --secondary-foreground: var(--nide-color-fg);
+  --primary: var(--nide-color-primary);
+  --primary-foreground: var(--nide-color-primary-fg);
+  --secondary: var(--nide-color-secondary);
+  --secondary-foreground: var(--nide-color-secondary-fg);
   --muted: var(--nide-color-muted-bg);
   --muted-foreground: var(--nide-color-muted-fg);
   --accent: var(--nide-color-accent-bg);
   --accent-foreground: var(--nide-color-accent-fg);
   --destructive: var(--nide-color-danger);
   --border: var(--nide-color-border);
-  --input: var(--nide-color-border);
+  --input: var(--nide-color-input);
   --ring: var(--nide-color-ring);
   --radius: var(--nide-radius);
 

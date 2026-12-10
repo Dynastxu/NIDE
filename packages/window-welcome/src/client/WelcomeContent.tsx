@@ -1,8 +1,11 @@
+import { Card, CardContent, CardHeader, CardTitle } from '@nide/ui/components/ui/card'
+import { ScrollArea } from '@nide/ui/components/ui/scroll-area'
+import { Separator } from '@nide/ui/components/ui/separator'
 import { Button } from '@nide/ui/kit/Button'
 import { defineTemplate } from '@nide/ui/templates'
 
 /**
- * 右侧内容区的两个面板：
+ * 右侧内容区的两个面板（ADR 0023 之后全部用 shadcn 组件）：
  * - {@link ProjectList}：项目页
  * - {@link PluginList}：插件页（占位）
  *
@@ -35,10 +38,10 @@ export interface ProjectListProps {
  * 项目页：最近打开的项目 + 新建/打开（先禁用，等文件对话框能力）。
  */
 export const ProjectList = defineTemplate<ProjectListProps>({ name: 'ProjectList' }, (props) => (
-  <section className="nide-project-list">
-    <header className="nide-project-list__header">
-      <h2>项目</h2>
-      <div className="nide-project-list__actions">
+  <section className="flex h-full min-h-0 flex-col gap-4 p-8">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <h2 className="text-lg font-semibold">项目</h2>
+      <div className="flex gap-2">
         <Button
           label="新建项目"
           variant="outline"
@@ -55,7 +58,6 @@ export const ProjectList = defineTemplate<ProjectListProps>({ name: 'ProjectList
         />
         <Button
           label="刷新"
-          variant="default"
           size="sm"
           disabled={props.busy}
           onClick={() => {
@@ -63,33 +65,46 @@ export const ProjectList = defineTemplate<ProjectListProps>({ name: 'ProjectList
           }}
         />
       </div>
-    </header>
+    </div>
 
-    {props.error ? <p className="nide-project-list__error">{props.error}</p> : null}
+    {props.error ? <p className="text-destructive text-sm">{props.error}</p> : null}
 
-    {props.projects.length === 0 ? (
-      <p className="nide-project-list__empty">
-        还没有打开过项目。新建一个，或在"文件 → 打开"里选目录。
-      </p>
-    ) : (
-      <ul className="nide-project-list__items">
-        {props.projects.map((project) => (
-          <li key={project.path}>
-            <button
-              type="button"
-              disabled={props.busy}
-              title={project.path}
-              onClick={() => {
-                props.onOpen(project.path)
-              }}
-            >
-              <span className="nide-project-list__name">{project.name}</span>
-              <span className="nide-project-list__path">{project.path}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    )}
+    <Card className="flex min-h-0 flex-1 flex-col">
+      <CardHeader>
+        <CardTitle>最近打开</CardTitle>
+      </CardHeader>
+      <Separator />
+      <CardContent className="min-h-0 flex-1 pt-4">
+        {props.projects.length === 0 ? (
+          <p className="text-muted-foreground text-sm">
+            还没有打开过项目。新建一个，或在"文件 → 打开"里选目录。
+          </p>
+        ) : (
+          <ScrollArea className="h-full">
+            <ul className="flex flex-col gap-1 pr-3">
+              {props.projects.map((project) => (
+                <li key={project.path}>
+                  <button
+                    type="button"
+                    disabled={props.busy}
+                    title={project.path}
+                    className="hover:bg-accent hover:text-accent-foreground flex w-full flex-col gap-0.5 rounded-md border border-transparent px-3 py-2 text-left disabled:opacity-50"
+                    onClick={() => {
+                      props.onOpen(project.path)
+                    }}
+                  >
+                    <span className="text-sm font-medium">{project.name}</span>
+                    <span className="text-muted-foreground truncate font-mono text-xs">
+                      {project.path}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </ScrollArea>
+        )}
+      </CardContent>
+    </Card>
   </section>
 ))
 
@@ -99,12 +114,18 @@ export const ProjectList = defineTemplate<ProjectListProps>({ name: 'ProjectList
  * 插件加载器（M4）落地后换成插件列表；现在只说明"这里会有什么"，不给假按钮。
  */
 export const PluginList = defineTemplate({ name: 'PluginList' }, () => (
-  <section className="nide-plugin-list">
-    <header className="nide-plugin-list__header">
-      <h2>插件</h2>
-    </header>
-    <p className="nide-plugin-list__empty">
-      插件管理还没做（M4）：装在哪、启停了哪些、各自贡献了什么。
-    </p>
+  <section className="flex h-full min-h-0 flex-col gap-4 p-8">
+    <h2 className="text-lg font-semibold">插件</h2>
+    <Card>
+      <CardHeader>
+        <CardTitle>还没有可用插件</CardTitle>
+      </CardHeader>
+      <Separator />
+      <CardContent className="pt-4">
+        <p className="text-muted-foreground text-sm">
+          插件管理还没做（M4）：装在哪、启停了哪些、各自贡献了什么。
+        </p>
+      </CardContent>
+    </Card>
   </section>
 ))
