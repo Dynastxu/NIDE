@@ -18,6 +18,8 @@
   },
   "dependencies": {
     "@nide/core": "workspace:*",
+    "@nide/i18n": "workspace:*",
+    "@nide/i18n-zh-cn": "workspace:*",
     "@nide/sdk": "workspace:*",
     "@nide/ui": "workspace:*",
     "@nide/ui-contracts": "workspace:*",

@@ -1,0 +1,11 @@
+{
+  "name": "@nide/i18n-en-us",
+  "private": true,
+  "type": "module",
+  "description": "English (US) locale messages",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*"
+  },
+  "sideEffects": false
+}

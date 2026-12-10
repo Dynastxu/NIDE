@@ -1,4 +1,5 @@
 import { TITLE_BAR_INTERFACE, defineTemplate, type Slots } from '@nide/ui-contracts'
+import { useT } from '@nide/i18n'
 import './TitleBar.css'
 
 /**
@@ -57,41 +58,46 @@ export interface WindowControlsProps {
 /**
  * 窗口按钮：最小化 / 最大化 / 关闭。
  *
- * 外观用 base 风格的 `cn-button`（ghost + icon-xs，ADR 0023 / 0026）；图标仍是手写 SVG
+ * 外观用 base 风格的 `cn-button`（ghost + icon-sm，ADR 0023 / 0026）；图标是手写 SVG
  * （10px 的坐标就是像素），因此按钮内的 `<span>` 不会被 `[&_svg]` 规则改尺寸。
+ * 可读名称走词条（`ui.window.*`）。
  */
 export const WindowControls = defineTemplate<WindowControlsProps>(
   { name: 'WindowControls' },
-  (props) => (
-    <div className="nide-titlebar__controls nide-titlebar__no-drag">
-      <button
-        type="button"
-        aria-label="最小化"
-        className="cn-button cn-button-variant-ghost cn-button-size-icon-sm flex items-center justify-center"
-        onClick={props.onMinimize}
-      >
-        <span className="nide-icon nide-icon--minimize" />
-      </button>
-      <button
-        type="button"
-        aria-label={props.maximized ? '还原' : '最大化'}
-        className="cn-button cn-button-variant-ghost cn-button-size-icon-sm flex items-center justify-center"
-        onClick={props.onToggleMaximize}
-      >
-        <span
-          className={
-            props.maximized ? 'nide-icon nide-icon--restore' : 'nide-icon nide-icon--maximize'
-          }
-        />
-      </button>
-      <button
-        type="button"
-        aria-label="关闭"
-        className="cn-button cn-button-variant-ghost cn-button-size-icon-sm hover:bg-destructive hover:text-white flex items-center justify-center"
-        onClick={props.onClose}
-      >
-        <span className="nide-icon nide-icon--close" />
-      </button>
-    </div>
-  )
+  (props) => {
+    const t = useT()
+
+    return (
+      <div className="nide-titlebar__controls nide-titlebar__no-drag">
+        <button
+          type="button"
+          aria-label={t('ui.window.minimize')}
+          className="cn-button cn-button-variant-ghost cn-button-size-icon-sm flex items-center justify-center"
+          onClick={props.onMinimize}
+        >
+          <span className="nide-icon nide-icon--minimize" />
+        </button>
+        <button
+          type="button"
+          aria-label={props.maximized ? t('ui.window.restore') : t('ui.window.maximize')}
+          className="cn-button cn-button-variant-ghost cn-button-size-icon-sm flex items-center justify-center"
+          onClick={props.onToggleMaximize}
+        >
+          <span
+            className={
+              props.maximized ? 'nide-icon nide-icon--restore' : 'nide-icon nide-icon--maximize'
+            }
+          />
+        </button>
+        <button
+          type="button"
+          aria-label={t('ui.window.close')}
+          className="cn-button cn-button-variant-ghost cn-button-size-icon-sm hover:bg-destructive hover:text-white flex items-center justify-center"
+          onClick={props.onClose}
+        >
+          <span className="nide-icon nide-icon--close" />
+        </button>
+      </div>
+    )
+  }
 )

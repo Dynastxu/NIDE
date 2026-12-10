@@ -1,0 +1,59 @@
+/** 这份词条所属的 locale。 */
+export const locale = 'zh-CN'
+
+/**
+ * 简体中文词条：扁平 key → 文案（唯一真相源）。
+ *
+ * 新增文案先加这里，再给其它 locale 补；缺 key 时界面会显示 key 本身并 warn。
+ */
+export const messages: Readonly<Record<string, string>> = {
+  /* 通用 UI */
+  'ui.window.minimize': '最小化',
+  'ui.window.maximize': '最大化',
+  'ui.window.restore': '还原',
+  'ui.window.close': '关闭',
+  'ui.window.settings': '设置',
+  'ui.sidebar.nav': '导航',
+  'ui.sidebar.workspace': '本地工作区',
+  'ui.sidebar.footer': '本地模式 · 数据不出本机',
+  'ui.waiting': '等待内容',
+
+  /* 欢迎 */
+  'welcome.projects.title': '项目',
+  'welcome.projects.subtitle': '打开一个项目，开始写作。',
+  'welcome.projects.refresh': '刷新',
+  'welcome.projects.emptyTitle': '还没有项目',
+  'welcome.projects.emptyDescription':
+    '新建一个项目，或打开已有的目录。最近打开的项目会出现在这里。',
+  'welcome.projects.create': '新建项目',
+  'welcome.projects.open': '打开项目',
+  'welcome.projects.disabledHint': '文件对话框能力（M1）落地后可用',
+  'welcome.plugins.title': '插件',
+  'welcome.plugins.subtitle': '扩展 NIDE 的能力。',
+  'welcome.plugins.emptyTitle': '还没有可用插件',
+  'welcome.plugins.emptyDescription': '插件管理还没做（M4）：装在哪、启停了哪些、各自贡献了什么。',
+
+  /* 设置 */
+  'settings.title': '设置',
+  'settings.project.title': '当前项目',
+  'settings.project.empty': '未指定项目（从欢迎页打开）。',
+  'settings.other.title': '其它',
+  'settings.other.empty': '外观、编辑器、AI 供应商等设置还没做（M1）。',
+
+  /* 工作台 */
+  'workbench.explorer': '浏览器',
+  'workbench.editor': '编辑器',
+  'workbench.outline': '大纲',
+  'workbench.clues': '线索',
+  'workbench.git': 'Git',
+  'workbench.search': '搜索',
+  'workbench.status': '状态',
+
+  /* 错误窗口 */
+  'error.title': '窗口打不开',
+  'error.missingPrefix': '没有找到窗口',
+  'error.generic': '启动过程中出错了',
+  'error.hintRetry': '重试：关闭这个窗口，再打开一次。',
+  'error.hintLog': '日志：日志目录里的 crash 文件有完整堆栈。',
+  'error.hintReport': '修不好：把这段文字和日志一起发给开发者。'
+}

@@ -269,6 +269,15 @@ importers:
       '@nide/host':
         specifier: workspace:*
         version: link:../../packages/host
+      '@nide/i18n':
+        specifier: workspace:*
+        version: link:../../packages/i18n
+      '@nide/i18n-en-us':
+        specifier: workspace:*
+        version: link:../../packages/i18n-en-us
+      '@nide/i18n-zh-cn':
+        specifier: workspace:*
+        version: link:../../packages/i18n-zh-cn
       '@nide/log':
         specifier: workspace:*
         version: link:../../packages/log
@@ -326,6 +335,16 @@ importers:
         specifier: 'catalog:'
         version: '@deepseek-ai/cordis@4.1.0'
 
+  packages/i18n:
+    dependencies:
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+
+  packages/i18n-en-us: {}
+
+  packages/i18n-zh-cn: {}
+
   packages/log:
     dependencies:
       '@nide/core':
@@ -370,6 +389,12 @@ importers:
       '@nide/core':
         specifier: workspace:*
         version: link:../core
+      '@nide/i18n':
+        specifier: workspace:*
+        version: link:../i18n
+      '@nide/i18n-zh-cn':
+        specifier: workspace:*
+        version: link:../i18n-zh-cn
       '@nide/sdk':
         specifier: workspace:*
         version: link:../sdk
@@ -397,6 +422,12 @@ importers:
       '@nide/core':
         specifier: workspace:*
         version: link:../core
+      '@nide/i18n':
+        specifier: workspace:*
+        version: link:../i18n
+      '@nide/i18n-zh-cn':
+        specifier: workspace:*
+        version: link:../i18n-zh-cn
       '@nide/ui-contracts':
         specifier: workspace:*
         version: link:../ui-contracts
@@ -427,6 +458,12 @@ importers:
       '@nide/core':
         specifier: workspace:*
         version: link:../core
+      '@nide/i18n':
+        specifier: workspace:*
+        version: link:../i18n
+      '@nide/i18n-zh-cn':
+        specifier: workspace:*
+        version: link:../i18n-zh-cn
       '@nide/sdk':
         specifier: workspace:*
         version: link:../sdk
@@ -454,6 +491,12 @@ importers:
       '@nide/core':
         specifier: workspace:*
         version: link:../core
+      '@nide/i18n':
+        specifier: workspace:*
+        version: link:../i18n
+      '@nide/i18n-zh-cn':
+        specifier: workspace:*
+        version: link:../i18n-zh-cn
       '@nide/ui':
         specifier: workspace:*
         version: link:../ui
@@ -490,6 +533,12 @@ importers:
       '@nide/core':
         specifier: workspace:*
         version: link:../core
+      '@nide/i18n':
+        specifier: workspace:*
+        version: link:../i18n
+      '@nide/i18n-zh-cn':
+        specifier: workspace:*
+        version: link:../i18n-zh-cn
       '@nide/sdk':
         specifier: workspace:*
         version: link:../sdk

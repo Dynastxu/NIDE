@@ -1,0 +1,11 @@
+{
+  "name": "@nide/i18n-zh-cn",
+  "private": true,
+  "type": "module",
+  "description": "简体中文本地化词条（唯一真相源）",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*"
+  },
+  "sideEffects": false
+}

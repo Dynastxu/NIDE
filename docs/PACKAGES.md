@@ -29,7 +29,7 @@
 | `secrets` | `ctx.secrets`：密钥仓 | API key 只能明文落盘 |
 | `plugin-backend` | 插件后端子进程（fork / 握手 / 调用） | 插件只能有前端，不能在 Node 里干活 |
 | `windows-launcher` | `ctx.windows`：窗口注册表（注册 / 打开 / 列出）+ 启动规则（有项目 → `project`，否则 `welcome`） | 主进程不知道该开哪扇窗、多大，只能写死 |
-| `i18n` | `ctx.i18n`：词条注册表 + 解析（容器） | 只有 key，没有词条；切语言失效 |
+| `i18n` | 词条机制：按 locale 注册、回落解析、`t()` 与 React 绑定（M0 在渲染进程） | 只有 key，没有词条；切语言失效 |
 | `theme` | `ctx.theme`：配色 token 注册表 + 解析（容器，原 `appearance`） | 主题固定在默认值，浅色不可用 |
 | `metrics` | `ctx.metrics`：尺度 token 注册表 + 解析（容器） | 间距/尺寸写死在代码里，密度不可切换 |
 | `preferences` | `ctx.preferences`：用户级偏好（语言 / 主题 / 密度） | 偏好只能各自散落在三个服务里，settings 没有单一事实源 |

@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { windowControls, type BootInfo } from '@nide/sdk'
+import { I18nProvider, createI18n } from '@nide/i18n'
+import { locale as enLocale, messages as enMessages } from '@nide/i18n-en-us'
+import { locale as zhLocale, messages as zhMessages } from '@nide/i18n-zh-cn'
 import { TitleBar, TitleBarLabel, WindowControls } from '@nide/ui'
 import { useTitleBarActions, useWindowView, windowViews } from '@nide/ui-contracts'
 import { BUILTIN_WINDOW_VIEWS } from './roster.ts'
@@ -119,14 +122,21 @@ const container = document.getElementById('root')
 if (!container) throw new Error('渲染入口缺少 #root')
 
 const boot = window.__NIDE_BOOT__
+
+// 词条：默认 zh-CN，英文作为第二份；缺 key 回落到 zh-CN，再回落到 key 本身
+const i18n = createI18n({ locale: boot?.locale ?? 'zh-CN', fallback: 'zh-CN' })
+i18n.register(zhLocale, zhMessages)
+i18n.register(enLocale, enMessages)
 createRoot(container).render(
   <React.StrictMode>
-    <AppFrame>
-      {boot ? (
-        <WindowHost boot={boot} />
-      ) : (
-        <ShellFailure reason="启动信息没有注入（preload 未生效）" />
-      )}
-    </AppFrame>
+    <I18nProvider i18n={i18n}>
+      <AppFrame>
+        {boot ? (
+          <WindowHost boot={boot} />
+        ) : (
+          <ShellFailure reason="启动信息没有注入（preload 未生效）" />
+        )}
+      </AppFrame>
+    </I18nProvider>
   </React.StrictMode>
 )

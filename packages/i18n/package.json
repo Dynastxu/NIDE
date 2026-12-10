@@ -1,0 +1,14 @@
+{
+  "name": "@nide/i18n",
+  "private": true,
+  "type": "module",
+  "description": "词条机制：按 locale 注册、回落解析、React 绑定（不含任何词条数据）",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*"
+  },
+  "sideEffects": false,
+  "dependencies": {
+    "react": "^19.3.1"
+  }
+}

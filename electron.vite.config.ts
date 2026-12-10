@@ -39,6 +39,9 @@ const PACKAGES = [
   'settings',
   'workbench',
   'ui-contracts',
+  'i18n',
+  'i18n-zh-cn',
+  'i18n-en-us',
   'ui',
   'sdk'
 ]

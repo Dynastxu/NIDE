@@ -1,4 +1,5 @@
 import { WORKBENCH_INTERFACE, defineTemplate } from '@nide/ui-contracts'
+import { useT } from '@nide/i18n'
 
 /** 七视图占位内容的属性。 */
 export interface PanePlaceholderProps {
@@ -14,11 +15,15 @@ export interface PanePlaceholderProps {
  */
 export const PanePlaceholder = defineTemplate<PanePlaceholderProps>(
   { name: 'PanePlaceholder' },
-  (props) => (
-    <div className="text-muted-foreground flex h-full items-center justify-center p-3 text-sm">
-      {props.title} · 等待内容
-    </div>
-  )
+  (props) => {
+    const t = useT()
+
+    return (
+      <div className="text-muted-foreground flex h-full items-center justify-center p-3 text-sm">
+        {props.title} · {t('ui.waiting')}
+      </div>
+    )
+  }
 )
 
 /** 工作台布局的属性（插槽由 `WORKBENCH_INTERFACE` 推导）。 */
@@ -37,25 +42,25 @@ export const WorkbenchLayout = defineTemplate<WorkbenchLayoutProps, [typeof WORK
   { name: 'WorkbenchLayout', implements: [WORKBENCH_INTERFACE] },
   (props) => (
     <div className="bg-border grid h-full grid-cols-[240px_minmax(0,1fr)_280px] grid-rows-[minmax(0,1fr)_180px_28px] gap-px">
-      <section className="bg-background min-h-0 overflow-auto" aria-label="浏览器">
+      <section className="bg-background min-h-0 overflow-auto" aria-label="explorer">
         {props.slots?.explorer}
       </section>
-      <section className="bg-background min-h-0 overflow-auto" aria-label="编辑器">
+      <section className="bg-background min-h-0 overflow-auto" aria-label="editor">
         {props.slots?.editor}
       </section>
-      <section className="bg-background min-h-0 overflow-auto" aria-label="大纲">
+      <section className="bg-background min-h-0 overflow-auto" aria-label="outline">
         {props.slots?.outline}
       </section>
-      <section className="bg-background min-h-0 overflow-auto" aria-label="Git">
+      <section className="bg-background min-h-0 overflow-auto" aria-label="git">
         {props.slots?.git}
       </section>
-      <section className="bg-background min-h-0 overflow-auto" aria-label="搜索">
+      <section className="bg-background min-h-0 overflow-auto" aria-label="search">
         {props.slots?.search}
       </section>
-      <section className="bg-background min-h-0 overflow-auto" aria-label="线索">
+      <section className="bg-background min-h-0 overflow-auto" aria-label="clues">
         {props.slots?.clues}
       </section>
-      <section className="bg-muted col-span-3 flex items-center px-3" aria-label="状态栏">
+      <section className="bg-muted col-span-3 flex items-center px-3" aria-label="status">
         {props.slots?.status}
       </section>
     </div>

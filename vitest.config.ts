@@ -14,6 +14,9 @@ const pkg = (name: string): string => resolve('packages', name, 'src')
 const PACKAGES = [
   'core',
   'ui-contracts',
+  'i18n',
+  'i18n-zh-cn',
+  'i18n-en-us',
   'ui',
   'sdk',
   'log',
