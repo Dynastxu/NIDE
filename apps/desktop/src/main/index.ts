@@ -173,6 +173,32 @@ async function openWindow(
   createWindow(host, plan.window, reason, undefined, request.projectPath ?? null)
 }
 
+/**
+ * 开发用：强制把某扇窗作为启动窗口。
+ *
+ * `NIDE_STARTUP_WINDOW=window-workbench` 时忽略启动规则，直接按 id 要计划再建窗；
+ * 没注册就退到错误窗口。生产不会设置这个变量，规则保持不变。
+ *
+ * @param host - host 子进程
+ * @param id - 目标窗口 id
+ * @param port - 启动窗口的 RPC 端口
+ */
+async function openStartupWindow(
+  host: Electron.UtilityProcess,
+  id: string,
+  port: MessagePortMain
+): Promise<void> {
+  const plan = await requestPlan(host, id)
+
+  if (plan.kind === 'fatal') {
+    createWindow(host, ERROR_WINDOW_DESCRIPTOR, `窗口 ${id} 没有注册`)
+    return
+  }
+
+  const reason = plan.kind === 'fallback' ? `窗口 ${plan.missing} 没有注册` : undefined
+  createWindow(host, plan.window, reason, port)
+}
+
 app.whenReady().then(() => {
   // 默认菜单栏（File / Edit / View / Window）是 Electron 自带的，不是我们的 UI；
   // 菜单由窗口自己按需画，这里先整个去掉
@@ -213,6 +239,20 @@ app.whenReady().then(() => {
         )
         return
       }
+
+      // 开发用：NIDE_STARTUP_WINDOW 指定启动窗口，跳过启动规则
+      const forced = process.env.NIDE_STARTUP_WINDOW
+      if (forced) {
+        void openStartupWindow(host, forced, port2).catch((error: unknown) => {
+          createWindow(
+            host,
+            ERROR_WINDOW_DESCRIPTOR,
+            error instanceof Error ? error.message : String(error)
+          )
+        })
+        return
+      }
+
       // 回退到错误窗口时，把"缺的是哪扇"带过去，界面才能说清楚
       const reason =
         message.plan.kind === 'fallback' ? `窗口 ${message.plan.missing} 没有注册` : undefined
