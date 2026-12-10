@@ -10,9 +10,12 @@ const projects: WelcomeProject[] = [
 ]
 
 describe('ProjectList（项目页）', () => {
-  it('没有最近项目时给引导文案', () => {
+  it('没有项目时用 Empty 空状态（base 风格）', () => {
     const html = renderToStaticMarkup(<ProjectList projects={[]} onOpen={noop} onRefresh={noop} />)
-    expect(html).toContain('还没有打开过项目')
+    expect(html).toContain('cn-empty')
+    expect(html).toContain('data-slot="empty"')
+    expect(html).toContain('还没有项目')
+    expect(html).toContain('最近打开的项目会出现在这里')
   })
 
   it('列出名字与路径', () => {
@@ -39,8 +42,9 @@ describe('ProjectList（项目页）', () => {
 })
 
 describe('PluginList（插件页）', () => {
-  it('说明还没做，而不是给假按钮', () => {
+  it('用 Empty 说明还没做，而不是给假按钮', () => {
     const html = renderToStaticMarkup(<PluginList />)
+    expect(html).toContain('cn-empty')
     expect(html).toContain('插件管理还没做')
     expect(html).not.toContain('<button')
   })
