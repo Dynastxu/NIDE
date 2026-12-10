@@ -2,18 +2,26 @@ import type { ComponentProps } from 'react'
 import { cn } from '../../lib/utils.ts'
 
 /**
- * shadcn/ui 的 Card（源码复制进仓库，ADR 0023）。
+ * shadcn/ui 的 Card —— base 风格（源码复制进仓库，ADR 0023）。
  *
- * 不是模板：普通 React 组件，只在窗口内容里用；要进插槽的控件由 `kit/` 包装。
+ * 外观来自 `styles/cn.css` 的 `cn-card*` 类；不是模板，要进插槽请由 `kit/` 包装。
+ *
+ * @param props - 原生 div 属性 + 可选的 `size`
+ * @returns 卡片
  */
-function Card({ className, ...props }: ComponentProps<'div'>) {
+function Card({
+  className,
+  size = 'default',
+  ...props
+}: ComponentProps<'div'> & {
+  /** base 风格的两种密度 */
+  size?: 'default' | 'sm'
+}) {
   return (
     <div
       data-slot="card"
-      className={cn(
-        'bg-card text-card-foreground flex flex-col gap-6 rounded-xl border py-6 shadow-sm',
-        className
-      )}
+      data-size={size}
+      className={cn('cn-card group/card flex flex-col', className)}
       {...props}
     />
   )
@@ -30,7 +38,7 @@ function CardHeader({ className, ...props }: ComponentProps<'div'>) {
     <div
       data-slot="card-header"
       className={cn(
-        '@container/card-header grid auto-rows-min items-start gap-1.5 px-6 has-data-[slot=card-action]:grid-cols-[1fr_auto]',
+        'cn-card-header group/card-header @container/card-header grid auto-rows-min items-start has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto]',
         className
       )}
       {...props}
@@ -45,13 +53,7 @@ function CardHeader({ className, ...props }: ComponentProps<'div'>) {
  * @returns 标题
  */
 function CardTitle({ className, ...props }: ComponentProps<'div'>) {
-  return (
-    <div
-      data-slot="card-title"
-      className={cn('leading-none font-semibold', className)}
-      {...props}
-    />
-  )
+  return <div data-slot="card-title" className={cn('cn-card-title', className)} {...props} />
 }
 
 /**
@@ -62,11 +64,7 @@ function CardTitle({ className, ...props }: ComponentProps<'div'>) {
  */
 function CardDescription({ className, ...props }: ComponentProps<'div'>) {
   return (
-    <div
-      data-slot="card-description"
-      className={cn('text-muted-foreground text-sm', className)}
-      {...props}
-    />
+    <div data-slot="card-description" className={cn('cn-card-description', className)} {...props} />
   )
 }
 
@@ -93,7 +91,7 @@ function CardAction({ className, ...props }: ComponentProps<'div'>) {
  * @returns 内容
  */
 function CardContent({ className, ...props }: ComponentProps<'div'>) {
-  return <div data-slot="card-content" className={cn('px-6', className)} {...props} />
+  return <div data-slot="card-content" className={cn('cn-card-content', className)} {...props} />
 }
 
 /**
@@ -104,7 +102,11 @@ function CardContent({ className, ...props }: ComponentProps<'div'>) {
  */
 function CardFooter({ className, ...props }: ComponentProps<'div'>) {
   return (
-    <div data-slot="card-footer" className={cn('flex items-center px-6', className)} {...props} />
+    <div
+      data-slot="card-footer"
+      className={cn('cn-card-footer flex items-center', className)}
+      {...props}
+    />
   )
 }
 

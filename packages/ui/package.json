@@ -2,17 +2,15 @@
   "name": "@nide/ui",
   "private": true,
   "type": "module",
-  "description": "前端公共层：组件（shadcn 源码）、模板与插槽契约、布局与图标",
+  "description": "前端公共层：组件（shadcn base 风格源码）、模板与插槽契约、布局与图标",
   "exports": {
     ".": "./src/index.ts",
     "./*": "./src/*"
   },
   "sideEffects": false,
   "dependencies": {
+    "@base-ui/react": "^1.6.0",
     "@nide/core": "workspace:*",
-    "@radix-ui/react-scroll-area": "^1.4.3",
-    "@radix-ui/react-separator": "^1.2.3",
-    "@radix-ui/react-slot": "^1.5.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.89.0",

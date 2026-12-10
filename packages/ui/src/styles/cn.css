@@ -1,0 +1,111 @@
+/*
+ * shadcn v4 "base" 风格的组件类（从 registry/styles/style-vega.css 摘出用到的部分）。
+ *
+ * 为什么自己抄一小份：base 版组件的视觉写在 `cn-*` 类里，完整 style 文件 81 KB；
+ * 我们只用到 button / card / scroll-area 三组，先抄这几段，等需要更多组件再从同一份
+ * style 文件里补。颜色全部 @apply 到 --primary / --background 等变量上——也就是
+ * `--nide-color-*` 语义 token，不会出现第二套色板（ADR 0023）。
+ *
+ * `@custom-variant` 是 base 组件用到、而 Tailwind 默认没有的变体：
+ * Base UI 用 `data-orientation` 标记方向，组件类名写的是 `data-horizontal:`。
+ */
+
+@custom-variant data-horizontal (&:where([data-orientation='horizontal']));
+@custom-variant data-vertical (&:where([data-orientation='vertical']));
+
+@layer components {
+  /* MARK: Button */
+  .cn-button {
+    @apply inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-md border border-transparent bg-clip-padding text-sm font-medium outline-none select-none transition-all focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4;
+  }
+
+  .cn-button-variant-default {
+    @apply bg-primary text-primary-foreground hover:bg-primary/80;
+  }
+
+  .cn-button-variant-outline {
+    @apply border-border bg-background shadow-xs hover:bg-muted hover:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 aria-expanded:bg-muted aria-expanded:text-foreground;
+  }
+
+  .cn-button-variant-secondary {
+    @apply bg-secondary text-secondary-foreground hover:bg-secondary/80 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground;
+  }
+
+  .cn-button-variant-ghost {
+    @apply hover:bg-muted hover:text-foreground dark:hover:bg-muted/50 aria-expanded:bg-muted aria-expanded:text-foreground;
+  }
+
+  .cn-button-variant-destructive {
+    @apply bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40;
+  }
+
+  .cn-button-variant-link {
+    @apply text-primary underline-offset-4 hover:underline;
+  }
+
+  .cn-button-size-xs {
+    @apply h-6 rounded-[min(var(--radius-md),8px)] px-2 text-xs [&_svg:not([class*='size-'])]:size-3;
+  }
+
+  .cn-button-size-sm {
+    @apply h-8 rounded-[min(var(--radius-md),10px)] px-2.5;
+  }
+
+  .cn-button-size-default {
+    @apply h-9 px-2.5;
+  }
+
+  .cn-button-size-lg {
+    @apply h-10 px-2.5;
+  }
+
+  .cn-button-size-icon-xs {
+    @apply size-6 rounded-[min(var(--radius-md),8px)] [&_svg:not([class*='size-'])]:size-3;
+  }
+
+  .cn-button-size-icon-sm {
+    @apply size-8 rounded-[min(var(--radius-md),10px)];
+  }
+
+  .cn-button-size-icon {
+    @apply size-9;
+  }
+
+  .cn-button-size-icon-lg {
+    @apply size-10;
+  }
+
+  /* MARK: Card */
+  .cn-card {
+    @apply flex flex-col gap-6 overflow-hidden rounded-xl bg-card py-6 text-sm text-card-foreground shadow-xs ring-1 ring-foreground/10;
+  }
+
+  .cn-card-header {
+    @apply grid auto-rows-min items-start gap-1.5 px-6;
+  }
+
+  .cn-card-title {
+    @apply text-base leading-normal font-medium;
+  }
+
+  .cn-card-description {
+    @apply text-sm text-muted-foreground;
+  }
+
+  .cn-card-content {
+    @apply px-6;
+  }
+
+  .cn-card-footer {
+    @apply px-6;
+  }
+
+  /* MARK: Scroll Area */
+  .cn-scroll-area-scrollbar {
+    @apply data-horizontal:h-2.5 data-horizontal:flex-col data-horizontal:border-t data-horizontal:border-t-transparent data-vertical:h-full data-vertical:w-2.5 data-vertical:border-l data-vertical:border-l-transparent;
+  }
+
+  .cn-scroll-area-thumb {
+    @apply rounded-full;
+  }
+}

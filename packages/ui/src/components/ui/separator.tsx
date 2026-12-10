@@ -1,26 +1,22 @@
-import { Separator as SeparatorPrimitive } from '@radix-ui/react-separator'
-import type { ComponentProps } from 'react'
+import { Separator as SeparatorPrimitive } from '@base-ui/react/separator'
 import { cn } from '../../lib/utils.ts'
 
 /**
- * shadcn/ui 的分隔线（Radix Separator 源码复制，ADR 0023）。
+ * shadcn/ui 的 Separator —— base 风格（Base UI 源码复制，ADR 0023）。
  *
- * @param props - Radix Separator 属性 + `className`
+ * 方向用 `data-orientation` 标记，配合 `styles/cn.css` 里的 `data-horizontal` /
+ * `data-vertical` 变体。
+ *
+ * @param props - Base UI Separator 属性
  * @returns 分隔线
  */
-function Separator({
-  className,
-  orientation = 'horizontal',
-  decorative = true,
-  ...props
-}: ComponentProps<typeof SeparatorPrimitive>) {
+function Separator({ className, orientation = 'horizontal', ...props }: SeparatorPrimitive.Props) {
   return (
     <SeparatorPrimitive
       data-slot="separator"
-      decorative={decorative}
       orientation={orientation}
       className={cn(
-        'bg-border shrink-0 data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px',
+        'shrink-0 bg-border data-horizontal:h-px data-horizontal:w-full data-vertical:w-px data-vertical:self-stretch',
         className
       )}
       {...props}

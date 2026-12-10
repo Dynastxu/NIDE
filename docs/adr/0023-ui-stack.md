@@ -52,3 +52,24 @@ CSS mask。继续自己造控件会越来越慢，而且可访问性、焦点管
 - 需要复杂数据控件（表格、树、虚拟列表）→ 优先找 shadcn 的对应组件复制进来，仍不引组件库。
 - 主题 token 落地后，shadcn 变量应改成引用 `--nide-*`，不要再维护两套色板。
 - Tailwind 的构建耗时成为瓶颈 → 评估只给 `ui` 编译、窗口包用已编译的 CSS。
+
+## 修订（2026-12-10）：切到 base 风格
+
+官网文档（`docs/components/base/*`）用的是 shadcn v4 的 **base 风格**：组件基于
+`@base-ui/react`，外观写在 `cn-*` 类里（`registry/styles/style-*.css` 用 `@apply` 到
+`--primary` / `--background` 等变量上）。这与之前的 new-york 风格（Tailwind 类直接写在组件里）
+是两套实现，摆在一起会"像两家"。
+
+决定：
+
+1. **实现文件换成 base 版**：`components/ui/{button,card,separator,scroll-area}.tsx`
+   用 `@base-ui/react` + `cn-*` 类；`variant` / `size` 的用法不变。
+2. **`cn-*` 类只摘用到的部分**，放在 `packages/ui/src/styles/cn.css`（完整 style 文件 81 KB，
+   我们只用到 button / card / scroll-area；需要更多组件时从同一份文件补）。
+3. **不引入第二套色板**：`cn-*` 只 `@apply` 到标准变量；链路是
+   `--nide-color-*`（语义 token）→ `--primary` / `--background` … → `cn-*`。
+   审计过 `style-vega.css`：没有自己的 `:root` 色板，字面色只有 4 处 `oklch(from var(--primary) …)`。
+4. **`<html class="dark">`**：base 的 `cn-*` 大量使用 `dark:` 变体，需要 `.dark` 在祖先上。
+5. 删掉 Radix 依赖（`@radix-ui/react-slot|separator|scroll-area`），换 `@base-ui/react`。
+
+代价：`cn.css` 是我们自己维护的一份摘要，升级 shadcn 风格时要手动对齐；换风格 = 换那份摘要。
