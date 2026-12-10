@@ -55,13 +55,13 @@ describe('windows/startup 瀑布事件', () => {
   it('没有监听器时用默认计划', async () => {
     const fake = fakeContext({ hasProject: true })
     windowsLauncherPlugin.apply(fake.ctx)
-    registerWindow(fake.ctx, 'window-project')
+    registerWindow(fake.ctx, 'window-workbench')
     registerWindow(fake.ctx, 'window-error')
 
     const startup = fake.handlers.startup as () => Promise<WindowOpenPlan>
     await expect(startup()).resolves.toMatchObject({
       kind: 'direct',
-      window: { id: 'window-project' }
+      window: { id: 'window-workbench' }
     })
     expect(fake.waterfallCalls).toHaveLength(1)
   })
@@ -69,7 +69,7 @@ describe('windows/startup 瀑布事件', () => {
   it('监听器可以改写计划（例如强制开欢迎页）', async () => {
     const fake = fakeContext({ hasProject: true })
     windowsLauncherPlugin.apply(fake.ctx)
-    registerWindow(fake.ctx, 'window-project')
+    registerWindow(fake.ctx, 'window-workbench')
     registerWindow(fake.ctx, 'window-welcome')
     registerWindow(fake.ctx, 'window-error')
 
@@ -100,6 +100,6 @@ describe('windows/startup 瀑布事件', () => {
 
     const startup = fake.handlers.startup as () => Promise<WindowOpenPlan>
     await startup()
-    expect(fake.waterfallCalls[0]).toMatchObject({ kind: 'fallback', missing: 'window-project' })
+    expect(fake.waterfallCalls[0]).toMatchObject({ kind: 'fallback', missing: 'window-workbench' })
   })
 })

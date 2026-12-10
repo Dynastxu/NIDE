@@ -15,7 +15,7 @@ import {
  */
 
 /** 有项目时开哪扇窗。 */
-export const PROJECT_WINDOW_ID: WindowId = 'window-project'
+export const PROJECT_WINDOW_ID: WindowId = 'window-workbench'
 
 /** 没有项目时开哪扇窗。 */
 export const WELCOME_WINDOW_ID: WindowId = 'window-welcome'

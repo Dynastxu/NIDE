@@ -8,7 +8,7 @@
 | --- | --- |
 | 注册表：`register(descriptor)` / `list()` | **不建窗**——`new BrowserWindow` 是主进程的事 |
 | `plan(id)`：已注册 → `direct`；否则有错误窗口 → `fallback`；否则 `fatal` | 不实现窗口界面（那是 `window-*` 包） |
-| 启动规则：有当前项目 → `window-project`；否则 → `window-welcome` | 不读配置、不读项目结构 |
+| 启动规则：有当前项目 → `window-workbench`；否则 → `window-welcome` | 不读配置、不读项目结构 |
 
 ## 为什么注册表和启动规则在一个包
 
@@ -57,3 +57,4 @@ ctx.on('windows/startup', async (plan, next) => {
 import { WindowsService, startupWindowId } from '@nide/windows-launcher'
 import windowsLauncherPlugin from '@nide/windows-launcher/host'
 ```
+
