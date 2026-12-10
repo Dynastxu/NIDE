@@ -25,6 +25,7 @@
     "@nide/ui-contracts": "workspace:*",
     "@nide/windows": "workspace:*",
     "cordis": "catalog:",
+    "lucide-react": "^1.89.0",
     "react": "^19.3.1"
   }
 }

@@ -22,7 +22,7 @@
 | 部分 | 状态 |
 | --- | --- |
 | host 半：注册 `window-workbench`（1360×860） | ✅ |
-| client 半：`WorkbenchLayout`（七区域网格 + 状态栏） | ✅ |
+| client 半：`WorkbenchLayout`（IDEA 式：左右按钮栏 + 面板 + 编辑器 + 底部面板 + 状态栏） | ✅ |
 | 七个区域的内容 | ⏸ 贡献点注册表落地后接上；现在显示占位 |
 
 ## 边界
@@ -37,3 +37,4 @@
 import workbenchPlugin, { WORKBENCH_WINDOW_ID } from '@nide/workbench'
 import WorkbenchView from '@nide/workbench/client'
 ```
+
