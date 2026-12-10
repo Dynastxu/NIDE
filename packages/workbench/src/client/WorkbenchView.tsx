@@ -1,87 +1,115 @@
 import { useState, type ReactElement } from 'react'
-import { FolderTree, GitBranch, Lightbulb, ListTree, Search } from 'lucide-react'
+import { FolderTree, GitBranch, Info, Lightbulb, ListTree, Search } from 'lucide-react'
 import { useT } from '@nide/i18n'
 import {
   PanePlaceholder,
-  StatusLabel,
+  SIZE_DEFAULTS,
+  SIZE_LIMITS,
   WorkbenchLayout,
-  type WorkbenchTool,
-  type WorkbenchToolId
+  type SizeKey,
+  type StripeButton,
+  type ZoneId
 } from './WorkbenchLayout.tsx'
 
-/** 默认展开的工具窗：左侧文件树 + 右侧大纲；git / 线索 / 搜索先收起。 */
-const INITIAL_VISIBLE: Readonly<Record<WorkbenchToolId, boolean>> = {
-  explorer: true,
-  git: false,
-  outline: true,
-  clues: false,
-  search: false
+/** 默认展开：左上（浏览器）、右上（大纲）、底部左（搜索）；其余收起。 */
+const INITIAL_ZONES: Readonly<Record<ZoneId, boolean>> = {
+  leftTop: true,
+  leftBottom: false,
+  rightTop: true,
+  rightBottom: false,
+  bottomLeft: true,
+  bottomRight: false
+}
+
+const clamp = (value: number, key: SizeKey): number => {
+  const [min, max] = SIZE_LIMITS[key]
+  return Math.min(max, Math.max(min, value))
 }
 
 /**
  * 工作台窗口的界面。
  *
- * 七视图的内容由其他能力包贡献（占位先顶上）；布局状态（哪些工具窗展开）属于窗口，
- * 因此放在这里，`WorkbenchLayout` 只接收结果并摆放。
+ * 布局状态（哪些区展开、各尺寸）属于窗口，放在这里；`WorkbenchLayout` 只接收结果并摆放。
+ * 七视图的内容由其他能力包贡献，现在用占位顶上。
  */
 export function WorkbenchView(): ReactElement {
   const t = useT()
-  const [visible, setVisible] = useState(INITIAL_VISIBLE)
+  const [zones, setZones] = useState<Record<ZoneId, boolean>>({ ...INITIAL_ZONES })
+  const [sizes, setSizes] = useState<Record<SizeKey, number>>({ ...SIZE_DEFAULTS })
 
-  const toggle = (id: WorkbenchToolId): void => {
-    setVisible((current) => ({ ...current, [id]: !current[id] }))
+  const toggle = (id: ZoneId): void => {
+    setZones((current) => ({ ...current, [id]: !current[id] }))
   }
 
-  const tools: readonly WorkbenchTool[] = [
+  const resize = (key: SizeKey, delta: number): void => {
+    setSizes((current) => ({ ...current, [key]: clamp(current[key] + delta, key) }))
+  }
+
+  const resetSize = (key: SizeKey): void => {
+    setSizes((current) => ({ ...current, [key]: SIZE_DEFAULTS[key] }))
+  }
+
+  const stripeButtons: readonly StripeButton[] = [
     {
-      id: 'explorer',
-      side: 'left',
+      zone: 'leftTop',
+      anchor: 'top',
       label: t('workbench.explorer'),
       icon: <FolderTree />,
-      visible: visible.explorer
+      active: zones.leftTop
     },
     {
-      id: 'git',
-      side: 'left',
+      zone: 'leftBottom',
+      anchor: 'top',
       label: t('workbench.git'),
       icon: <GitBranch />,
-      visible: visible.git
+      active: zones.leftBottom
     },
     {
-      id: 'search',
-      side: 'left',
+      zone: 'bottomLeft',
+      anchor: 'bottom',
       label: t('workbench.search'),
       icon: <Search />,
-      visible: visible.search
+      active: zones.bottomLeft
     },
     {
-      id: 'outline',
-      side: 'right',
+      zone: 'rightTop',
+      anchor: 'top',
       label: t('workbench.outline'),
       icon: <ListTree />,
-      visible: visible.outline
+      active: zones.rightTop
     },
     {
-      id: 'clues',
-      side: 'right',
+      zone: 'rightBottom',
+      anchor: 'top',
       label: t('workbench.clues'),
       icon: <Lightbulb />,
-      visible: visible.clues
+      active: zones.rightBottom
+    },
+    {
+      zone: 'bottomRight',
+      anchor: 'bottom',
+      label: t('workbench.status'),
+      icon: <Info />,
+      active: zones.bottomRight
     }
   ]
 
   return (
     <WorkbenchLayout
-      toolWindows={tools}
+      zones={zones}
+      sizes={sizes}
+      stripeButtons={stripeButtons}
       onToggle={toggle}
+      onResize={resize}
+      onResetSize={resetSize}
       slots={{
-        explorer: <PanePlaceholder title={t('workbench.explorer')} />,
         editor: <PanePlaceholder title={t('workbench.editor')} />,
-        outline: <PanePlaceholder title={t('workbench.outline')} />,
-        clues: <PanePlaceholder title={t('workbench.clues')} />,
-        git: <PanePlaceholder title={t('workbench.git')} />,
-        search: <PanePlaceholder title={t('workbench.search')} />,
-        status: <StatusLabel text={t('workbench.status')} />
+        leftTop: <PanePlaceholder title={t('workbench.explorer')} />,
+        leftBottom: <PanePlaceholder title={t('workbench.git')} />,
+        rightTop: <PanePlaceholder title={t('workbench.outline')} />,
+        rightBottom: <PanePlaceholder title={t('workbench.clues')} />,
+        bottomLeft: <PanePlaceholder title={t('workbench.search')} />,
+        bottomRight: <PanePlaceholder title={t('workbench.status')} />
       }}
     />
   )

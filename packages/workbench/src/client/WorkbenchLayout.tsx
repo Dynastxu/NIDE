@@ -1,22 +1,54 @@
-import type { ReactNode } from 'react'
 import { WORKBENCH_INTERFACE, defineTemplate } from '@nide/ui-contracts'
 import { useT } from '@nide/i18n'
 
-/** 可切换的工具窗 id（七视图里除编辑器与状态栏之外的那些）。 */
-export type WorkbenchToolId = 'explorer' | 'git' | 'outline' | 'clues' | 'search'
+/** 六个可显隐的工具区。 */
+export type ZoneId =
+  'leftTop' | 'leftBottom' | 'rightTop' | 'rightBottom' | 'bottomLeft' | 'bottomRight'
 
-/** 一条工具窗按钮的配置。 */
-export interface WorkbenchTool {
-  /** 区域 id */
-  id: WorkbenchToolId
-  /** 放在哪一侧（`search` 例外：它展开成底部面板，但按钮在左栏） */
-  side: 'left' | 'right'
+/** 全部区域（含不可隐藏的编辑器）。 */
+export type WorkbenchZone = ZoneId | 'editor'
+
+/** 可拖拽的尺寸。 */
+export type SizeKey =
+  | 'leftWidth'
+  | 'rightWidth'
+  | 'bottomHeight'
+  | 'leftTopHeight'
+  | 'rightTopHeight'
+  | 'bottomLeftWidth'
+
+/** 尺寸默认值（px）。 */
+export const SIZE_DEFAULTS: Readonly<Record<SizeKey, number>> = {
+  leftWidth: 260,
+  rightWidth: 280,
+  bottomHeight: 180,
+  leftTopHeight: 260,
+  rightTopHeight: 260,
+  bottomLeftWidth: 320
+}
+
+/** 尺寸上下限（px）。 */
+export const SIZE_LIMITS: Readonly<Record<SizeKey, readonly [number, number]>> = {
+  leftWidth: [180, 640],
+  rightWidth: [180, 640],
+  bottomHeight: [80, 600],
+  leftTopHeight: [80, 800],
+  rightTopHeight: [80, 800],
+  bottomLeftWidth: [160, 900]
+}
+
+/** 侧边按钮条上的一个按钮。 */
+export interface StripeButton {
+  /** 对应的工具区 */
+  zone: ZoneId
+  /** 按钮显示在按钮条的上端还是下端 */
+  anchor: 'top' | 'bottom'
   /** 可读名称（词条） */
   label: string
   /** 图标 */
-  icon: ReactNode
-  /** 当前是否展开 */
-  visible: boolean
+  icon: React.ReactNode
+  /** 该区当前是否展开 */
+  active: boolean
 }
 
 /** 七视图占位内容的属性。 */
@@ -61,140 +93,300 @@ export const StatusLabel = defineTemplate<StatusLabelProps>({ name: 'StatusLabel
 
 /** 工作台布局的属性。 */
 export interface WorkbenchLayoutProps {
-  /** 工具窗按钮（左右两条按钮栏） */
-  toolWindows: readonly WorkbenchTool[]
-  /** 点按钮时切换对应工具窗 */
-  onToggle: (id: WorkbenchToolId) => void
+  /** 六个工具区是否展开 */
+  zones: Readonly<Record<ZoneId, boolean>>
+  /** 当前尺寸（px） */
+  sizes: Readonly<Record<SizeKey, number>>
+  /** 左右按钮条上的按钮 */
+  stripeButtons: readonly StripeButton[]
+  /** 点按钮：切换对应工具区 */
+  onToggle: (id: ZoneId) => void
+  /** 拖分隔条：按 key 增减尺寸 */
+  onResize: (key: SizeKey, delta: number) => void
+  /** 双击分隔条：恢复默认尺寸 */
+  onResetSize: (key: SizeKey) => void
 }
 
 /**
- * 工作台默认布局：IDEA 式的工具窗。
+ * 工作台默认布局：IDEA 式七分区（照 `main` 分支的旧实现）。
  *
  * ```
- * ┌──┬────────────┬──────────────┬────────────┬──┐
- * │L │ explorer   │              │  outline   │R │
- * │  │            │   editor     │            │  │
- * │  ├────────────┤              ├────────────┤  │
- * │  │ git        │              │  clues     │  │
- * │  ├────────────┴──────────────┴────────────┤  │
- * │  │ search（按需展开）                       │  │
- * ├──┴────────────────────────────────────────┴──┤
- * │ status                                       │
- * └──────────────────────────────────────────────┘
+ * ┌────┬─────────────┬──────────────┬─────────────┬────┐
+ * │    │   左上       │              │   右上       │    │
+ * │按钮├─────────────┤  中间主页     ├─────────────┤按钮│
+ * │条  │   左下       │  editor      │   右下       │条  │
+ * │    ├─────────────┴──────────────┴─────────────┤    │
+ * │    │     底部左侧      │      底部右侧          │    │
+ * └────┴───────────────────┴───────────────────────┴────┘
  * ```
  *
- * 两侧的按钮栏常驻；面板展开与否是窗口状态（`WorkbenchView` 持有），布局只负责摆放。
+ * 三条结构性规则（旧实现注释里的，照抄）：
+ * 1. 两条按钮条是根部 flex-row 的第一个/最后一个子元素，**贯穿整个窗口高度**；
+ *    底栏不能横跨整窗，否则会把按钮条截断。
+ * 2. 底栏铺满两条按钮条之间的整个宽度：它和上部行同在中间那一列。
+ * 3. 左右两列是「上部行」的子元素，高度止于底栏顶边，底栏一开一关它们跟着伸缩。
  */
 export const WorkbenchLayout = defineTemplate<WorkbenchLayoutProps, [typeof WORKBENCH_INTERFACE]>(
   { name: 'WorkbenchLayout', implements: [WORKBENCH_INTERFACE] },
   (props) => {
-    const left = props.toolWindows.filter((tool) => tool.side === 'left')
-    const right = props.toolWindows.filter((tool) => tool.side === 'right')
-    const showLeft = left.some((tool) => tool.visible)
-    const showRight = right.some((tool) => tool.visible)
-    const showBottom = props.toolWindows.some((tool) => tool.id === 'search' && tool.visible)
+    const { zones, sizes } = props
 
-    const stripe = (tools: readonly WorkbenchTool[], side: 'left' | 'right'): ReactNode => (
-      <div
-        className={`bg-sidebar flex w-10 shrink-0 flex-col items-center gap-1 py-1 ${
-          side === 'left' ? 'border-r border-border' : 'border-l border-border'
-        }`}
-        data-slot="workbench-stripe"
-        data-side={side}
-      >
-        {tools.map((tool) => (
-          <button
-            key={tool.id}
-            type="button"
-            title={tool.label}
-            aria-label={tool.label}
-            aria-pressed={tool.visible}
-            className="cn-button cn-button-variant-ghost cn-button-size-icon-sm flex items-center justify-center"
-            onClick={() => {
-              props.onToggle(tool.id)
-            }}
-          >
-            {tool.icon}
-          </button>
-        ))}
-      </div>
-    )
+    const leftOn = zones.leftTop || zones.leftBottom
+    const rightOn = zones.rightTop || zones.rightBottom
+    const bottomOn = zones.bottomLeft || zones.bottomRight
 
     return (
-      <div className="flex h-full min-h-0 flex-col">
-        <div className="flex min-h-0 flex-1">
-          {stripe(left, 'left')}
+      <div className="bg-background text-foreground flex h-full min-h-0 min-w-0 overflow-hidden">
+        <Stripe side="left" buttons={props.stripeButtons} onToggle={props.onToggle} />
 
-          <div className="flex min-w-0 flex-1 flex-col">
-            <div className="flex min-h-0 flex-1">
-              <div
-                className={`min-h-0 w-[260px] shrink-0 flex-col border-r border-border ${
-                  showLeft ? 'flex' : 'hidden'
-                }`}
-                data-slot="workbench-left"
-              >
-                <section
-                  className={`min-h-0 flex-1 overflow-auto ${left.find((tool) => tool.id === 'explorer')?.visible ? '' : 'hidden'}`}
-                  aria-label="explorer"
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          {/* 上部行：左列 / 中间主页 / 右列 */}
+          <div className="flex min-h-0 flex-1">
+            {leftOn ? (
+              <>
+                <div
+                  className="flex min-h-0 shrink-0 flex-col"
+                  style={{ width: sizes.leftWidth }}
+                  data-slot="workbench-left"
                 >
-                  {props.slots?.explorer}
-                </section>
-                <section
-                  className={`min-h-0 flex-1 overflow-auto border-t border-border ${left.find((tool) => tool.id === 'git')?.visible ? '' : 'hidden'}`}
-                  aria-label="git"
-                >
-                  {props.slots?.git}
-                </section>
-              </div>
+                  <ToolColumn
+                    side="left"
+                    zones={zones}
+                    sizes={sizes}
+                    slots={props.slots ?? {}}
+                    onResize={props.onResize}
+                    onResetSize={props.onResetSize}
+                  />
+                </div>
+                <Resizer
+                  axis="x"
+                  onDelta={(delta) => {
+                    props.onResize('leftWidth', delta)
+                  }}
+                  onReset={() => {
+                    props.onResetSize('leftWidth')
+                  }}
+                />
+              </>
+            ) : null}
 
-              <section
-                className="bg-background min-h-0 min-w-0 flex-1 overflow-auto"
-                aria-label="editor"
-              >
-                {props.slots?.editor}
-              </section>
-
-              <div
-                className={`min-h-0 w-[280px] shrink-0 flex-col border-l border-border ${
-                  showRight ? 'flex' : 'hidden'
-                }`}
-                data-slot="workbench-right"
-              >
-                <section
-                  className={`min-h-0 flex-1 overflow-auto ${right.find((tool) => tool.id === 'outline')?.visible ? '' : 'hidden'}`}
-                  aria-label="outline"
-                >
-                  {props.slots?.outline}
-                </section>
-                <section
-                  className={`min-h-0 flex-1 overflow-auto border-t border-border ${right.find((tool) => tool.id === 'clues')?.visible ? '' : 'hidden'}`}
-                  aria-label="clues"
-                >
-                  {props.slots?.clues}
-                </section>
-              </div>
+            <div className="min-h-0 min-w-0 flex-1" aria-label="editor">
+              {props.slots?.editor}
             </div>
 
-            <section
-              className={`min-h-0 h-[180px] shrink-0 overflow-auto border-t border-border ${
-                showBottom ? '' : 'hidden'
-              }`}
-              aria-label="search"
-            >
-              {props.slots?.search}
-            </section>
+            {rightOn ? (
+              <>
+                <Resizer
+                  axis="x"
+                  onDelta={(delta) => {
+                    props.onResize('rightWidth', -delta)
+                  }}
+                  onReset={() => {
+                    props.onResetSize('rightWidth')
+                  }}
+                />
+                <div
+                  className="flex min-h-0 shrink-0 flex-col"
+                  style={{ width: sizes.rightWidth }}
+                  data-slot="workbench-right"
+                >
+                  <ToolColumn
+                    side="right"
+                    zones={zones}
+                    sizes={sizes}
+                    slots={props.slots ?? {}}
+                    onResize={props.onResize}
+                    onResetSize={props.onResetSize}
+                  />
+                </div>
+              </>
+            ) : null}
           </div>
 
-          {stripe(right, 'right')}
+          {/* 底栏：只在两条按钮条之间 */}
+          {bottomOn ? (
+            <>
+              <Resizer
+                axis="y"
+                onDelta={(delta) => {
+                  props.onResize('bottomHeight', -delta)
+                }}
+                onReset={() => {
+                  props.onResetSize('bottomHeight')
+                }}
+              />
+              <div
+                className="flex min-h-0 w-full shrink-0"
+                style={{ height: sizes.bottomHeight }}
+                data-slot="workbench-bottom"
+              >
+                {zones.bottomLeft ? (
+                  <>
+                    <div
+                      className={zones.bottomRight ? 'min-h-0 shrink-0' : 'min-h-0 min-w-0 flex-1'}
+                      style={
+                        zones.bottomRight
+                          ? { width: sizes.bottomLeftWidth, maxWidth: '80%' }
+                          : undefined
+                      }
+                      aria-label="bottomLeft"
+                    >
+                      {props.slots?.bottomLeft}
+                    </div>
+                    {zones.bottomRight ? (
+                      <Resizer
+                        axis="x"
+                        onDelta={(delta) => {
+                          props.onResize('bottomLeftWidth', delta)
+                        }}
+                        onReset={() => {
+                          props.onResetSize('bottomLeftWidth')
+                        }}
+                      />
+                    ) : null}
+                  </>
+                ) : null}
+                {zones.bottomRight ? (
+                  <div className="min-h-0 min-w-0 flex-1" aria-label="bottomRight">
+                    {props.slots?.bottomRight}
+                  </div>
+                ) : null}
+              </div>
+            </>
+          ) : null}
         </div>
 
-        <footer
-          className="bg-muted text-muted-foreground flex h-7 shrink-0 items-center px-3 text-xs"
-          aria-label="status"
-        >
-          {props.slots?.status}
-        </footer>
+        <Stripe side="right" buttons={props.stripeButtons} onToggle={props.onToggle} />
       </div>
     )
   }
 )
+
+/** 左右列内部的上下切分。 */
+function ToolColumn(props: {
+  side: 'left' | 'right'
+  zones: Readonly<Record<ZoneId, boolean>>
+  sizes: Readonly<Record<SizeKey, number>>
+  slots: Readonly<Partial<Record<ZoneId, React.ReactNode>>>
+  onResize: (key: SizeKey, delta: number) => void
+  onResetSize: (key: SizeKey) => void
+}): React.ReactElement | null {
+  const topId: ZoneId = props.side === 'left' ? 'leftTop' : 'rightTop'
+  const bottomId: ZoneId = props.side === 'left' ? 'leftBottom' : 'rightBottom'
+  const heightKey: SizeKey = props.side === 'left' ? 'leftTopHeight' : 'rightTopHeight'
+  const topOn = props.zones[topId]
+  const bottomOn = props.zones[bottomId]
+
+  // 只有一块可见时占满整列，且不留分隔条：否则用户能把唯一可见的那块拖到 0 高
+  if (topOn && !bottomOn)
+    return <section className="min-h-0 flex-1 overflow-auto">{props.slots[topId]}</section>
+  if (!topOn && bottomOn)
+    return <section className="min-h-0 flex-1 overflow-auto">{props.slots[bottomId]}</section>
+  if (!topOn && !bottomOn) return null
+
+  return (
+    <>
+      <section
+        className="min-h-0 shrink-0 overflow-auto"
+        style={{ height: props.sizes[heightKey], maxHeight: '70%' }}
+      >
+        {props.slots[topId]}
+      </section>
+      <Resizer
+        axis="y"
+        onDelta={(delta) => {
+          props.onResize(heightKey, delta)
+        }}
+        onReset={() => {
+          props.onResetSize(heightKey)
+        }}
+      />
+      <section className="min-h-0 flex-1 overflow-auto">{props.slots[bottomId]}</section>
+    </>
+  )
+}
+
+/** 侧边按钮条：整条常驻、贯穿整个窗口高度。 */
+function Stripe(props: {
+  side: 'left' | 'right'
+  buttons: readonly StripeButton[]
+  onToggle: (id: ZoneId) => void
+}): React.ReactElement {
+  const group = (anchor: 'top' | 'bottom'): React.ReactNode => (
+    <div className="flex w-full flex-col items-center gap-1" data-anchor={anchor}>
+      {props.buttons
+        .filter((button) => button.anchor === anchor)
+        .map((button) => (
+          <button
+            key={button.zone}
+            type="button"
+            title={button.label}
+            aria-label={button.label}
+            aria-pressed={button.active}
+            className="cn-button cn-button-variant-ghost cn-button-size-icon-sm flex items-center justify-center"
+            onClick={() => {
+              props.onToggle(button.zone)
+            }}
+          >
+            {button.icon}
+          </button>
+        ))}
+    </div>
+  )
+
+  return (
+    <aside
+      data-slot="workbench-stripe"
+      data-side={props.side}
+      className={`bg-sidebar flex w-10 shrink-0 flex-col items-center justify-between py-1 ${
+        props.side === 'left' ? 'border-r border-border' : 'border-l border-border'
+      }`}
+    >
+      {group('top')}
+      {group('bottom')}
+    </aside>
+  )
+}
+
+/** 可拖拽分隔条（1px 视觉，::after 撑到 12px 的抓取范围）。 */
+function Resizer(props: {
+  axis: 'x' | 'y'
+  onDelta: (delta: number) => void
+  onReset?: () => void
+}): React.ReactElement {
+  let last = 0
+
+  const hitArea =
+    props.axis === 'x'
+      ? "after:absolute after:inset-y-0 after:-left-1.5 after:w-3 after:content-['']"
+      : "after:absolute after:inset-x-0 after:-top-1.5 after:h-3 after:content-['']"
+
+  return (
+    <div
+      role="separator"
+      aria-orientation={props.axis === 'x' ? 'vertical' : 'horizontal'}
+      onPointerDown={(event) => {
+        event.preventDefault()
+        event.currentTarget.setPointerCapture(event.pointerId)
+        last = props.axis === 'x' ? event.clientX : event.clientY
+      }}
+      onPointerMove={(event) => {
+        if (!event.currentTarget.hasPointerCapture(event.pointerId)) return
+        const current = props.axis === 'x' ? event.clientX : event.clientY
+        const delta = current - last
+        if (delta === 0) return
+        last = current
+        props.onDelta(delta)
+      }}
+      onPointerUp={(event) => {
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+          event.currentTarget.releasePointerCapture(event.pointerId)
+        }
+      }}
+      onDoubleClick={props.onReset}
+      className={`bg-border hover:bg-accent relative z-20 shrink-0 touch-none select-none ${
+        props.axis === 'x' ? 'w-px cursor-col-resize' : 'h-px cursor-row-resize'
+      } ${hitArea}`}
+    />
+  )
+}

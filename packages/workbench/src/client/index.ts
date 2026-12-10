@@ -7,12 +7,20 @@ import { WorkbenchView } from './WorkbenchView.tsx'
  * 生成花名册时用的就是它。
  */
 export { WorkbenchView }
-export { PanePlaceholder, StatusLabel, WorkbenchLayout } from './WorkbenchLayout.tsx'
+export {
+  PanePlaceholder,
+  SIZE_DEFAULTS,
+  SIZE_LIMITS,
+  StatusLabel,
+  WorkbenchLayout
+} from './WorkbenchLayout.tsx'
 export type {
   PanePlaceholderProps,
+  SizeKey,
   StatusLabelProps,
+  StripeButton,
   WorkbenchLayoutProps,
-  WorkbenchTool,
-  WorkbenchToolId
+  WorkbenchZone,
+  ZoneId
 } from './WorkbenchLayout.tsx'
 export default WorkbenchView
