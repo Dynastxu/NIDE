@@ -2,7 +2,7 @@
  * 自绘标题栏的样式。
  *
  * `-webkit-app-region: drag` 让整条能拖动窗口；按钮必须 `no-drag`，否则点击会被拖拽吞掉。
- * 图标来自 Lucide（ADR 0023），颜色跟随按钮的 `color`。
+ * 按钮外观来自 base 风格的 `cn-button`（ADR 0023 / 0026），这里只保留布局与图标。
  */
 
 .nide-titlebar {
@@ -57,48 +57,7 @@
 .nide-titlebar__controls {
   display: flex;
   gap: 2px;
-}
-
-.nide-titlebar__controls button {
-  display: flex;
-  justify-content: center;
   align-items: center;
-  width: 34px;
-  height: 26px;
-  border: none;
-  border-radius: 4px;
-  background: none;
-  color: var(--nide-muted);
-  cursor: pointer;
-}
-
-.nide-titlebar__controls button:hover {
-  background: var(--nide-bg);
-  color: var(--nide-text);
-}
-
-.nide-titlebar__controls button.is-close:hover {
-  background: var(--nide-danger);
-  color: #fff;
-}
-
-/* 窗口动作按钮（比如欢迎页的"设置"）：与窗口按钮同高，但宽度固定成方形 */
-.nide-titlebar__action {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 30px;
-  height: 26px;
-  border: none;
-  border-radius: 4px;
-  background: none;
-  color: var(--nide-muted);
-  cursor: pointer;
-}
-
-.nide-titlebar__action:hover {
-  background: var(--nide-bg);
-  color: var(--nide-text);
 }
 
 /*

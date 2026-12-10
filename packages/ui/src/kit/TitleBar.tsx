@@ -1,5 +1,4 @@
-import { TITLE_BAR_INTERFACE } from '@nide/ui-contracts'
-import { defineTemplate, type Slots } from '@nide/ui-contracts'
+import { TITLE_BAR_INTERFACE, defineTemplate, type Slots } from '@nide/ui-contracts'
 import './TitleBar.css'
 
 /**
@@ -58,19 +57,25 @@ export interface WindowControlsProps {
 /**
  * 窗口按钮：最小化 / 最大化 / 关闭。
  *
- * 图标保持手写 SVG（`kit/icons/*.svg` + CSS mask）：窗口按钮只有 10px，用 Lucide 的
- * 16/14px 会显得撑满按钮；手写文件的坐标就是像素，对齐更稳（ADR 0023 的例外）。
+ * 外观用 base 风格的 `cn-button`（ghost + icon-xs，ADR 0023 / 0026）；图标仍是手写 SVG
+ * （10px 的坐标就是像素），因此按钮内的 `<span>` 不会被 `[&_svg]` 规则改尺寸。
  */
 export const WindowControls = defineTemplate<WindowControlsProps>(
   { name: 'WindowControls' },
   (props) => (
     <div className="nide-titlebar__controls nide-titlebar__no-drag">
-      <button type="button" aria-label="最小化" onClick={props.onMinimize}>
+      <button
+        type="button"
+        aria-label="最小化"
+        className="cn-button cn-button-variant-ghost cn-button-size-icon-xs flex items-center justify-center"
+        onClick={props.onMinimize}
+      >
         <span className="nide-icon nide-icon--minimize" />
       </button>
       <button
         type="button"
         aria-label={props.maximized ? '还原' : '最大化'}
+        className="cn-button cn-button-variant-ghost cn-button-size-icon-xs flex items-center justify-center"
         onClick={props.onToggleMaximize}
       >
         <span
@@ -79,7 +84,12 @@ export const WindowControls = defineTemplate<WindowControlsProps>(
           }
         />
       </button>
-      <button type="button" className="is-close" aria-label="关闭" onClick={props.onClose}>
+      <button
+        type="button"
+        aria-label="关闭"
+        className="cn-button cn-button-variant-ghost cn-button-size-icon-xs hover:bg-destructive hover:text-white flex items-center justify-center"
+        onClick={props.onClose}
+      >
         <span className="nide-icon nide-icon--close" />
       </button>
     </div>

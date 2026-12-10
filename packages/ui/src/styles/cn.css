@@ -1,22 +1,29 @@
 /*
- * shadcn v4 "base" 风格的组件类（从 registry/styles/style-vega.css 摘出用到的部分）。
+ * shadcn base 风格组件类（ADR 0023 / 0026），从 registry/styles/style-vega.css 摘出用到的部分。
  *
- * 为什么自己抄一小份：base 版组件的视觉写在 `cn-*` 类里，完整 style 文件 81 KB；
- * 我们只用到 button / card / scroll-area 三组，先抄这几段，等需要更多组件再从同一份
- * style 文件里补。颜色全部 @apply 到 --primary / --background 等变量上——也就是
- * `--nide-color-*` 语义 token，不会出现第二套色板（ADR 0023）。
+ * 只保留与官方一致的 `@apply`：换风格时整段替换即可。颜色全部落到
+ * `--primary` / `--background` 等变量，也就是 `--nide-color-*` 语义 token。
  *
- * `@custom-variant` 是 base 组件用到、而 Tailwind 默认没有的变体：
- * Base UI 用 `data-orientation` 标记方向，组件类名写的是 `data-horizontal:`。
+ * `@custom-variant` 是 base 组件用到、Tailwind 默认没有的变体：Base UI 用
+ * `data-orientation` 标记方向，组件类名写的是 `data-horizontal:` / `data-vertical:`。
  */
 
 @custom-variant data-horizontal (&:where([data-orientation='horizontal']));
 @custom-variant data-vertical (&:where([data-orientation='vertical']));
 
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @layer components {
   /* MARK: Button */
   .cn-button {
-    @apply inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-md border border-transparent bg-clip-padding text-sm font-medium outline-none select-none transition-all focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4;
+    @apply focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 rounded-md border border-transparent bg-clip-padding text-sm font-medium focus-visible:ring-3 aria-invalid:ring-3 active:not-aria-[haspopup]:translate-y-px [&_svg:not([class*='size-'])]:size-4;
   }
 
   .cn-button-variant-default {
@@ -24,11 +31,11 @@
   }
 
   .cn-button-variant-outline {
-    @apply border-border bg-background shadow-xs hover:bg-muted hover:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 aria-expanded:bg-muted aria-expanded:text-foreground;
+    @apply border-border bg-background hover:bg-muted hover:text-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50 aria-expanded:bg-muted aria-expanded:text-foreground shadow-xs;
   }
 
   .cn-button-variant-secondary {
-    @apply bg-secondary text-secondary-foreground hover:bg-secondary/80 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground;
+    @apply bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground;
   }
 
   .cn-button-variant-ghost {
@@ -36,7 +43,7 @@
   }
 
   .cn-button-variant-destructive {
-    @apply bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40;
+    @apply bg-destructive/10 hover:bg-destructive/20 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/20 text-destructive focus-visible:border-destructive/40 dark:hover:bg-destructive/30;
   }
 
   .cn-button-variant-link {
@@ -44,27 +51,27 @@
   }
 
   .cn-button-size-xs {
-    @apply h-6 rounded-[min(var(--radius-md),8px)] px-2 text-xs [&_svg:not([class*='size-'])]:size-3;
+    @apply h-6 gap-1 rounded-[min(var(--radius-md),8px)] px-2 text-xs in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3;
   }
 
   .cn-button-size-sm {
-    @apply h-8 rounded-[min(var(--radius-md),10px)] px-2.5;
+    @apply h-8 gap-1 rounded-[min(var(--radius-md),10px)] px-2.5 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5;
   }
 
   .cn-button-size-default {
-    @apply h-9 px-2.5;
+    @apply h-9 gap-1.5 px-2.5 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2;
   }
 
   .cn-button-size-lg {
-    @apply h-10 px-2.5;
+    @apply h-10 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2;
   }
 
   .cn-button-size-icon-xs {
-    @apply size-6 rounded-[min(var(--radius-md),8px)] [&_svg:not([class*='size-'])]:size-3;
+    @apply size-6 rounded-[min(var(--radius-md),8px)] in-data-[slot=button-group]:rounded-md [&_svg:not([class*='size-'])]:size-3;
   }
 
   .cn-button-size-icon-sm {
-    @apply size-8 rounded-[min(var(--radius-md),10px)];
+    @apply size-8 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-md;
   }
 
   .cn-button-size-icon {
@@ -77,27 +84,31 @@
 
   /* MARK: Card */
   .cn-card {
-    @apply flex flex-col gap-6 overflow-hidden rounded-xl bg-card py-6 text-sm text-card-foreground shadow-xs ring-1 ring-foreground/10;
+    @apply ring-foreground/10 bg-card text-card-foreground gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-sm shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl;
   }
 
   .cn-card-header {
-    @apply grid auto-rows-min items-start gap-1.5 px-6;
+    @apply gap-1 rounded-t-xl px-(--card-spacing) [.border-b]:pb-(--card-spacing);
   }
 
   .cn-card-title {
-    @apply text-base leading-normal font-medium;
+    @apply text-base leading-normal font-medium group-data-[size=sm]/card:text-sm;
   }
 
   .cn-card-description {
-    @apply text-sm text-muted-foreground;
+    @apply text-muted-foreground text-sm;
   }
 
   .cn-card-content {
-    @apply px-6;
+    @apply px-(--card-spacing);
+  }
+
+  .cn-card-content:has(> [data-slot='questionnaire-choices']) {
+    @apply flex flex-col gap-3;
   }
 
   .cn-card-footer {
-    @apply px-6;
+    @apply rounded-b-xl px-(--card-spacing) [.border-t]:pt-(--card-spacing);
   }
 
   /* MARK: Scroll Area */
@@ -110,6 +121,26 @@
   }
 
   /* MARK: Sidebar */
+  .cn-sidebar-gap {
+    @apply transition-[width] duration-200 ease-linear;
+  }
+
+  .cn-sidebar-inner {
+    @apply bg-sidebar group-data-[variant=floating]:ring-sidebar-border group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:shadow-sm group-data-[variant=floating]:ring-1;
+  }
+
+  .cn-sidebar-rail {
+    @apply hover:after:bg-sidebar-border;
+  }
+
+  .cn-sidebar-inset {
+    @apply bg-background md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow-sm md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-2;
+  }
+
+  .cn-sidebar-input {
+    @apply bg-background h-8 w-full shadow-none;
+  }
+
   .cn-sidebar-header {
     @apply flex flex-col gap-2 p-2;
   }
@@ -118,24 +149,40 @@
     @apply no-scrollbar flex flex-col gap-2;
   }
 
+  .cn-sidebar-footer {
+    @apply flex flex-col gap-2 p-2;
+  }
+
+  .cn-sidebar-separator {
+    @apply bg-sidebar-border mx-2;
+  }
+
   .cn-sidebar-group {
-    @apply relative flex flex-col p-2;
-  }
-
-  .cn-sidebar-group-label {
-    @apply text-sidebar-foreground/70 ring-sidebar-ring flex h-8 items-center rounded-md px-2 text-xs font-medium transition-[margin,opacity] duration-200 ease-linear [&>svg]:size-4;
-  }
-
-  .cn-sidebar-group-content {
-    @apply text-sm;
+    @apply flex flex-col p-2;
   }
 
   .cn-sidebar-menu {
     @apply flex w-full flex-col gap-1;
   }
 
+  .cn-sidebar-group-content {
+    @apply text-sm;
+  }
+
+  .cn-sidebar-group-label {
+    @apply text-sidebar-foreground/70 ring-sidebar-ring flex h-8 items-center rounded-md px-2 text-xs font-medium transition-[margin,opacity] duration-200 ease-linear [&>svg]:size-4;
+  }
+
+  .cn-sidebar-group-action {
+    @apply text-sidebar-foreground ring-sidebar-ring hover:bg-sidebar-accent hover:text-sidebar-accent-foreground absolute top-3.5 right-3 w-5 rounded-md p-0 focus-visible:ring-2 [&>svg]:size-4;
+  }
+
   .cn-sidebar-menu-button {
-    @apply ring-sidebar-ring hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent active:text-sidebar-accent-foreground data-active:bg-sidebar-accent data-active:text-sidebar-accent-foreground gap-2 rounded-md p-2 text-left text-sm transition-[width,height,padding] focus-visible:ring-2 data-active:font-medium;
+    @apply ring-sidebar-ring hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent active:text-sidebar-accent-foreground data-active:bg-sidebar-accent data-active:text-sidebar-accent-foreground data-open:hover:bg-sidebar-accent data-open:hover:text-sidebar-accent-foreground gap-2 rounded-md p-2 text-left text-sm transition-[width,height,padding] focus-visible:ring-2 data-active:font-medium;
+  }
+
+  .cn-sidebar-menu-button-aria {
+    @apply aria-expanded:hover:bg-sidebar-accent aria-expanded:hover:text-sidebar-accent-foreground;
   }
 
   .cn-sidebar-menu-button-variant-default {
@@ -158,17 +205,19 @@
     @apply h-12 text-sm;
   }
 
-  .cn-sidebar-inset {
-    @apply bg-background;
+  .cn-sidebar-menu-action {
+    @apply text-sidebar-foreground ring-sidebar-ring hover:bg-sidebar-accent hover:text-sidebar-accent-foreground peer-hover/menu-button:text-sidebar-accent-foreground absolute top-1.5 right-1 aspect-square w-5 rounded-md p-0 focus-visible:ring-2 [&>svg]:size-4;
   }
-}
 
-/* 侧边栏内容不显示滚动条（与 shadcn 的 no-scrollbar 一致） */
-@utility no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+  .cn-sidebar-menu-badge {
+    @apply text-sidebar-foreground pointer-events-none absolute right-1 flex h-5 min-w-5 rounded-md px-1 text-xs font-medium;
+  }
 
-  &::-webkit-scrollbar {
-    display: none;
+  .cn-sidebar-menu-sub {
+    @apply border-sidebar-border mx-3.5 translate-x-px gap-1 border-l px-2.5 py-0.5;
+  }
+
+  .cn-sidebar-menu-sub-button {
+    @apply text-sidebar-foreground ring-sidebar-ring hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent active:text-sidebar-accent-foreground [&>svg]:text-sidebar-accent-foreground data-active:bg-sidebar-accent data-active:text-sidebar-accent-foreground h-7 gap-2 rounded-md px-2 focus-visible:ring-2 [&>svg]:size-4;
   }
 }
