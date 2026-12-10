@@ -21,14 +21,16 @@ shadcn 组件**不是模板**：要进插槽的控件由 `src/kit/` 包一层 `d
 | **插槽** | 具名插入点 + 约束，不是组件 | 由窗口或组合模板声明 | — |
 
 ```tsx
-// 插槽 = 接口（ADR 0024）；模板必须实现接口才能被插进去
-const Layout = defineInterface('layout.workbench', ['nav', 'main', 'status'])
+// 插槽 = 接口（ADR 0024，Java 式）：接口是插槽签名表，模板 implements 后插槽由接口推导
+const WorkbenchInterface = defineInterface('layout.workbench', {
+  nav: CONTENT,
+  main: CONTENT,
+  status: CONTENT
+})
 
 const Button = defineTemplate({ name: 'Button' }, (props: ButtonProps) => …)
-const Workbench = defineTemplate(
-  { name: 'Workbench', implements: [Layout], slots: { nav: CONTENT, main: CONTENT, status: CONTENT } },
-  (props) => …
-)
+const Workbench = defineTemplate({ name: 'Workbench', implements: [WorkbenchInterface] },
+  (props) => …)
 ```
 
 **插槽里只能是模板元素，且必须实现该插槽要求的接口。** 原生 DOM、纯文本、第三方组件

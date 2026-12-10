@@ -21,12 +21,15 @@ describe('defineTemplate', () => {
     expect(isTemplateComponent(Button)).toBe(true)
   })
 
-  it('声明了插槽的模板是组合模板', () => {
-    const Panel = defineTemplate({ name: 'Panel', slots: { body: CONTENT } }, (props) => (
+  it('插槽由接口推导：实现带插槽的接口就是组合模板', () => {
+    const PanelInterface = defineInterface('panel.body', { body: CONTENT })
+    const Panel = defineTemplate({ name: 'Panel', implements: [PanelInterface] }, (props) => (
       <div>{props.slots?.body}</div>
     ))
+
     expect(templateMetaOf(Panel)?.kind).toBe('combo')
     expect(templateMetaOf(Panel)?.slots.map((slot) => slot.key)).toEqual(['body'])
+    expect(templateMetaOf(Panel)?.interfaces).toEqual(['content', 'panel.body'])
   })
 
   it('没包装过的组件不是模板', () => {
@@ -36,33 +39,38 @@ describe('defineTemplate', () => {
 })
 
 describe('接口（ADR 0024）', () => {
-  it('模板声明实现的接口会进元数据', () => {
-    const Layout = defineInterface('layout.test', ['nav', 'main'])
-    const Console = defineTemplate(
-      { name: 'Console', implements: [Layout], slots: { nav: CONTENT, main: CONTENT } },
-      (props) => <div>{props.slots?.nav}</div>
-    )
-    expect(templateMetaOf(Console)?.interfaces).toEqual(['content', 'layout.test'])
-    expect(templateMetaOf(Console)?.slots.map((slot) => slot.accepts.name)).toEqual([
-      'content',
-      'content'
-    ])
-  })
+  const TitleInterface = defineInterface('card.title', {})
+  const CardInterface = defineInterface('card', { head: TitleInterface })
+
+  const Card = defineTemplate({ name: 'Card', implements: [CardInterface] }, (props) => (
+    <div>{props.slots?.head}</div>
+  ))
+  const Title = defineTemplate({ name: 'Title', implements: [TitleInterface] }, () => <h2>t</h2>)
+  const NotTitle = defineTemplate({ name: 'NotTitle' }, () => <span>x</span>)
 
   it('插槽要求接口，子模板没实现 → 报错', () => {
-    const NeedsTitle = defineInterface('card.title')
-    const NotTitle = defineTemplate({ name: 'NotTitle' }, () => <span>x</span>)
-
-    expect(() => assertSlotContent(createElement(NotTitle), 'Card.head', NeedsTitle)).toThrow(
+    expect(() => assertSlotContent(createElement(NotTitle), 'Card.head', TitleInterface)).toThrow(
       TemplateContractError
     )
   })
 
   it('子模板实现了要求的接口 → 通过', () => {
-    const NeedsTitle = defineInterface('card.title')
-    const Title = defineTemplate({ name: 'Title', implements: [NeedsTitle] }, () => <h2>t</h2>)
+    expect(() => assertSlotContent(createElement(Title), 'Card.head', TitleInterface)).not.toThrow()
+  })
 
-    expect(() => assertSlotContent(createElement(Title), 'Card.head', NeedsTitle)).not.toThrow()
+  it('组合模板缺接口里的插槽 → 报错', () => {
+    expect(() => renderToStaticMarkup(createElement(Card, { slots: {} as never }))).toThrow(
+      /缺少接口要求的插槽 head/
+    )
+  })
+
+  it('两个接口对同一插槽要求不同接口 → 定义时就报错', () => {
+    const Other = defineInterface('card.other', { head: CONTENT })
+    expect(() =>
+      defineTemplate({ name: 'Broken', implements: [CardInterface, Other] }, (props) => (
+        <div>{props.slots?.head}</div>
+      ))
+    ).toThrow(TemplateContractError)
   })
 })
 
@@ -74,7 +82,8 @@ describe('契约校验', () => {
   })
 
   it('组合模板缺少插槽 → 报错', () => {
-    const Panel = defineTemplate({ name: 'Panel', slots: { body: CONTENT } }, (props) => (
+    const PanelInterface = defineInterface('panel.body', { body: CONTENT })
+    const Panel = defineTemplate({ name: 'Panel', implements: [PanelInterface] }, (props) => (
       <div>{props.slots?.body}</div>
     ))
     expect(() => renderToStaticMarkup(createElement(Panel, {}))).toThrow(TemplateContractError)

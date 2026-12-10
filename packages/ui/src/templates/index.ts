@@ -1,5 +1,5 @@
 import { createElement, isValidElement, type ReactElement, type ReactNode } from 'react'
-import { CONTENT, type SlotInterface } from './interface.ts'
+import { CONTENT, type SlotInterface, type SlotKeys, type SlotSpec } from './interface.ts'
 
 export * from './interface.ts'
 export * from './contracts.ts'
@@ -38,7 +38,7 @@ export interface TemplateMeta {
   readonly name: string
   /** 种类 */
   readonly kind: TemplateKind
-  /** 声明的插槽；终态模板为空数组 */
+  /** 插槽（由实现的接口推导）；终态模板为空数组 */
   readonly slots: readonly TemplateSlotMeta[]
   /** 本模板实现的接口名（总是包含 `content`） */
   readonly interfaces: readonly string[]
@@ -71,22 +71,15 @@ export type TemplateComponent<P = any> = ((props: P) => ReactElement | null) & {
 }
 
 /** `defineTemplate` 的选项。 */
-export interface TemplateOptions<K extends string = string> {
+export interface TemplateOptions<I extends readonly SlotInterface[] = readonly []> {
   /** 模板名（报错与调试用） */
   name: string
   /**
-   * 插槽表：键是插槽名，值是**该插槽要求的接口**。
+   * 本模板实现的接口（Java 式 `implements`）。
    *
-   * 省略或空对象 = 终态模板。子模板必须实现对应的接口，否则插不进来。
+   * 插槽集合由这些接口的签名表推导——不在这里另写插槽名，避免"声明"和"实现"两套。
    */
-  slots?: { readonly [S in K]: SlotInterface }
-  /**
-   * 本模板实现的接口。
-   *
-   * `content` 总是隐式实现（任何模板都可以作为内容被放下）；组合模板还要声明自己的
-   * 布局接口，这样别人替换它时才知道该提供哪些插槽。
-   */
-  implements?: readonly SlotInterface[]
+  implements?: I
 }
 
 /** 模板组件收到的额外 props。 */
@@ -165,7 +158,7 @@ export function templateMetaOf(type: unknown): TemplateMeta | undefined {
  *
  * @param type - React 元素的 `type`
  * @param slotInterface - 要求的接口
- * @returns 实现了（或不是模板）时按情况返回
+ * @returns 实现了该接口时为 `true`
  */
 export function templateImplements(type: unknown, slotInterface: SlotInterface): boolean {
   const meta = templateMetaOf(type)
@@ -234,29 +227,57 @@ export function assertSlotContent(
 }
 
 /**
+ * 把接口数组的签名表合并成"插槽名 → 接口"，冲突的签名直接报错。
+ *
+ * @param interfaces - 模板实现的接口
+ * @returns 合并后的插槽表
+ * @throws {TemplateContractError} 两个接口对同一插槽要求了不同接口时
+ */
+function mergeSlots(interfaces: readonly SlotInterface[]): Map<string, SlotInterface> {
+  const merged = new Map<string, SlotInterface>()
+
+  for (const slotInterface of interfaces) {
+    for (const [key, accepts] of Object.entries(slotInterface.spec as SlotSpec)) {
+      const existing = merged.get(key)
+      if (existing && existing.name !== accepts.name) {
+        violate(
+          `接口 ${slotInterface.name} 与另一个接口对插槽 ${key} 要求了不同的接口（${existing.name} vs ${accepts.name}）`
+        )
+        continue
+      }
+      merged.set(key, accepts)
+    }
+  }
+
+  return merged
+}
+
+/**
  * 定义一个模板。
  *
- * 返回的组件带着元数据，并会在渲染时检查（都走 {@link configureTemplateChecks}）：
- * - **终态模板**（没声明插槽）收到 `children` 或 `slots` → 违规；
- * - **组合模板**（声明了插槽）没收到 `slots` → 违规；
+ * 模板的插槽由 `implements` 的接口**推导**（Java 式）：声明实现某个接口，就必须提供
+ * 该接口签名表里的全部插槽。渲染时检查（都走 {@link configureTemplateChecks}）：
+ * - 终态模板（没实现带插槽的接口）收到 `children` 或 `slots` → 违规；
+ * - 组合模板没收到 `slots`、或少了接口里的某个插槽 → 违规；
  * - 插槽里的模板没实现该插槽要求的接口 → 违规。
  *
  * 检查发生在组件内部，而不是调用方，所以插件 bundle 也绕不过去。
  *
- * @param options - 模板名、插槽表（键=插槽名，值=要求的接口）、实现的接口
- * @param Component - 真正的实现；`slots` 的类型由 `options.slots` 的键决定
+ * @param options - 模板名与实现的接口
+ * @param Component - 真正的实现；`slots` 的键由接口推导
  * @returns 带元数据的模板组件（可放进插槽、可被 `<Slot>` 渲染）
  */
-export function defineTemplate<P extends object, K extends string = never>(
-  options: TemplateOptions<K>,
-  Component: (props: P & TemplateSlotsProp<K>) => ReactElement | null
-): TemplateComponent<P & TemplateSlotsProp<K>> {
-  const slotMeta: readonly TemplateSlotMeta[] = Object.entries(
-    (options.slots ?? {}) as Record<string, SlotInterface>
-  ).map(([key, accepts]) => ({ key, accepts }))
-  const interfaces = [
-    ...new Set([CONTENT.name, ...(options.implements ?? []).map((item) => item.name)])
-  ]
+export function defineTemplate<P extends object, I extends readonly SlotInterface[] = readonly []>(
+  options: TemplateOptions<I>,
+  Component: (props: P & TemplateSlotsProp<SlotKeys<I>>) => ReactElement | null
+): TemplateComponent<P & TemplateSlotsProp<SlotKeys<I>>> {
+  const implemented = (options.implements ?? []) as readonly SlotInterface[]
+  const merged = mergeSlots(implemented)
+  const slotMeta: readonly TemplateSlotMeta[] = [...merged].map(([key, accepts]) => ({
+    key,
+    accepts
+  }))
+  const interfaces = [...new Set([CONTENT.name, ...implemented.map((item) => item.name)])]
 
   const meta: TemplateMeta = {
     name: options.name,
@@ -265,7 +286,7 @@ export function defineTemplate<P extends object, K extends string = never>(
     interfaces
   }
 
-  const Template = (props: P & TemplateSlotsProp<K>): ReactElement | null => {
+  const Template = (props: P & TemplateSlotsProp<SlotKeys<I>>): ReactElement | null => {
     const slots = props.slots as Record<string, ReactNode> | undefined
 
     if (meta.kind === 'final') {
@@ -277,16 +298,16 @@ export function defineTemplate<P extends object, K extends string = never>(
       violate(`组合模板 ${meta.name} 必须收到 slots（${meta.slots.map((s) => s.key).join(', ')}）`)
     } else {
       for (const slot of meta.slots) {
-        if (!(slot.key in slots)) violate(`组合模板 ${meta.name} 缺少必填插槽 ${slot.key}`)
+        if (!(slot.key in slots)) violate(`组合模板 ${meta.name} 缺少接口要求的插槽 ${slot.key}`)
         else assertSlotContent(slots[slot.key], `${meta.name}.${slot.key}`, slot.accepts)
       }
     }
 
-    return createElement(Component, props as P & TemplateSlotsProp<K>)
+    return createElement(Component, props as P & TemplateSlotsProp<SlotKeys<I>>)
   }
 
   Object.defineProperty(Template, TEMPLATE_META_KEY, { value: meta })
   ;(Template as unknown as { displayName: string }).displayName = `Template(${meta.name})`
 
-  return Template as TemplateComponent<P & TemplateSlotsProp<K>>
+  return Template as TemplateComponent<P & TemplateSlotsProp<SlotKeys<I>>>
 }

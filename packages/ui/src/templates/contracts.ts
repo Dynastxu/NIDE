@@ -1,21 +1,24 @@
 import { CONTENT, defineInterface } from './interface.ts'
 
 /**
- * 内置布局模板的插槽契约（ADR 0024）。
+ * 内置布局模板的接口（ADR 0024 修订）。
  *
- * 每个可替换的模板都导出自己的接口：第三方要替换 `SidebarLayout`，就必须实现
- * {@link SIDEBAR_LAYOUT_INTERFACE}（提供 `nav` 与 `main` 两个插槽），否则插不进去。
+ * 接口 = 插槽签名表。第三方要替换 `SidebarLayout`，就得
+ * `implements: [SIDEBAR_LAYOUT_INTERFACE]`——插槽集合由接口给出，少一个都编译不出来。
  */
 
 /** 左右布局：左栏 + 右栏。 */
-export const SIDEBAR_LAYOUT_INTERFACE = defineInterface('layout.sidebar', ['nav', 'main'])
+export const SIDEBAR_LAYOUT_INTERFACE = defineInterface('layout.sidebar', {
+  nav: CONTENT,
+  main: CONTENT
+})
 
 /** 标题栏：左 / 中 / 右三段。 */
-export const TITLE_BAR_INTERFACE = defineInterface('titlebar', ['left', 'center', 'right'])
+export const TITLE_BAR_INTERFACE = defineInterface('titlebar', {
+  left: CONTENT,
+  center: CONTENT,
+  right: CONTENT
+})
 
-/**
- * 插槽里的"任意模板"。
- *
- * 直接转出 {@link CONTENT}，让调用方写契约时只引一个模块。
- */
+/** 插槽里的"任意模板"（转出 `CONTENT`，调用方少引一个模块）。 */
 export { CONTENT }

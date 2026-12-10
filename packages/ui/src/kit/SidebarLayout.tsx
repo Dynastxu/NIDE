@@ -1,4 +1,4 @@
-import { CONTENT, SIDEBAR_LAYOUT_INTERFACE } from '../templates/contracts.ts'
+import { SIDEBAR_LAYOUT_INTERFACE } from '../templates/contracts.ts'
 import { defineTemplate } from '../templates/index.ts'
 import './SidebarLayout.css'
 
@@ -24,12 +24,8 @@ export interface SidebarLayoutProps {
  * <SidebarLayout slots={{ nav: <RecentProjects … />, main: <WelcomeIntro … /> }} />
  * ```
  */
-export const SidebarLayout = defineTemplate<SidebarLayoutProps, 'nav' | 'main'>(
-  {
-    name: 'SidebarLayout',
-    implements: [SIDEBAR_LAYOUT_INTERFACE],
-    slots: { nav: CONTENT, main: CONTENT }
-  },
+export const SidebarLayout = defineTemplate<SidebarLayoutProps, [typeof SIDEBAR_LAYOUT_INTERFACE]>(
+  { name: 'SidebarLayout', implements: [SIDEBAR_LAYOUT_INTERFACE] },
   (props) => (
     <div className="nide-sidebar-layout">
       <nav className="nide-sidebar-layout__nav" aria-label="导航">

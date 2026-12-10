@@ -1,38 +1,48 @@
 /**
- * 插槽接口：插槽从"名字"升级成"接口"（ADR 0024）。
+ * 插槽接口（ADR 0024 修订）：像 Java 接口一样，接口是**签名表**。
  *
- * 一个接口 = 一组插槽名。模板要能被放进某类插槽，必须**声明实现了这个接口**；
- * 声明方式见 `defineTemplate` 的 `implements`。
+ * - 接口声明"要实现我，必须提供哪些插槽、每个插槽接受什么接口"；
+ * - 模板 `implements` 接口后，它的插槽**由接口推导**，不自己另写；
+ * - 插入时按接口校验：槽位要求的接口，子模板必须 `implements`。
  *
- * 为什么要有接口：插槽名只是字符串，谁都能往插槽里塞一个"长得像"的模板；接口把
- * "这个插槽接受什么"变成可校验的契约，第三方替换模板时必须实现同一接口。
+ * 这样"实现了接口"不是一句声明，而是构造上必然：插槽集合来自接口本身。
  */
 
-/** 插槽接口：一组插槽名（叶子模板对应空数组）。 */
-export interface SlotInterface<K extends string = string> {
+/** 插槽签名：键 = 插槽名，值 = 该插槽接受的接口。 */
+export type SlotSpec = Record<string, SlotInterface>
+
+/**
+ * 插槽接口。
+ *
+ * 泛型参数保留签名表的具体形状，`defineTemplate` 靠它推导 `props.slots` 的键。
+ */
+export interface SlotInterface<S extends SlotSpec = SlotSpec> {
   /** 接口名，报错与文档里用 */
   readonly name: string
-  /** 该接口要求的插槽名 */
-  readonly slots: readonly K[]
+  /** 插槽签名表 */
+  readonly spec: S
 }
 
 /**
  * 定义一个插槽接口。
  *
  * @param name - 接口名，例如 `layout.sidebar`
- * @param slots - 该接口要求的插槽名；叶子模板（无插槽）传空数组
+ * @param spec - 插槽签名表；叶子/内容接口传空对象
  * @returns 接口对象
  */
-export function defineInterface<const K extends string>(
-  name: string,
-  slots: readonly K[] = []
-): SlotInterface<K> {
-  return { name, slots }
+export function defineInterface<const S extends SlotSpec>(name: string, spec: S): SlotInterface<S> {
+  return { name, spec }
 }
 
 /**
  * 通用接口：任何模板都隐式实现它。
  *
- * 插槽声明成 `CONTENT` 表示"接受任意模板"；组合模板也可以作为内容被放进来。
+ * 插槽签名写成 `nav: CONTENT` 表示"这个插槽接受任意模板"。
  */
-export const CONTENT = defineInterface('content')
+export const CONTENT: SlotInterface<Record<never, never>> = defineInterface('content', {})
+
+/** 从接口数组取出所有插槽键（分布式展开，union 不会退化成 never）。 */
+export type SlotKeys<I extends readonly SlotInterface[]> = KeysOfSpec<I[number]['spec']>
+
+/** 辅助：`keyof` 对 union 是交集，这里逐项展开。 */
+type KeysOfSpec<S> = S extends SlotSpec ? keyof S : never
