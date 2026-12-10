@@ -1,7 +1,8 @@
 /**
  * 左右布局的样式。
  *
- * 只作用于 `.nide-sidebar-layout*`；颜色与间距用 `--nide-*` 变量（等 tokens 落地后由主题注入）。
+ * 只作用于 `.nide-sidebar-layout*`；左栏的底色与边框由 `SidebarNav` 里的
+ * `Sidebar`（shadcn 组件）负责，布局本身保持中性。
  */
 
 .nide-sidebar-layout {
@@ -17,9 +18,7 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  overflow: auto;
-  border-right: 1px solid var(--nide-border);
-  background: var(--nide-panel);
+  overflow: hidden;
 }
 
 .nide-sidebar-layout__main {

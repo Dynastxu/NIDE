@@ -14,22 +14,26 @@ describe('SidebarNav', () => {
     const html = renderToStaticMarkup(
       <SidebarNav title="NIDE" items={items} activeId="projects" onSelect={noop} />
     )
-    expect(html).toContain('nide-sidebar-nav__title')
     expect(html).toContain('NIDE')
     expect(html).toContain('项目')
     expect(html).toContain('插件')
-
-    // 标题在选项之前
-    expect(html.indexOf('nide-sidebar-nav__title')).toBeLessThan(
-      html.indexOf('nide-sidebar-nav__items')
-    )
+    expect(html.indexOf('NIDE')).toBeLessThan(html.indexOf('项目'))
   })
 
-  it('选中项带 is-active 与 aria-current', () => {
+  it('用 shadcn 的 sidebar 组件：cn-sidebar-menu-button', () => {
+    const html = renderToStaticMarkup(
+      <SidebarNav title="NIDE" items={items} activeId="projects" onSelect={noop} />
+    )
+    expect(html).toContain('data-slot="sidebar"')
+    expect(html).toContain('cn-sidebar-menu-button')
+    expect(html).toContain('data-slot="sidebar-menu-button"')
+  })
+
+  it('选中项带 data-active 与 aria-current', () => {
     const html = renderToStaticMarkup(
       <SidebarNav title="NIDE" items={items} activeId="plugins" onSelect={noop} />
     )
-    expect(html).toContain('is-active')
+    expect(html).toContain('data-active="true"')
     expect(html).toContain('aria-current="page"')
   })
 })
