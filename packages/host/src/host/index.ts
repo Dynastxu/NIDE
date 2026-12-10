@@ -1,6 +1,6 @@
 import type { Context, Plugin } from 'cordis'
 import { resolveHostEnvironment, type HostEnvironment, type HostEnvironmentInput } from '../env.ts'
-import { createRpcRegistry, type HostPortLike, type RpcFacade } from '../rpc.ts'
+import { RpcRegistry, type HostPortLike, type RpcFacade } from '../rpc.ts'
 
 /**
  * `host` 包对外的服务：`ctx.host`。
@@ -12,6 +12,15 @@ export interface HostServices {
   env: HostEnvironment
   /** RPC 注册表：能力把方法暴露给渲染进程 */
   rpc: RpcFacade
+  /**
+   * 接上一个新的渲染进程端口。
+   *
+   * 每次窗口加载（含开发态热重载）主进程都会送一条新端口；注册表把回包广播给所有
+   * 已接上的端口，所以重载后的页面不会"等不到端口"。旧端口随窗口销毁自然失效。
+   *
+   * @param port - 新端口（主进程送来的 `MessagePortMain`）
+   */
+  attachPort(port: HostPortLike): void
 }
 
 /**
@@ -29,15 +38,15 @@ declare module 'cordis' {
 export interface HostConfig {
   /** 原始路径（bootstrap 知道 Electron 的 userData 与应用根） */
   env: HostEnvironmentInput
-  /** host 侧的 MessagePort（由主进程建好后递进来） */
+  /** 第一个 host 侧端口（由主进程建好后递进来） */
   port: HostPortLike
 }
 
 /**
  * host 运行时插件。
  *
- * `apply` 里做两件事：算出环境、把 RPC 注册表接到端口上，然后统一 `provide('host')`。
- * 其余能力由 `inject: ['host']` 等它就绪。
+ * `apply` 里做两件事：算出环境、装好 RPC 注册表（支持后续接入的新端口），然后统一
+ * `provide('host')`。其余能力由 `inject: ['host']` 等它就绪。
  */
 export const hostPlugin = {
   name: 'nide:host',
@@ -46,12 +55,44 @@ export const hostPlugin = {
    * 挂载 host 运行时。
    *
    * @param ctx - 宿主上下文
-   * @param config - 路径与端口
+   * @param config - 路径与第一个端口
    */
   apply(ctx: Context, config: HostConfig): void {
+    /** 当前接上的渲染进程端口；回包广播给全部端口。 */
+    const ports: HostPortLike[] = []
+
+    const rpc = new RpcRegistry({
+      send: (response) => {
+        // 旧端口可能随窗口销毁而失效：广播时逐个吞掉发送失败，不能因为一个坏端口
+        // 让还活着的渲染进程收不到回包。
+        for (const port of ports) {
+          try {
+            port.postMessage(response)
+          } catch {
+            // 端口已销毁，忽略
+          }
+        }
+      }
+    })
+
+    /**
+     * 接上一个端口：登记 + 把入站帧交给注册表。
+     *
+     * @param port - 渲染进程端口
+     */
+    const attachPort = (port: HostPortLike): void => {
+      ports.push(port)
+      port.on('message', (event) => {
+        void rpc.handle(event.data)
+      })
+    }
+
+    attachPort(config.port)
+
     ctx.provide('host', {
       env: resolveHostEnvironment(config.env),
-      rpc: createRpcRegistry(config.port)
+      rpc,
+      attachPort
     })
   }
 } satisfies Plugin

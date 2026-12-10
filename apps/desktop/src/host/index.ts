@@ -89,9 +89,16 @@ async function main(): Promise<void> {
     const plan = root.windows.startup(root.project.current() !== null)
     process.parentPort.postMessage({ type: 'ready', pid: process.pid, plan } satisfies HostMessage)
 
-    // 主进程随时可能问"再开一扇窗"：按 id 算计划回过去（尺寸只有注册表知道）
+    // 主进程随时可能问"再开一扇窗"，或送来新渲染进程的端口（重载 / 第二扇窗）
     process.parentPort.on('message', (event) => {
       const message = event.data as { type?: unknown; requestId?: unknown; id?: unknown } | null
+
+      if (message?.type === 'attach-port') {
+        const port = event.ports?.[0]
+        if (port) root.host.attachPort(port as unknown as HostPortLike)
+        return
+      }
+
       if (message?.type !== 'plan' || typeof message.requestId !== 'string') return
       if (typeof message.id !== 'string') return
 

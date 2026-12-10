@@ -27,7 +27,8 @@ function hostContext(
 ): Context {
   const host: HostServices = {
     env: { home: '', profileDir: '', userDataDir, appRoot: '', isDev: false },
-    rpc: { register: () => {}, unregister: () => {} }
+    rpc: { register: () => {}, unregister: () => {} },
+    attachPort: () => {}
   }
   return { logger, host } as unknown as Context
 }

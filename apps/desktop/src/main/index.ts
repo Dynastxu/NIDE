@@ -31,11 +31,14 @@ const isDev = !app.isPackaged
 /**
  * 按描述符建一扇窗。
  *
+ * @param host - host 子进程（窗口每次加载都要给它接一条新端口）
  * @param descriptor - 窗口 id 与尺寸
  * @param reason - 出错时的原因（写进窗口参数，界面显示）
- * @param port - 交给渲染进程的 RPC 端口；只给启动窗口（M0 只有一扇）
+ * @param port - 第一次加载就交给渲染进程的端口（启动窗口才有）
+ * @param projectPath - 传给窗口的项目根（可选）
  */
 function createWindow(
+  host: Electron.UtilityProcess,
   descriptor: WindowDescriptor,
   reason?: string,
   port?: MessagePortMain,
@@ -79,11 +82,22 @@ function createWindow(
 
   window.once('ready-to-show', () => window.show())
 
-  if (port) {
-    window.webContents.once('did-finish-load', () => {
-      window.webContents.postMessage(HOST_PORT_CHANNEL, null, [port])
-    })
-  }
+  // 每次加载都接一条新端口：dev 热重载 / 手动刷新后，新页面也能连上 host。
+  // 第一次加载用启动时建好的那条，之后由 host 的 attachPort 接。
+  let pending = port
+  window.webContents.on('did-finish-load', () => {
+    const initial = pending
+    pending = undefined
+
+    if (initial) {
+      window.webContents.postMessage(HOST_PORT_CHANNEL, null, [initial])
+      return
+    }
+
+    const channel = new MessageChannelMain()
+    host.postMessage({ type: 'attach-port' }, [channel.port1])
+    window.webContents.postMessage(HOST_PORT_CHANNEL, null, [channel.port2])
+  })
 
   const devUrl = process.env.ELECTRON_RENDERER_URL
   if (isDev && devUrl) window.loadURL(devUrl)
@@ -151,12 +165,12 @@ async function openWindow(
   const plan = await requestPlan(host, request.id)
 
   if (plan.kind === 'fatal') {
-    createWindow(ERROR_WINDOW_DESCRIPTOR, `窗口 ${plan.missing} 没有注册`)
+    createWindow(host, ERROR_WINDOW_DESCRIPTOR, `窗口 ${plan.missing} 没有注册`)
     return
   }
 
   const reason = plan.kind === 'fallback' ? `窗口 ${plan.missing} 没有注册` : undefined
-  createWindow(plan.window, reason, undefined, request.projectPath ?? null)
+  createWindow(host, plan.window, reason, undefined, request.projectPath ?? null)
 }
 
 app.whenReady().then(() => {
@@ -193,6 +207,7 @@ app.whenReady().then(() => {
     if (message.type === 'ready') {
       if (message.plan.kind === 'fatal') {
         createWindow(
+          host,
           ERROR_WINDOW_DESCRIPTOR,
           `窗口 ${message.plan.missing} 没有注册，错误窗口也不可用`
         )
@@ -201,11 +216,11 @@ app.whenReady().then(() => {
       // 回退到错误窗口时，把"缺的是哪扇"带过去，界面才能说清楚
       const reason =
         message.plan.kind === 'fallback' ? `窗口 ${message.plan.missing} 没有注册` : undefined
-      createWindow(message.plan.window, reason, port2)
+      createWindow(host, message.plan.window, reason, port2)
       return
     }
 
-    createWindow(ERROR_WINDOW_DESCRIPTOR, message.message)
+    createWindow(host, ERROR_WINDOW_DESCRIPTOR, message.message)
   })
 
   // 渲染进程请求"再开一扇窗"：问 host 要计划，再照着描述符建
@@ -214,11 +229,11 @@ app.whenReady().then(() => {
   })
 
   host.on('exit', (code) => {
-    if (code !== 0) createWindow(ERROR_WINDOW_DESCRIPTOR, `host 进程退出（code ${code}）`)
+    if (code !== 0) createWindow(host, ERROR_WINDOW_DESCRIPTOR, `host 进程退出（code ${code}）`)
   })
 
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow(ERROR_WINDOW_DESCRIPTOR)
+    if (BrowserWindow.getAllWindows().length === 0) createWindow(host, ERROR_WINDOW_DESCRIPTOR)
   })
 })
 

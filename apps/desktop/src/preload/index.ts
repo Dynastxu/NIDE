@@ -52,8 +52,15 @@ function readArg(argv: readonly string[], prefix: string): string | undefined {
 /** 端口；没到时为 `null`。 */
 let port: BridgePort | null = null
 
-/** 等端口的人。 */
-let wake: (() => void) | null = null
+/** 等端口的调用（并发发起时全部排队，端口到达一起结算）。 */
+interface PortWaiter {
+  readonly resolve: (port: BridgePort) => void
+  readonly reject: (reason: Error) => void
+  timer: ReturnType<typeof setTimeout>
+}
+
+/** 等端口的调用队列。 */
+const waiters = new Set<PortWaiter>()
 
 /** 请求 id → 等待回包的两个回调。 */
 const pending = new Map<
@@ -82,8 +89,11 @@ ipcRenderer.on(HOST_PORT_CHANNEL, (event) => {
   }
   received.start()
 
-  wake?.()
-  wake = null
+  for (const waiter of waiters) {
+    clearTimeout(waiter.timer)
+    waiter.resolve(received)
+  }
+  waiters.clear()
 })
 
 /**
@@ -96,16 +106,15 @@ function waitForPort(): Promise<BridgePort> {
   if (port) return Promise.resolve(port)
 
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => {
-      wake = null
-      reject(new Error('host 端口没有到达（主进程未连接）'))
-    }, PORT_TIMEOUT_MS)
-
-    wake = () => {
-      clearTimeout(timer)
-      if (port) resolve(port)
-      else reject(new Error('host 端口没有到达'))
+    const waiter: PortWaiter = {
+      resolve,
+      reject,
+      timer: setTimeout(() => {
+        waiters.delete(waiter)
+        reject(new Error('host 端口没有到达（主进程未连接）'))
+      }, PORT_TIMEOUT_MS)
     }
+    waiters.add(waiter)
   })
 }
 
