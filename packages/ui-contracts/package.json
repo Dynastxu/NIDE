@@ -1,0 +1,14 @@
+{
+  "name": "@nide/ui-contracts",
+  "private": true,
+  "type": "module",
+  "description": "UI 契约层：模板 / 插槽接口、插槽渲染、窗口视图与标题栏动作注册表（不含任何默认实现）",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*"
+  },
+  "sideEffects": false,
+  "dependencies": {
+    "react": "^19.3.1"
+  }
+}

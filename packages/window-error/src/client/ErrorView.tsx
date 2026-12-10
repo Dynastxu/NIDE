@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@nide/ui/components/ui/card'
-import { defineTemplate } from '@nide/ui/templates'
+import { defineTemplate } from '@nide/ui-contracts'
 
 /** 错误窗口的属性。 */
 export interface ErrorViewProps {

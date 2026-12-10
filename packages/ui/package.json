@@ -2,7 +2,7 @@
   "name": "@nide/ui",
   "private": true,
   "type": "module",
-  "description": "前端公共层：组件（shadcn base 风格源码）、模板与插槽契约、布局与图标",
+  "description": "UI 默认实现：shadcn base 组件、布局与控件模板、主题与样式（接口在 @nide/ui-contracts）",
   "exports": {
     ".": "./src/index.ts",
     "./*": "./src/*"
@@ -11,6 +11,7 @@
   "dependencies": {
     "@base-ui/react": "^1.6.0",
     "@nide/core": "workspace:*",
+    "@nide/ui-contracts": "workspace:*",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.89.0",

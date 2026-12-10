@@ -1,14 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { windowControls, type BootInfo } from '@nide/sdk'
-import {
-  TitleBar,
-  TitleBarLabel,
-  WindowControls,
-  useTitleBarActions,
-  useWindowView,
-  windowViews
-} from '@nide/ui'
+import { TitleBar, TitleBarLabel, WindowControls } from '@nide/ui'
+import { useTitleBarActions, useWindowView, windowViews } from '@nide/ui-contracts'
 import { BUILTIN_WINDOW_VIEWS } from './roster.ts'
 import './styles/app.css'
 

@@ -1,5 +1,5 @@
-import { SIDEBAR_LAYOUT_INTERFACE } from '../templates/contracts.ts'
-import { defineTemplate } from '../templates/index.ts'
+import { SIDEBAR_LAYOUT_INTERFACE } from '@nide/ui-contracts'
+import { defineTemplate } from '@nide/ui-contracts'
 import './SidebarLayout.css'
 
 /**

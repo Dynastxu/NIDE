@@ -10,7 +10,7 @@ import {
   isTemplateComponent,
   templateMetaOf,
   TemplateContractError
-} from '@nide/ui/templates'
+} from '@nide/ui-contracts'
 import { Button } from '@nide/ui/kit/Button'
 
 describe('defineTemplate', () => {

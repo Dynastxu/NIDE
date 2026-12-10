@@ -1,6 +1,6 @@
 import { Settings } from 'lucide-react'
 import { windowControls } from '@nide/sdk'
-import { defineTemplate } from '@nide/ui/templates'
+import { defineTemplate } from '@nide/ui-contracts'
 
 /**
  * 标题栏上的"设置"按钮。

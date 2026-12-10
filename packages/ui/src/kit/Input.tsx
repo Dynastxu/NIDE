@@ -1,4 +1,4 @@
-import { defineTemplate } from '../templates/index.ts'
+import { defineTemplate } from '@nide/ui-contracts'
 
 /** 单行输入框的属性。 */
 export interface InputProps {

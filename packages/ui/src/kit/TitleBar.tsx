@@ -1,5 +1,5 @@
-import { TITLE_BAR_INTERFACE } from '../templates/contracts.ts'
-import { defineTemplate, type Slots } from '../templates/index.ts'
+import { TITLE_BAR_INTERFACE } from '@nide/ui-contracts'
+import { defineTemplate, type Slots } from '@nide/ui-contracts'
 import './TitleBar.css'
 
 /**

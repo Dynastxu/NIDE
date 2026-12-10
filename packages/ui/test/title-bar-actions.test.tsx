@@ -1,7 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { TitleBarActionRegistry, titleBarActions } from '@nide/ui'
-import { defineTemplate } from '@nide/ui'
+import { TitleBarActionRegistry, defineTemplate, titleBarActions } from '@nide/ui-contracts'
 
 const Action = defineTemplate({ name: 'TestAction' }, () => <button type="button">action</button>)
 

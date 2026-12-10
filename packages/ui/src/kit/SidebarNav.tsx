@@ -1,4 +1,4 @@
-import { defineTemplate } from '../templates/index.ts'
+import { defineTemplate } from '@nide/ui-contracts'
 import {
   Sidebar,
   SidebarContent,

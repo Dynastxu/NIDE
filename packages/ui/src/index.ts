@@ -1,14 +1,9 @@
 /**
- * `@nide/ui` 的唯一入口。
+ * `@nide/ui` 的入口：**默认实现**（shadcn 组件 + 布局/控件模板 + 样式）。
  *
- * 子路径也可以直接引（`@nide/ui/templates`、`@nide/ui/slots`、`@nide/ui/kit/SidebarLayout`）——
- * `exports` 是 `./*`。这里再列一遍，是为了让"这个包到底有什么"在 IDE 里一眼可见。
+ * 接口与机制在 `@nide/ui-contracts`（ADR 0025）：模板定义、插槽校验、窗口视图注册表、
+ * 标题栏动作注册表都在那边。第三方 UI 包替换默认实现时只依赖 contracts，不依赖本包。
  */
-export * from './templates/index.ts'
-export * from './slots/index.ts'
-export * from './renderer/index.tsx'
-export * from './window-views/index.ts'
-export * from './kit/title-bar-actions.ts'
 export { Button, type ButtonProps } from './kit/Button.tsx'
 export { Input, type InputProps } from './kit/Input.tsx'
 export { SidebarLayout, type SidebarLayoutProps } from './kit/SidebarLayout.tsx'

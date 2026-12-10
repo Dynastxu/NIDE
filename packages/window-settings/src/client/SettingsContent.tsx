@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@nide/ui/components/ui/card'
 import { Separator } from '@nide/ui/components/ui/separator'
-import { defineTemplate } from '@nide/ui/templates'
+import { defineTemplate } from '@nide/ui-contracts'
 
 /** 设置页内容的属性。 */
 export interface SettingsContentProps {

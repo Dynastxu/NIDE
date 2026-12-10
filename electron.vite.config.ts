@@ -37,6 +37,7 @@ const PACKAGES = [
   'window-error',
   'window-welcome',
   'window-settings',
+  'ui-contracts',
   'ui',
   'sdk'
 ]

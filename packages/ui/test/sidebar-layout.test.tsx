@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { SidebarLayout, TemplateContractError, defineTemplate } from '@nide/ui'
+import { TemplateContractError, defineTemplate } from '@nide/ui-contracts'
+import { SidebarLayout } from '@nide/ui'
 
 const Nav = defineTemplate({ name: 'TestNav' }, () => <span>nav-content</span>)
 const Main = defineTemplate({ name: 'TestMain' }, () => <span>main-content</span>)

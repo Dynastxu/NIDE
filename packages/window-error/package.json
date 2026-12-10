@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@nide/core": "workspace:*",
+    "@nide/ui-contracts": "workspace:*",
     "@nide/ui": "workspace:*",
     "@nide/windows-launcher": "workspace:*",
     "cordis": "catalog:",

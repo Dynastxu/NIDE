@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@nide/ui/components/ui
 import { ScrollArea } from '@nide/ui/components/ui/scroll-area'
 import { Separator } from '@nide/ui/components/ui/separator'
 import { Button } from '@nide/ui/kit/Button'
-import { defineTemplate } from '@nide/ui/templates'
+import { defineTemplate } from '@nide/ui-contracts'
 
 /**
  * 右侧内容区的两个面板（ADR 0023 之后全部用 shadcn 组件）：

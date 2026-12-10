@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { TitleBar, TitleBarLabel, WindowControls, defineTemplate } from '@nide/ui'
+import { defineTemplate } from '@nide/ui-contracts'
+import { TitleBar, TitleBarLabel, WindowControls } from '@nide/ui'
 
 const Center = defineTemplate({ name: 'TestCenter' }, () => <span>center-slot</span>)
 const noop = (): void => {}

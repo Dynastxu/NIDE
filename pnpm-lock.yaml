@@ -281,6 +281,9 @@ importers:
       '@nide/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@nide/ui-contracts':
+        specifier: workspace:*
+        version: link:../../packages/ui-contracts
       '@nide/window-error':
         specifier: workspace:*
         version: link:../../packages/window-error
@@ -355,9 +358,9 @@ importers:
       '@nide/core':
         specifier: workspace:*
         version: link:../core
-      '@nide/ui':
+      '@nide/ui-contracts':
         specifier: workspace:*
-        version: link:../ui
+        version: link:../ui-contracts
 
   packages/ui:
     dependencies:
@@ -367,6 +370,9 @@ importers:
       '@nide/core':
         specifier: workspace:*
         version: link:../core
+      '@nide/ui-contracts':
+        specifier: workspace:*
+        version: link:../ui-contracts
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -383,6 +389,12 @@ importers:
         specifier: ^3.7.3
         version: 3.7.3
 
+  packages/ui-contracts:
+    dependencies:
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+
   packages/window-error:
     dependencies:
       '@nide/core':
@@ -391,6 +403,9 @@ importers:
       '@nide/ui':
         specifier: workspace:*
         version: link:../ui
+      '@nide/ui-contracts':
+        specifier: workspace:*
+        version: link:../ui-contracts
       '@nide/windows-launcher':
         specifier: workspace:*
         version: link:../windows-launcher
@@ -412,6 +427,9 @@ importers:
       '@nide/ui':
         specifier: workspace:*
         version: link:../ui
+      '@nide/ui-contracts':
+        specifier: workspace:*
+        version: link:../ui-contracts
       '@nide/windows-launcher':
         specifier: workspace:*
         version: link:../windows-launcher
@@ -433,6 +451,9 @@ importers:
       '@nide/ui':
         specifier: workspace:*
         version: link:../ui
+      '@nide/ui-contracts':
+        specifier: workspace:*
+        version: link:../ui-contracts
       '@nide/windows-launcher':
         specifier: workspace:*
         version: link:../windows-launcher

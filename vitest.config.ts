@@ -13,6 +13,7 @@ const pkg = (name: string): string => resolve('packages', name, 'src')
 /** 所有包：加了包记得在这里补一行（否则子路径解析不到）。 */
 const PACKAGES = [
   'core',
+  'ui-contracts',
   'ui',
   'sdk',
   'log',

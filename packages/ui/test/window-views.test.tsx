@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { WindowViewRegistry, useWindowView, windowViews } from '@nide/ui'
+import { WindowViewRegistry, useWindowView, windowViews } from '@nide/ui-contracts'
 
 describe('WindowViewRegistry', () => {
   it('注册、取、注销', () => {

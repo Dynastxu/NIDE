@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type ReactElement } from 'react'
 import { useHost } from '@nide/sdk'
-import { SidebarLayout, SidebarNav, titleBarActions, type SidebarNavItem } from '@nide/ui'
+import { titleBarActions } from '@nide/ui-contracts'
+import { SidebarLayout, SidebarNav, type SidebarNavItem } from '@nide/ui'
 import { PluginList, ProjectList, type WelcomeProject } from './WelcomeContent.tsx'
 import { SettingsAction } from './SettingsAction.tsx'
 import './welcome.css'

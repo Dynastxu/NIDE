@@ -1,4 +1,4 @@
-import { defineTemplate } from '../templates/index.ts'
+import { defineTemplate } from '@nide/ui-contracts'
 import {
   Button as ShadcnButton,
   type ButtonProps as ShadcnButtonProps

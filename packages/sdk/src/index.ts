@@ -122,7 +122,7 @@ export function currentWindow(): WindowId | null {
  *
  * 只是转出，方便插件作者只依赖 `sdk` 一个包就能写界面（实现仍在 `ui`）。
  */
-export type { Slots, SlotContent, TemplateComponent } from '@nide/ui/templates'
+export type { Slots, SlotContent, TemplateComponent } from '@nide/ui-contracts'
 
 /**
  * preload 暴露在 `window.nideWindow` 上的窗口控制桥。

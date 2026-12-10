@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { SlotRegistry, TemplateContractError } from '@nide/ui'
-import { Slot, SlotProvider } from '@nide/ui/renderer'
+import { SlotRegistry, TemplateContractError } from '@nide/ui-contracts'
+import { Slot, SlotProvider } from '@nide/ui-contracts/renderer'
 import { Button } from '@nide/ui/kit/Button'
 
 describe('SlotRegistry', () => {
