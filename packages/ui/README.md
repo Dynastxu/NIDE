@@ -21,13 +21,19 @@ shadcn 组件**不是模板**：要进插槽的控件由 `src/kit/` 包一层 `d
 | **插槽** | 具名插入点 + 约束，不是组件 | 由窗口或组合模板声明 | — |
 
 ```tsx
-const Button = defineTemplate({ name: 'Button', slots: [] }, (props: ButtonProps) => …)
-const Workbench = defineTemplate({ name: 'Workbench', slots: ['nav', 'main', 'status'] },
-  (props: { slots: Slots<'nav' | 'main' | 'status'> }) => …)
+// 插槽 = 接口（ADR 0024）；模板必须实现接口才能被插进去
+const Layout = defineInterface('layout.workbench', ['nav', 'main', 'status'])
+
+const Button = defineTemplate({ name: 'Button' }, (props: ButtonProps) => …)
+const Workbench = defineTemplate(
+  { name: 'Workbench', implements: [Layout], slots: { nav: CONTENT, main: CONTENT, status: CONTENT } },
+  (props) => …
+)
 ```
 
-**插槽里只能是模板元素。** 原生 DOM、纯文本、第三方组件一律不允许；空位用 `null` /
-`false`；多个用数组（keyed / list）。
+**插槽里只能是模板元素，且必须实现该插槽要求的接口。** 原生 DOM、纯文本、第三方组件
+一律不允许；空位用 `null` / `false`；多个用数组（keyed / list）。接口校验在运行期做
+（dev 抛错、生产 warn），因为插件 bundle 是运行时才出现的。
 
 ## 目录
 

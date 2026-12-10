@@ -1,3 +1,4 @@
+import { CONTENT, TITLE_BAR_INTERFACE } from '../templates/contracts.ts'
 import { defineTemplate, type Slots } from '../templates/index.ts'
 import './TitleBar.css'
 
@@ -18,7 +19,11 @@ export interface TitleBarProps {
  * 用 `.nide-titlebar__no-drag` 排除，否则点不动。
  */
 export const TitleBar = defineTemplate<TitleBarProps, 'left' | 'center' | 'right'>(
-  { name: 'TitleBar', slots: ['left', 'center', 'right'] },
+  {
+    name: 'TitleBar',
+    implements: [TITLE_BAR_INTERFACE],
+    slots: { left: CONTENT, center: CONTENT, right: CONTENT }
+  },
   (props) => (
     <header className="nide-titlebar">
       <div className="nide-titlebar__left">{props.slots?.left}</div>

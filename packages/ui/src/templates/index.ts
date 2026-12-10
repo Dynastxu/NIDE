@@ -1,11 +1,15 @@
 import { createElement, isValidElement, type ReactElement, type ReactNode } from 'react'
+import { CONTENT, type SlotInterface } from './interface.ts'
+
+export * from './interface.ts'
+export * from './contracts.ts'
 
 /**
- * 模板契约（ADR 0006）：UI 只有三种东西 —— 窗口、模板、插槽。
+ * 模板契约（ADR 0006 / 0024）：UI 只有三种东西 —— 窗口、模板、插槽。
  *
  * 这一层只做三件事：
- * 1. `defineTemplate` 给组件挂上元数据；
- * 2. 用类型把"插槽里只能放模板"表达出来（{@link SlotContent}）；
+ * 1. `defineTemplate` 给组件挂上元数据（插槽 + 实现的接口）；
+ * 2. 用类型把"插槽里只能放实现了该插槽接口的模板"表达出来（{@link SlotContent}）；
  * 3. 运行期兜底校验 —— 插件 bundle 是运行时才出现的，类型管不到它。
  *
  * 元数据用一个**全局固定的字符串键**（{@link TEMPLATE_META_KEY}）而不是模块内的 Symbol：
@@ -20,14 +24,24 @@ export const TEMPLATE_META_KEY = '__nideTemplate'
 /** 模板种类：终态（无插槽）与组合（必须有插槽）。 */
 export type TemplateKind = 'final' | 'combo'
 
+/** 一个插槽的声明：名字 + 该插槽要求的接口。 */
+export interface TemplateSlotMeta {
+  /** 插槽名 */
+  readonly key: string
+  /** 子模板必须实现的接口 */
+  readonly accepts: SlotInterface
+}
+
 /** 挂在模板组件上的元数据。 */
 export interface TemplateMeta {
   /** 模板名，用于报错与调试 */
-  name: string
+  readonly name: string
   /** 种类 */
-  kind: TemplateKind
-  /** 声明的插槽名；终态模板为空数组 */
-  slots: readonly string[]
+  readonly kind: TemplateKind
+  /** 声明的插槽；终态模板为空数组 */
+  readonly slots: readonly TemplateSlotMeta[]
+  /** 本模板实现的接口名（总是包含 `content`） */
+  readonly interfaces: readonly string[]
 }
 
 /**
@@ -60,8 +74,19 @@ export type TemplateComponent<P = any> = ((props: P) => ReactElement | null) & {
 export interface TemplateOptions<K extends string = string> {
   /** 模板名（报错与调试用） */
   name: string
-  /** 声明的插槽名；省略或空数组 = 终态模板 */
-  slots?: readonly K[]
+  /**
+   * 插槽表：键是插槽名，值是**该插槽要求的接口**。
+   *
+   * 省略或空对象 = 终态模板。子模板必须实现对应的接口，否则插不进来。
+   */
+  slots?: { readonly [S in K]: SlotInterface }
+  /**
+   * 本模板实现的接口。
+   *
+   * `content` 总是隐式实现（任何模板都可以作为内容被放下）；组合模板还要声明自己的
+   * 布局接口，这样别人替换它时才知道该提供哪些插槽。
+   */
+  implements?: readonly SlotInterface[]
 }
 
 /** 模板组件收到的额外 props。 */
@@ -136,6 +161,19 @@ export function templateMetaOf(type: unknown): TemplateMeta | undefined {
 }
 
 /**
+ * 判断模板是否实现了某个接口。
+ *
+ * @param type - React 元素的 `type`
+ * @param slotInterface - 要求的接口
+ * @returns 实现了（或不是模板）时按情况返回
+ */
+export function templateImplements(type: unknown, slotInterface: SlotInterface): boolean {
+  const meta = templateMetaOf(type)
+  if (!meta) return false
+  return meta.interfaces.includes(slotInterface.name)
+}
+
+/**
  * 描述一个值，用在错误信息里（`div` / 字符串 / 数字）。
  *
  * @param value - 任意值
@@ -155,18 +193,24 @@ function describeValue(value: unknown): string {
 /**
  * 校验一个插槽值是否合法。
  *
- * 合法值：`null` / `false`（空位）或**模板元素**。数组必须逐个校验。
+ * 合法值：`null` / `false`（空位）或**模板元素**；数组逐个校验。声明了 `accepts` 时，
+ * 元素对应的模板还必须实现该接口（ADR 0024）。
  *
  * @param node - 插槽里放的东西
  * @param where - 出问题时用于定位的说明，例如 `Workbench.nav`
+ * @param accepts - 该插槽要求的接口；省略表示任意模板
  * @returns 同一个 `node`，便于链式使用
- * @throws {TemplateContractError} 放了非模板内容时（`warn` 策略下只警告）
+ * @throws {TemplateContractError} 放了非模板内容、或模板没实现要求的接口时
  */
-export function assertSlotContent(node: ReactNode, where: string): ReactNode {
+export function assertSlotContent(
+  node: ReactNode,
+  where: string,
+  accepts?: SlotInterface
+): ReactNode {
   if (node === null || node === undefined || node === false) return node
 
   if (Array.isArray(node)) {
-    for (const item of node as ReactNode[]) assertSlotContent(item, where)
+    for (const item of node as ReactNode[]) assertSlotContent(item, where, accepts)
     return node
   }
 
@@ -175,8 +219,16 @@ export function assertSlotContent(node: ReactNode, where: string): ReactNode {
     return node
   }
 
-  if (!isTemplateComponent(node.type)) {
+  const meta = templateMetaOf(node.type)
+  if (!meta) {
     violate(`插槽 ${where} 里的组件没有模板元数据（用 defineTemplate 包装它）`)
+    return node
+  }
+
+  if (accepts && !meta.interfaces.includes(accepts.name)) {
+    violate(
+      `插槽 ${where} 要求实现接口 ${accepts.name}，模板 ${meta.name} 没有声明 implements: [${accepts.name}]`
+    )
   }
   return node
 }
@@ -184,24 +236,33 @@ export function assertSlotContent(node: ReactNode, where: string): ReactNode {
 /**
  * 定义一个模板。
  *
- * 返回的组件带着元数据，并会在渲染时做两项检查（都走 {@link configureTemplateChecks}）：
+ * 返回的组件带着元数据，并会在渲染时检查（都走 {@link configureTemplateChecks}）：
  * - **终态模板**（没声明插槽）收到 `children` 或 `slots` → 违规；
- * - **组合模板**（声明了插槽）没收到 `slots` → 违规。
+ * - **组合模板**（声明了插槽）没收到 `slots` → 违规；
+ * - 插槽里的模板没实现该插槽要求的接口 → 违规。
  *
  * 检查发生在组件内部，而不是调用方，所以插件 bundle 也绕不过去。
  *
- * @param options - 模板名与插槽名
- * @param Component - 真正的实现；收到的 props 里 `slots` 的类型由 `options.slots` 决定
+ * @param options - 模板名、插槽表（键=插槽名，值=要求的接口）、实现的接口
+ * @param Component - 真正的实现；`slots` 的类型由 `options.slots` 的键决定
  * @returns 带元数据的模板组件（可放进插槽、可被 `<Slot>` 渲染）
  */
 export function defineTemplate<P extends object, K extends string = never>(
   options: TemplateOptions<K>,
   Component: (props: P & TemplateSlotsProp<K>) => ReactElement | null
 ): TemplateComponent<P & TemplateSlotsProp<K>> {
+  const slotMeta: readonly TemplateSlotMeta[] = Object.entries(
+    (options.slots ?? {}) as Record<string, SlotInterface>
+  ).map(([key, accepts]) => ({ key, accepts }))
+  const interfaces = [
+    ...new Set([CONTENT.name, ...(options.implements ?? []).map((item) => item.name)])
+  ]
+
   const meta: TemplateMeta = {
     name: options.name,
-    kind: options.slots && options.slots.length > 0 ? 'combo' : 'final',
-    slots: options.slots ?? []
+    kind: slotMeta.length > 0 ? 'combo' : 'final',
+    slots: slotMeta,
+    interfaces
   }
 
   const Template = (props: P & TemplateSlotsProp<K>): ReactElement | null => {
@@ -213,11 +274,11 @@ export function defineTemplate<P extends object, K extends string = never>(
         violate(`终态模板 ${meta.name} 不接收 children，内容只能走 props`)
       }
     } else if (slots === undefined) {
-      violate(`组合模板 ${meta.name} 必须收到 slots（${meta.slots.join(', ')}）`)
+      violate(`组合模板 ${meta.name} 必须收到 slots（${meta.slots.map((s) => s.key).join(', ')}）`)
     } else {
-      for (const name of meta.slots) {
-        if (!(name in slots)) violate(`组合模板 ${meta.name} 缺少必填插槽 ${name}`)
-        else assertSlotContent(slots[name], `${meta.name}.${name}`)
+      for (const slot of meta.slots) {
+        if (!(slot.key in slots)) violate(`组合模板 ${meta.name} 缺少必填插槽 ${slot.key}`)
+        else assertSlotContent(slots[slot.key], `${meta.name}.${slot.key}`, slot.accepts)
       }
     }
 
