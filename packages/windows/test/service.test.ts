@@ -5,7 +5,7 @@ import {
   WELCOME_WINDOW_ID,
   WindowsService,
   startupWindowId
-} from '@nide/windows-launcher'
+} from '@nide/windows'
 
 function descriptor(id: string, width = 1200, height = 800): WindowDescriptor {
   return { id, width, height }

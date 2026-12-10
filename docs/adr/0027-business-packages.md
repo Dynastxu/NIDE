@@ -17,7 +17,7 @@
    - `@nide/settings`：设置业务的窗口（`window-settings`）+ 页面；
    - `@nide/workbench`：工作台业务，只提供**七视图定义**（`WORKBENCH_INTERFACE`）与默认布局，
      具体内容由其他能力包贡献；
-   - `@nide/window-error` **保留独立包**：它必须在所有能力都坏掉时仍能显示，不能依赖业务包。
+   - `@nide/windows` **保留独立包**：它必须在所有能力都坏掉时仍能显示，不能依赖业务包。
 2. **窗口 id 不变**（仍是 `window-*` 前缀，协议层不动）：包名与包的内容变了，`--nide-window=`
    与 roster 的 `windowTypes` 都不受影响。
 3. **接口在契约层**：窗口/区域接口（`WORKBENCH_INTERFACE` 等）定义在 `@nide/ui-contracts`；

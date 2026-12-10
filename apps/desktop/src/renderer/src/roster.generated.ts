@@ -3,7 +3,7 @@
 import type { WindowView } from './roster.types.ts'
 import ViewSettings from '@nide/settings/client'
 import ViewWelcome from '@nide/welcome/client'
-import ViewWindowError from '@nide/window-error/client'
+import ViewWindowError from '@nide/windows/client'
 import ViewWorkbench from '@nide/workbench/client'
 
 export const BUILTIN_WINDOW_VIEWS: Readonly<Record<string, WindowView>> = {

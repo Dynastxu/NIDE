@@ -1,10 +1,9 @@
 import hostPlugin from '@nide/host/host'
 import logPlugin from '@nide/log/host'
 import projectPlugin from '@nide/project/host'
-import windowErrorPlugin from '@nide/window-error/host'
 import windowSettingsPlugin from '@nide/settings/host'
 import windowWelcomePlugin from '@nide/welcome/host'
-import windowsLauncherPlugin from '@nide/windows-launcher/host'
+import windowsPlugin from '@nide/windows/host'
 import workbenchPlugin from '@nide/workbench/host'
 
 /**
@@ -24,8 +23,7 @@ export const HOST_ROWS: readonly HostRow[] = [
   { id: 'host', plugin: hostPlugin },
   { id: 'log', plugin: logPlugin },
   { id: 'project', plugin: projectPlugin },
-  { id: 'windows-launcher', plugin: windowsLauncherPlugin },
-  { id: 'window-error', plugin: windowErrorPlugin },
+  { id: 'windows', plugin: windowsPlugin },
   { id: 'window-welcome', plugin: windowWelcomePlugin },
   { id: 'window-settings', plugin: windowSettingsPlugin },
   { id: 'workbench', plugin: workbenchPlugin }

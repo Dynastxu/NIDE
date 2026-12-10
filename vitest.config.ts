@@ -6,7 +6,7 @@ import { defineConfig } from 'vitest/config'
  * `ui` 的插槽注册表、窗口的 client 组件。需要窗口或真实 IPC 的行为靠手动跑应用验证。
  *
  * 别名与 tsconfig 的 paths 保持一致：少一个，被测模块内部的 `@nide/core/...`
- * 就会解析失败。子路径（`@nide/window-error/client`）走正则别名，包根走精确别名。
+ * 就会解析失败。子路径（`@nide/windows/client`）走正则别名，包根走精确别名。
  */
 const pkg = (dir: string): string => resolve('packages', dir, 'src')
 
@@ -24,8 +24,7 @@ const PACKAGES: ReadonlyArray<readonly [name: string, dir: string]> = [
   ['fs', 'fs'],
   ['yaml', 'yaml'],
   ['project', 'project'],
-  ['windows-launcher', 'windows-launcher'],
-  ['window-error', 'window-error'],
+  ['windows', 'windows'],
   ['welcome', 'welcome'],
   ['settings', 'settings'],
   ['workbench', 'workbench']

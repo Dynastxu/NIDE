@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Context } from 'cordis'
 import type { WindowDescriptor, WindowOpenPlan } from '@nide/core/contracts/window.ts'
-import { windowsLauncherPlugin } from '@nide/windows-launcher'
+import { windowsPlugin } from '@nide/windows'
 
 /**
  * 造一个能跑插件 `apply` 的最小 ctx。
@@ -54,9 +54,8 @@ function registerWindow(ctx: Context, id: string, width = 1200, height = 800): v
 describe('windows/startup 瀑布事件', () => {
   it('没有监听器时用默认计划', async () => {
     const fake = fakeContext({ hasProject: true })
-    windowsLauncherPlugin.apply(fake.ctx)
+    windowsPlugin.apply(fake.ctx)
     registerWindow(fake.ctx, 'window-workbench')
-    registerWindow(fake.ctx, 'window-error')
 
     const startup = fake.handlers.startup as () => Promise<WindowOpenPlan>
     await expect(startup()).resolves.toMatchObject({
@@ -68,10 +67,9 @@ describe('windows/startup 瀑布事件', () => {
 
   it('监听器可以改写计划（例如强制开欢迎页）', async () => {
     const fake = fakeContext({ hasProject: true })
-    windowsLauncherPlugin.apply(fake.ctx)
+    windowsPlugin.apply(fake.ctx)
     registerWindow(fake.ctx, 'window-workbench')
     registerWindow(fake.ctx, 'window-welcome')
-    registerWindow(fake.ctx, 'window-error')
 
     fake.state.onWaterfall = () => ({
       kind: 'direct',
@@ -84,9 +82,8 @@ describe('windows/startup 瀑布事件', () => {
 
   it('没有项目时默认开欢迎页', async () => {
     const fake = fakeContext({ hasProject: false })
-    windowsLauncherPlugin.apply(fake.ctx)
+    windowsPlugin.apply(fake.ctx)
     registerWindow(fake.ctx, 'window-welcome')
-    registerWindow(fake.ctx, 'window-error')
 
     const startup = fake.handlers.startup as () => Promise<WindowOpenPlan>
     await expect(startup()).resolves.toMatchObject({ window: { id: 'window-welcome' } })
@@ -94,9 +91,8 @@ describe('windows/startup 瀑布事件', () => {
 
   it('监听器拿到的默认计划是「缺窗口就回退」之后的计划', async () => {
     const fake = fakeContext({ hasProject: true })
-    windowsLauncherPlugin.apply(fake.ctx)
-    // 只注册错误窗口：默认计划应该是 fallback
-    registerWindow(fake.ctx, 'window-error')
+    windowsPlugin.apply(fake.ctx)
+    // 错误窗口由插件自己注册：默认计划应该是 fallback
 
     const startup = fake.handlers.startup as () => Promise<WindowOpenPlan>
     await startup()

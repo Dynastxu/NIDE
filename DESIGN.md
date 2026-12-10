@@ -65,7 +65,7 @@ NIDE 是小说工程化 IDE：把一本书拆成结构化的工程（章节、�
 3. **库与 bootstrap 不是插件。** "一切皆插件"说的是**能力**。
 4. **内置与第三方没有区别**，只差装在哪（仓库 vs `userData`）与信任确认。
 
-三十四个包 + 一个应用：
+三十三个包 + 一个应用：
 
 | 分组 | 包 | 侧 | 提供什么 |
 | --- | --- | --- | --- |
@@ -84,7 +84,7 @@ NIDE 是小说工程化 IDE：把一本书拆成结构化的工程（章节、�
 | | `metrics` | host | `ctx.metrics`：尺度 token 注册表 + 解析（**容器**） |
 | | `secrets` | host | `ctx.secrets`：密钥仓 |
 | | `plugin-backend` | host | 插件后端子进程的 fork / 握手 / 调用 |
-| | `windows-launcher` | host | `ctx.windows`：窗口注册表（`register` / `open` / `list`）+ 启动规则（有项目 → `project`，否则 `welcome`） |
+| | `windows` | host + client | `ctx.windows`：注册表 + 启动规则；并注册错误窗口（兜底必须与启动器同生共死，ADR 0028） |
 | 变体（数据插件） | `i18n-zh-cn` `i18n-en-us` | host | 词条；`zh-cn` 是唯一真相源 |
 | | `theme-dark` `theme-light` | host | 配色 token 的值 |
 | | `metrics-compact` `metrics-comfortable` | host | 尺度 token 的值（间距 / 尺寸 / 圆角 / 字号） |
@@ -93,7 +93,7 @@ NIDE 是小说工程化 IDE：把一本书拆成结构化的工程（章节、�
 | | `agent` | host + client | `ctx.agent`：回合 / 流式消费 / 工具；client 半是对话面板（ADR 0015） |
 | | `git` | host + client | `ctx.git` + 版本控制 / 提交视图 |
 | | `plugins` | host + client | `ctx.plugins`（清单 / 启停 / 贡献点 / 权限 / 存储）+ 插件管理界面 |
-| | `workbench` `welcome` `settings` `window-error` | host + client | host 半注册窗口描述符；client 半是窗口本体（错误窗口必须存在） |
+| | `workbench` `welcome` `settings` | host + client | host 半注册窗口描述符；client 半是窗口本体 |
 | 客户端 | `editor` `explorer` | client | 编辑器 / 文件树的模板与 store |
 | 应用 | `apps/desktop` | 三进程 | bootstrap：建 ctx、加载清单、Electron 适配 |
 
@@ -222,7 +222,7 @@ RPC 帧（形状在 [packages/core/src/contracts/host-rpc.ts](packages/core/src/
 前端只有三种东西，没有第四种（ADR 0006）。
 
 **窗口是注册的**（ADR 0018）：窗口包的 host 半把描述符（id、尺寸）注册进 `ctx.windows`；
-`windows-launcher` 按规则算出启动时开哪扇；主进程只照着描述符建 `BrowserWindow`，不再有
+`windows` 按规则算出启动时开哪扇；主进程只照着描述符建 `BrowserWindow`，不再有
 写死的 `WINDOW_SPECS`。**没有"必存在清单"**：窗口只在打开时才发现缺失，此时回退到错误窗口；
 连错误窗口都没有才是致命错误。
 
@@ -282,7 +282,7 @@ const WorkbenchLayout = defineTemplate(
 - "加一个视图"不改窗口；"关掉一个功能"不留空 import。
 - 跨窗口共用的状态在 `ui/src/stores`；只属于一个功能的状态在该功能包里。
 
-**启动窗口**：主进程问 host 的 `windows-launcher` 要"开哪扇 + 多大"，拿到描述符后建
+**启动窗口**：主进程问 host 的 `windows` 要"开哪扇 + 多大"，拿到描述符后建
 `BrowserWindow`，把 `--nide-window=<id>` 塞进 `additionalArguments`。要打开的窗口若未注册
 → 主进程打开 `window-error` 并显示原因；`window-error` 也没注册 → host 在 `ready` 之前
 `fatal`，启动失败（ADR 0018）。
@@ -340,7 +340,7 @@ pnpm dev
       ├─ 装日志 → 注册协议 → whenReady
       ├─ 注册 IPC（窗口/项目/确认框）
       ├─ utilityProcess.fork(apps/desktop/src/host/index.ts)  ← 等 {type:'ready'}
-      ├─ 向 host 要启动窗口（windows-launcher）← 拿到描述符：id + 尺寸
+      ├─ 向 host 要启动窗口（windows）← 拿到描述符：id + 尺寸
       ├─ 建窗：additionalArguments 带上窗口 id / 语言 / 主题
          ├─ preload 暴露 window.hostAPI + window.__NIDE_BOOT__
          └─ 渲染进程 apps/desktop/src/renderer/src/main.tsx
@@ -541,6 +541,12 @@ git log -S "asarUnpack" --oneline                # 考古某个决定
 - `project` 包是这份格式的所有者：其它能力从 `ctx.project` 拿分区路径，不自己拼。
 - 解析用 `yaml` 库（ADR 0022），失败带 `文件:行:列`；单个文件坏掉不崩应用，启动落到
   `window-error`。
+
+
+
+
+
+
 
 
 

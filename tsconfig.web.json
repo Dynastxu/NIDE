@@ -27,8 +27,8 @@
       "@nide/settings/*": ["./packages/settings/src/*"],
       "@nide/welcome": ["./packages/welcome/src/index.ts"],
       "@nide/welcome/*": ["./packages/welcome/src/*"],
-      "@nide/window-error": ["./packages/window-error/src/index.ts"],
-      "@nide/window-error/*": ["./packages/window-error/src/*"],
+      "@nide/windows": ["./packages/windows/src/index.ts"],
+      "@nide/windows/*": ["./packages/windows/src/*"],
       "@nide/sdk": ["./packages/sdk/src/index.ts"],
       "@nide/sdk/*": ["./packages/sdk/src/*"]
     }
@@ -59,8 +59,8 @@
     "packages/settings/src/client/**/*.tsx",
     "packages/welcome/src/client/**/*.ts",
     "packages/welcome/src/client/**/*.tsx",
-    "packages/window-error/src/client/**/*.ts",
-    "packages/window-error/src/client/**/*.tsx",
+    "packages/windows/src/client/**/*.ts",
+    "packages/windows/src/client/**/*.tsx",
     "apps/desktop/src/preview/**/*.tsx",
     "packages/*/*/test/**/*.tsx"
   ]

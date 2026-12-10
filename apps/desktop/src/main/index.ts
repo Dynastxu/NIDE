@@ -12,7 +12,7 @@ import {
   type WindowOpenRequest,
   type WindowState
 } from '@nide/core/contracts/window.ts'
-import { ERROR_WINDOW_DESCRIPTOR } from '@nide/window-error'
+import { ERROR_WINDOW_DESCRIPTOR } from '@nide/windows'
 import type { HostMessage } from '../host/index.ts'
 
 /**

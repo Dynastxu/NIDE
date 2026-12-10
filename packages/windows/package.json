@@ -1,8 +1,8 @@
 {
-  "name": "@nide/window-error",
+  "name": "@nide/windows",
   "private": true,
   "type": "module",
-  "description": "错误窗口：窗口缺失或启动失败时的兜底界面（必须存在）",
+  "description": "窗口系统：ctx.windows 注册表与启动规则，以及错误窗口（兜底界面）的注册与实现",
   "exports": {
     ".": "./src/index.ts",
     "./*": "./src/*"
@@ -18,11 +18,12 @@
   },
   "dependencies": {
     "@nide/core": "workspace:*",
+    "@nide/host": "workspace:*",
     "@nide/i18n": "workspace:*",
     "@nide/i18n-zh-cn": "workspace:*",
+    "@nide/project": "workspace:*",
     "@nide/ui": "workspace:*",
     "@nide/ui-contracts": "workspace:*",
-    "@nide/windows-launcher": "workspace:*",
     "cordis": "catalog:",
     "react": "^19.3.1"
   }

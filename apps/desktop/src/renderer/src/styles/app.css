@@ -18,7 +18,7 @@
 @source '../../../../../../packages/ui/src';
 @source '../../../../../../packages/welcome/src';
 @source '../../../../../../packages/settings/src';
-@source '../../../../../../packages/window-error/src';
+@source '../../../../../../packages/windows/src';
 @source '../../../../../../packages/workbench/src';
 
 @theme inline {

@@ -23,7 +23,7 @@
     "@nide/sdk": "workspace:*",
     "@nide/ui": "workspace:*",
     "@nide/ui-contracts": "workspace:*",
-    "@nide/windows-launcher": "workspace:*",
+    "@nide/windows": "workspace:*",
     "cordis": "catalog:",
     "react": "^19.3.1"
   }

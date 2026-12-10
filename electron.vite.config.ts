@@ -39,8 +39,7 @@ const PACKAGES: ReadonlyArray<readonly [name: string, dir: string]> = [
   ['fs', 'fs'],
   ['yaml', 'yaml'],
   ['project', 'project'],
-  ['windows-launcher', 'windows-launcher'],
-  ['window-error', 'window-error'],
+  ['windows', 'windows'],
   ['welcome', 'welcome'],
   ['settings', 'settings'],
   ['workbench', 'workbench']

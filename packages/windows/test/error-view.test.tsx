@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { I18nProvider, createI18n } from '@nide/i18n'
 import { messages as zhMessages } from '@nide/i18n-zh-cn'
-import { ErrorView } from '@nide/window-error/client'
+import { ErrorView } from '@nide/windows/client'
 
 const i18n = createI18n({ locale: 'zh-CN' })
 i18n.register('zh-CN', zhMessages)
