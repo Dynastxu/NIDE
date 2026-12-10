@@ -12,9 +12,9 @@
   align-items: center;
   box-sizing: border-box;
   height: var(--nide-titlebar-height, 36px);
-  padding: 0 8px;
-  border-bottom: 1px solid var(--nide-border);
-  background: var(--nide-panel);
+  padding: 0 6px;
+  /* 与侧边栏同色：标题栏和侧边栏在视觉上是一块（DSH 的形态） */
+  background: var(--sidebar);
   -webkit-app-region: drag;
   user-select: none;
 }
@@ -56,7 +56,7 @@
 
 .nide-titlebar__controls {
   display: flex;
-  gap: 2px;
+  gap: 0;
   align-items: center;
 }
 

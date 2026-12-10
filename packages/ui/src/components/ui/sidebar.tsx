@@ -19,7 +19,7 @@ function Sidebar({ className, ...props }: ComponentProps<'aside'>) {
     <aside
       data-slot="sidebar"
       className={cn(
-        'bg-sidebar text-sidebar-foreground border-sidebar-border flex h-full w-full shrink-0 flex-col rounded-xl border',
+        'bg-sidebar text-sidebar-foreground flex h-full w-full shrink-0 flex-col',
         className
       )}
       {...props}

@@ -67,7 +67,7 @@ export const WindowControls = defineTemplate<WindowControlsProps>(
       <button
         type="button"
         aria-label="最小化"
-        className="cn-button cn-button-variant-ghost cn-button-size-icon-xs flex items-center justify-center"
+        className="cn-button cn-button-variant-ghost cn-button-size-icon-sm flex items-center justify-center"
         onClick={props.onMinimize}
       >
         <span className="nide-icon nide-icon--minimize" />
@@ -75,7 +75,7 @@ export const WindowControls = defineTemplate<WindowControlsProps>(
       <button
         type="button"
         aria-label={props.maximized ? '还原' : '最大化'}
-        className="cn-button cn-button-variant-ghost cn-button-size-icon-xs flex items-center justify-center"
+        className="cn-button cn-button-variant-ghost cn-button-size-icon-sm flex items-center justify-center"
         onClick={props.onToggleMaximize}
       >
         <span
@@ -87,7 +87,7 @@ export const WindowControls = defineTemplate<WindowControlsProps>(
       <button
         type="button"
         aria-label="关闭"
-        className="cn-button cn-button-variant-ghost cn-button-size-icon-xs hover:bg-destructive hover:text-white flex items-center justify-center"
+        className="cn-button cn-button-variant-ghost cn-button-size-icon-sm hover:bg-destructive hover:text-white flex items-center justify-center"
         onClick={props.onClose}
       >
         <span className="nide-icon nide-icon--close" />

@@ -7,7 +7,7 @@ describe('SettingsAction', () => {
     const html = renderToStaticMarkup(<SettingsAction />)
     expect(html).toContain('aria-label="设置"')
     expect(html).toContain('cn-button')
-    expect(html).toContain('cn-button-size-icon-xs')
+    expect(html).toContain('cn-button-size-icon-sm')
     expect(html).toContain('class="lucide')
     expect(html).toContain('no-drag')
   })

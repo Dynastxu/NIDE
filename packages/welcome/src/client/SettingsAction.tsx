@@ -12,7 +12,7 @@ import { defineTemplate } from '@nide/ui-contracts'
 export const SettingsAction = defineTemplate({ name: 'SettingsAction' }, () => (
   <button
     type="button"
-    className="cn-button cn-button-variant-ghost cn-button-size-icon-xs nide-titlebar__no-drag flex items-center justify-center"
+    className="cn-button cn-button-variant-ghost cn-button-size-icon-sm nide-titlebar__no-drag flex items-center justify-center"
     aria-label="设置"
     title="设置"
     onClick={() => {

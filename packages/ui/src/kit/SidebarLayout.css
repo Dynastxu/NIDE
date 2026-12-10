@@ -18,12 +18,14 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  padding: 8px;
   overflow: hidden;
 }
 
 .nide-sidebar-layout__main {
   box-sizing: border-box;
   min-height: 0;
+  /* 主视图与侧边栏不同色，左上角圆角才看得出来（DSH 的形态） */
+  border-top-left-radius: 12px;
+  background: var(--background);
   overflow: auto;
 }
