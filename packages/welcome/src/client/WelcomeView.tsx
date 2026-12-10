@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type ReactElement } from 'react'
+import { FolderOpen, Puzzle } from 'lucide-react'
 import { useHost } from '@nide/sdk'
 import { titleBarActions } from '@nide/ui-contracts'
 import { SidebarLayout, SidebarNav, type SidebarNavItem } from '@nide/ui'
@@ -14,8 +15,8 @@ import './welcome.css'
 
 /** 左栏导航项。插件页等 M4 的插件加载器，先占位。 */
 const NAV_ITEMS: readonly SidebarNavItem[] = [
-  { id: 'projects', label: '项目' },
-  { id: 'plugins', label: '插件' }
+  { id: 'projects', label: '项目', icon: <FolderOpen /> },
+  { id: 'plugins', label: '插件', icon: <Puzzle /> }
 ]
 
 /** 当前选中的导航项。 */
@@ -85,6 +86,8 @@ export function WelcomeView(): ReactElement {
         nav: (
           <SidebarNav
             title="NIDE"
+            subtitle="本地工作区"
+            footer="本地模式 · 数据不出本机"
             items={NAV_ITEMS}
             activeId={section}
             onSelect={(id) => {

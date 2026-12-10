@@ -19,7 +19,7 @@ function Sidebar({ className, ...props }: ComponentProps<'aside'>) {
     <aside
       data-slot="sidebar"
       className={cn(
-        'bg-sidebar text-sidebar-foreground border-sidebar-border flex h-full w-60 shrink-0 flex-col border-r',
+        'bg-sidebar text-sidebar-foreground border-sidebar-border flex h-full w-full shrink-0 flex-col rounded-xl border',
         className
       )}
       {...props}
@@ -98,6 +98,18 @@ function SidebarGroupContent({ className, ...props }: ComponentProps<'div'>) {
 }
 
 /**
+ * 侧边栏底部。
+ *
+ * @param props - 原生 div 属性
+ * @returns 底部
+ */
+function SidebarFooter({ className, ...props }: ComponentProps<'div'>) {
+  return (
+    <div data-slot="sidebar-footer" className={cn('cn-sidebar-footer', className)} {...props} />
+  )
+}
+
+/**
  * 菜单列表。
  *
  * @param props - 原生 ul 属性
@@ -154,6 +166,7 @@ function SidebarMenuButton({ className, isActive, ...props }: SidebarMenuButtonP
 export {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
