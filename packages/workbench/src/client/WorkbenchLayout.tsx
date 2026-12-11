@@ -43,6 +43,8 @@ export interface StripeButton {
   zone: ZoneId
   /** 按钮属于哪一侧（视图只能从自己那一侧的按钮打开） */
   side: 'left' | 'right'
+  /** 该按钮对应的视图 id（一个区可以有多个视图） */
+  viewId: string
   /** 按钮在按钮条的哪一组：上 / 中 / 下（IDEA 的三段式） */
   anchor: 'top' | 'middle' | 'bottom'
   /** 可读名称（词条） */
@@ -103,8 +105,8 @@ export interface WorkbenchLayoutProps {
   stripeButtons: readonly StripeButton[]
   /** 底部状态栏内容（通栏，在按钮条下方） */
   status?: React.ReactNode
-  /** 点按钮：切换对应工具区 */
-  onToggle: (id: ZoneId) => void
+  /** 点按钮：打开该区的某个视图（再点同一个则收起） */
+  onOpen: (zone: ZoneId, viewId: string) => void
   /** 拖分隔条：按 key 增减尺寸 */
   onResize: (key: SizeKey, delta: number) => void
   /** 双击分隔条：恢复默认尺寸 */
@@ -142,7 +144,7 @@ export const WorkbenchLayout = defineTemplate<WorkbenchLayoutProps, [typeof WORK
     return (
       <div className="bg-background text-foreground flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
         <div className="flex min-h-0 min-w-0 flex-1">
-          <Stripe side="left" buttons={props.stripeButtons} onToggle={props.onToggle} />
+          <Stripe side="left" buttons={props.stripeButtons} onOpen={props.onOpen} />
 
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             {/* 上部行：左列 / 中间主页 / 右列 */}
@@ -263,7 +265,7 @@ export const WorkbenchLayout = defineTemplate<WorkbenchLayoutProps, [typeof WORK
             ) : null}
           </div>
 
-          <Stripe side="right" buttons={props.stripeButtons} onToggle={props.onToggle} />
+          <Stripe side="right" buttons={props.stripeButtons} onOpen={props.onOpen} />
         </div>
 
         <footer
@@ -325,7 +327,7 @@ function ToolColumn(props: {
 function Stripe(props: {
   side: 'left' | 'right'
   buttons: readonly StripeButton[]
-  onToggle: (id: ZoneId) => void
+  onOpen: (zone: ZoneId, viewId: string) => void
 }): React.ReactElement {
   const group = (anchor: StripeButton['anchor']): React.ReactNode => (
     <div className="flex w-full flex-col items-center gap-1" data-anchor={anchor}>
@@ -333,14 +335,14 @@ function Stripe(props: {
         .filter((button) => button.side === props.side && button.anchor === anchor)
         .map((button) => (
           <button
-            key={button.zone}
+            key={`${button.zone}:${button.viewId}`}
             type="button"
             title={button.label}
             aria-label={button.label}
             aria-pressed={button.active}
             className="cn-button cn-button-variant-ghost cn-button-size-icon-sm flex items-center justify-center"
             onClick={() => {
-              props.onToggle(button.zone)
+              props.onOpen(button.zone, button.viewId)
             }}
           >
             {button.icon}
@@ -368,9 +370,8 @@ function Stripe(props: {
       {group('top')}
       {divider()}
       {group('middle')}
-      {/* 剩余空间把最后一组推到按钮条底部 */}
+      {/* 剩余空间把最后一组推到按钮条底部；底栏这组不画分割线 */}
       <div className="min-h-0 flex-1" />
-      {divider()}
       {group('bottom')}
     </aside>
   )

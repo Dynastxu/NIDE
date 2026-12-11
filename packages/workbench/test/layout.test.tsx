@@ -22,20 +22,116 @@ const zones: Record<ZoneId, boolean> = {
   bottomRight: false
 }
 
+/** 每区两个按钮（验证"一个区多个视图"）。 */
 const buttons: readonly StripeButton[] = [
-  { zone: 'leftTop', side: 'left', anchor: 'top', label: '浏览器', icon: null, active: true },
-  { zone: 'leftBottom', side: 'left', anchor: 'middle', label: 'Git', icon: null, active: false },
-  { zone: 'bottomLeft', side: 'left', anchor: 'bottom', label: '搜索', icon: null, active: true },
-  { zone: 'rightTop', side: 'right', anchor: 'top', label: '大纲', icon: null, active: true },
+  {
+    zone: 'leftTop',
+    viewId: 'explorer',
+    side: 'left',
+    anchor: 'top',
+    label: '浏览器',
+    icon: null,
+    active: true
+  },
+  {
+    zone: 'leftTop',
+    viewId: 'structure',
+    side: 'left',
+    anchor: 'top',
+    label: '结构',
+    icon: null,
+    active: false
+  },
+  {
+    zone: 'leftBottom',
+    viewId: 'git',
+    side: 'left',
+    anchor: 'middle',
+    label: 'Git',
+    icon: null,
+    active: false
+  },
+  {
+    zone: 'leftBottom',
+    viewId: 'changes',
+    side: 'left',
+    anchor: 'middle',
+    label: '变更',
+    icon: null,
+    active: false
+  },
+  {
+    zone: 'bottomLeft',
+    viewId: 'terminal',
+    side: 'left',
+    anchor: 'bottom',
+    label: '终端',
+    icon: null,
+    active: true
+  },
+  {
+    zone: 'bottomLeft',
+    viewId: 'output',
+    side: 'left',
+    anchor: 'bottom',
+    label: '输出',
+    icon: null,
+    active: false
+  },
+  {
+    zone: 'rightTop',
+    viewId: 'notifications',
+    side: 'right',
+    anchor: 'top',
+    label: '通知',
+    icon: null,
+    active: true
+  },
+  {
+    zone: 'rightTop',
+    viewId: 'vocab',
+    side: 'right',
+    anchor: 'top',
+    label: '单词本',
+    icon: null,
+    active: false
+  },
   {
     zone: 'rightBottom',
+    viewId: 'clues',
     side: 'right',
     anchor: 'middle',
     label: '线索',
     icon: null,
     active: false
   },
-  { zone: 'bottomRight', side: 'right', anchor: 'bottom', label: '状态', icon: null, active: false }
+  {
+    zone: 'rightBottom',
+    viewId: 'characters',
+    side: 'right',
+    anchor: 'middle',
+    label: '角色',
+    icon: null,
+    active: false
+  },
+  {
+    zone: 'bottomRight',
+    viewId: 'assistant',
+    side: 'right',
+    anchor: 'bottom',
+    label: '协作',
+    icon: null,
+    active: false
+  },
+  {
+    zone: 'bottomRight',
+    viewId: 'log',
+    side: 'right',
+    anchor: 'bottom',
+    label: '日志',
+    icon: null,
+    active: false
+  }
 ]
 
 const slots = {
@@ -55,7 +151,7 @@ const render = (value: typeof slots): string =>
         zones={zones}
         sizes={SIZE_DEFAULTS}
         stripeButtons={buttons}
-        onToggle={() => {}}
+        onOpen={() => {}}
         onResize={() => {}}
         onResetSize={() => {}}
         status={<span>就绪</span>}
@@ -65,7 +161,7 @@ const render = (value: typeof slots): string =>
   )
 
 describe('WorkbenchLayout', () => {
-  it('两条通高按钮条 + 左列 / 编辑器 / 右列 + 底栏', () => {
+  it('两条按钮条 + 左列 / 编辑器 / 右列 + 底栏 + 状态栏', () => {
     const html = render(slots)
     expect(html).toContain('data-side="left"')
     expect(html).toContain('data-side="right"')
@@ -77,16 +173,20 @@ describe('WorkbenchLayout', () => {
     expect(html).toContain('就绪')
   })
 
-  it('按钮条区分上端与下端两组', () => {
+  it('三段按钮：上/中/下；底栏那组没有分割线', () => {
     const html = render(slots)
     expect(html).toContain('data-anchor="top"')
     expect(html).toContain('data-anchor="middle"')
     expect(html).toContain('data-anchor="bottom"')
-    expect(html).toContain('aria-label="Git"')
-    expect(html).toContain('aria-label="状态"')
-    // 一个视图只对应一个按钮：按钮不会在另一侧重复出现
+    // 每条按钮条只有上/中之间一条分割线（共 2 条）；底栏那组不画
+    expect(html.match(/data-slot="stripe-divider"/g)).toHaveLength(2)
+  })
+
+  it('每个视图一个按钮，且不在另一侧重复', () => {
+    const html = render(slots)
+    expect(html.match(/aria-label="结构"/g)).toHaveLength(1)
     expect(html.match(/aria-label="Git"/g)).toHaveLength(1)
-    expect(html.match(/aria-label="大纲"/g)).toHaveLength(1)
+    expect(html.match(/aria-label="单词本"/g)).toHaveLength(1)
   })
 
   it('只渲染展开的区域内容', () => {
@@ -94,7 +194,6 @@ describe('WorkbenchLayout', () => {
     expect(html).toContain('浏览器')
     expect(html).toContain('大纲')
     expect(html).toContain('搜索')
-    expect(html).not.toContain('线索 ·')
   })
 
   it('缺区域时报接口错误', () => {

@@ -49,6 +49,15 @@ export const messages: Readonly<Record<string, string>> = {
   'workbench.search': '搜索',
   'workbench.status': '状态',
   'workbench.ready': '就绪',
+  'workbench.structure': '结构',
+  'workbench.changes': '变更',
+  'workbench.terminal': '终端',
+  'workbench.output': '输出',
+  'workbench.notifications': '通知',
+  'workbench.vocab': '单词本',
+  'workbench.characters': '角色',
+  'workbench.assistant': '协作',
+  'workbench.log': '日志',
 
   /* 错误窗口 */
   'error.title': '窗口打不开',

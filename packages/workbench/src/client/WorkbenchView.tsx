@@ -12,7 +12,45 @@ import {
   type ZoneId
 } from './WorkbenchLayout.tsx'
 
-/** 默认展开：左上（浏览器）、右上（大纲）、底部左（搜索）；其余收起。 */
+/** 六个区，每区两个视图（先用来验证"一个区多个按钮"。 */
+const VIEWS: Record<ZoneId, readonly { id: string; labelKey: string; icon: React.ReactNode }[]> = {
+  leftTop: [
+    { id: 'explorer', labelKey: 'workbench.explorer', icon: <FolderTree /> },
+    { id: 'structure', labelKey: 'workbench.structure', icon: <ListTree /> }
+  ],
+  leftBottom: [
+    { id: 'git', labelKey: 'workbench.git', icon: <GitBranch /> },
+    { id: 'changes', labelKey: 'workbench.changes', icon: <Info /> }
+  ],
+  bottomLeft: [
+    { id: 'terminal', labelKey: 'workbench.terminal', icon: <Search /> },
+    { id: 'output', labelKey: 'workbench.output', icon: <Info /> }
+  ],
+  rightTop: [
+    { id: 'notifications', labelKey: 'workbench.notifications', icon: <ListTree /> },
+    { id: 'vocab', labelKey: 'workbench.vocab', icon: <Info /> }
+  ],
+  rightBottom: [
+    { id: 'clues', labelKey: 'workbench.clues', icon: <Lightbulb /> },
+    { id: 'characters', labelKey: 'workbench.characters', icon: <Info /> }
+  ],
+  bottomRight: [
+    { id: 'assistant', labelKey: 'workbench.assistant', icon: <ListTree /> },
+    { id: 'log', labelKey: 'workbench.log', icon: <Info /> }
+  ]
+}
+
+/** 每个区的默认视图（第一个）。 */
+const DEFAULT_ACTIVE: Readonly<Record<ZoneId, string>> = {
+  leftTop: 'explorer',
+  leftBottom: 'git',
+  rightTop: 'notifications',
+  rightBottom: 'clues',
+  bottomLeft: 'terminal',
+  bottomRight: 'assistant'
+}
+
+/** 默认展开：左上、右上、底部左。 */
 const INITIAL_ZONES: Readonly<Record<ZoneId, boolean>> = {
   leftTop: true,
   leftBottom: false,
@@ -30,16 +68,22 @@ const clamp = (value: number, key: SizeKey): number => {
 /**
  * 工作台窗口的界面。
  *
- * 布局状态（哪些区展开、各尺寸）属于窗口，放在这里；`WorkbenchLayout` 只接收结果并摆放。
- * 七视图的内容由其他能力包贡献，现在用占位顶上。
+ * 布局状态（哪些区展开、每个区当前是哪个视图、各尺寸）属于窗口，放在这里；
+ * `WorkbenchLayout` 只接收结果并摆放。七视图的内容由其他能力包贡献，现在用占位顶上。
  */
 export function WorkbenchView(): ReactElement {
   const t = useT()
   const [zones, setZones] = useState<Record<ZoneId, boolean>>({ ...INITIAL_ZONES })
+  const [active, setActive] = useState<Record<ZoneId, string>>({ ...DEFAULT_ACTIVE })
   const [sizes, setSizes] = useState<Record<SizeKey, number>>({ ...SIZE_DEFAULTS })
 
-  const toggle = (id: ZoneId): void => {
-    setZones((current) => ({ ...current, [id]: !current[id] }))
+  /** 点按钮：同一按钮再点收起；否则打开该区并切到这个视图。 */
+  const open = (zone: ZoneId, viewId: string): void => {
+    setZones((current) => {
+      const shown = current[zone] && active[zone] === viewId
+      return { ...current, [zone]: !shown }
+    })
+    setActive((current) => ({ ...current, [zone]: viewId }))
   }
 
   const resize = (key: SizeKey, delta: number): void => {
@@ -50,74 +94,47 @@ export function WorkbenchView(): ReactElement {
     setSizes((current) => ({ ...current, [key]: SIZE_DEFAULTS[key] }))
   }
 
-  const stripeButtons: readonly StripeButton[] = [
-    {
-      zone: 'leftTop',
-      side: 'left',
-      anchor: 'top',
-      label: t('workbench.explorer'),
-      icon: <FolderTree />,
-      active: zones.leftTop
-    },
-    {
-      zone: 'leftBottom',
-      side: 'left',
-      anchor: 'middle',
-      label: t('workbench.git'),
-      icon: <GitBranch />,
-      active: zones.leftBottom
-    },
-    {
-      zone: 'bottomLeft',
-      side: 'left',
-      anchor: 'bottom',
-      label: t('workbench.search'),
-      icon: <Search />,
-      active: zones.bottomLeft
-    },
-    {
-      zone: 'rightTop',
-      side: 'right',
-      anchor: 'top',
-      label: t('workbench.outline'),
-      icon: <ListTree />,
-      active: zones.rightTop
-    },
-    {
-      zone: 'rightBottom',
-      side: 'right',
-      anchor: 'middle',
-      label: t('workbench.clues'),
-      icon: <Lightbulb />,
-      active: zones.rightBottom
-    },
-    {
-      zone: 'bottomRight',
-      side: 'right',
-      anchor: 'bottom',
-      label: t('workbench.status'),
-      icon: <Info />,
-      active: zones.bottomRight
-    }
-  ]
+  const stripeButtons: readonly StripeButton[] = (
+    Object.entries(VIEWS) as [ZoneId, (typeof VIEWS)[ZoneId]][]
+  ).flatMap(([zone, views]) =>
+    views.map((view) => ({
+      zone,
+      viewId: view.id,
+      side:
+        zone === 'rightTop' || zone === 'rightBottom' || zone === 'bottomRight' ? 'right' : 'left',
+      anchor: (zone === 'leftTop' || zone === 'rightTop'
+        ? 'top'
+        : zone === 'leftBottom' || zone === 'rightBottom'
+          ? 'middle'
+          : 'bottom') as StripeButton['anchor'],
+      label: t(view.labelKey),
+      icon: view.icon,
+      active: zones[zone] && active[zone] === view.id
+    }))
+  )
+
+  const placeholderFor = (zone: ZoneId): React.ReactElement<unknown, typeof PanePlaceholder> => {
+    const view = VIEWS[zone].find((item) => item.id === active[zone]) ?? VIEWS[zone][0]!
+    return <PanePlaceholder title={t(view.labelKey)} />
+  }
 
   return (
     <WorkbenchLayout
       zones={zones}
       sizes={sizes}
       stripeButtons={stripeButtons}
-      onToggle={toggle}
+      onOpen={open}
       onResize={resize}
       onResetSize={resetSize}
       status={<StatusLabel text={t('workbench.ready')} />}
       slots={{
         editor: <PanePlaceholder title={t('workbench.editor')} />,
-        leftTop: <PanePlaceholder title={t('workbench.explorer')} />,
-        leftBottom: <PanePlaceholder title={t('workbench.git')} />,
-        rightTop: <PanePlaceholder title={t('workbench.outline')} />,
-        rightBottom: <PanePlaceholder title={t('workbench.clues')} />,
-        bottomLeft: <PanePlaceholder title={t('workbench.search')} />,
-        bottomRight: <PanePlaceholder title={t('workbench.status')} />
+        leftTop: placeholderFor('leftTop'),
+        leftBottom: placeholderFor('leftBottom'),
+        rightTop: placeholderFor('rightTop'),
+        rightBottom: placeholderFor('rightBottom'),
+        bottomLeft: placeholderFor('bottomLeft'),
+        bottomRight: placeholderFor('bottomRight')
       }}
     />
   )
