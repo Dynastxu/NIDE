@@ -1,3 +1,5 @@
+import fs from 'node:fs'
+import path from 'node:path'
 import type { Context, Plugin } from 'cordis'
 import { resolveHostEnvironment, type HostEnvironment, type HostEnvironmentInput } from '../env.ts'
 import { RpcRegistry, type HostPortLike, type RpcFacade } from '../rpc.ts'
@@ -62,15 +64,29 @@ export const hostPlugin = {
     const ports: HostPortLike[] = []
     const env = resolveHostEnvironment(config.env)
 
+    // dev 排障：写文件，保证一定能看到（终端 stdio 有时会被吞）
+    const debugFile = path.join(env.home, 'host-debug.log')
+    const debug = (line: string): void => {
+      if (!env.isDev) return
+      try {
+        fs.appendFileSync(debugFile, `${new Date().toISOString()} ${line}\n`, 'utf8')
+      } catch {
+        // 排障日志写失败不影响运行
+      }
+    }
+    debug('host 启动')
+
     const rpc = new RpcRegistry({
       onRequest: env.isDev
         ? (request) => {
             console.log('[host] rpc', request.namespace, request.method, request.args)
+            debug(`rpc ${request.namespace}.${request.method} ${JSON.stringify(request.args)}`)
           }
         : undefined,
       onError: env.isDev
         ? (error, request) => {
             console.error('[host] rpc error', request.namespace, request.method, error)
+            debug(`rpc error ${request.namespace}.${request.method} ${String(error)}`)
           }
         : undefined,
       send: (response) => {
@@ -81,6 +97,7 @@ export const hostPlugin = {
             port.postMessage(response)
           } catch (error) {
             if (env.isDev) console.error('[host] 回包发送失败', error)
+            debug(`回包发送失败 ${String(error)}`)
           }
         }
       }
@@ -92,6 +109,7 @@ export const hostPlugin = {
      * @param port - 渲染进程端口
      */
     const attachPort = (port: HostPortLike): void => {
+      debug(`attachPort（当前 ${ports.length + 1} 个端口）`)
       ports.push(port)
       port.on('message', (event) => {
         void rpc.handle(event.data)
