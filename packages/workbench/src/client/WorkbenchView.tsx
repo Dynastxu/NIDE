@@ -3,11 +3,8 @@ import { FolderTree, GitBranch, Info, Lightbulb, ListTree, Search } from 'lucide
 import { useT } from '@nide/i18n'
 import {
   PanePlaceholder,
-  SIZE_DEFAULTS,
-  SIZE_LIMITS,
   StatusLabel,
   WorkbenchLayout,
-  type SizeKey,
   type StripeButton,
   type ZoneId
 } from './WorkbenchLayout.tsx'
@@ -60,11 +57,6 @@ const INITIAL_ZONES: Readonly<Record<ZoneId, boolean>> = {
   bottomRight: false
 }
 
-const clamp = (value: number, key: SizeKey): number => {
-  const [min, max] = SIZE_LIMITS[key]
-  return Math.min(max, Math.max(min, value))
-}
-
 /**
  * 工作台窗口的界面。
  *
@@ -75,7 +67,6 @@ export function WorkbenchView(): ReactElement {
   const t = useT()
   const [zones, setZones] = useState<Record<ZoneId, boolean>>({ ...INITIAL_ZONES })
   const [active, setActive] = useState<Record<ZoneId, string>>({ ...DEFAULT_ACTIVE })
-  const [sizes, setSizes] = useState<Record<SizeKey, number>>({ ...SIZE_DEFAULTS })
 
   /** 点按钮：同一按钮再点收起；否则打开该区并切到这个视图。 */
   const open = (zone: ZoneId, viewId: string): void => {
@@ -84,14 +75,6 @@ export function WorkbenchView(): ReactElement {
       return { ...current, [zone]: !shown }
     })
     setActive((current) => ({ ...current, [zone]: viewId }))
-  }
-
-  const resize = (key: SizeKey, delta: number): void => {
-    setSizes((current) => ({ ...current, [key]: clamp(current[key] + delta, key) }))
-  }
-
-  const resetSize = (key: SizeKey): void => {
-    setSizes((current) => ({ ...current, [key]: SIZE_DEFAULTS[key] }))
   }
 
   const stripeButtons: readonly StripeButton[] = (
@@ -121,11 +104,8 @@ export function WorkbenchView(): ReactElement {
   return (
     <WorkbenchLayout
       zones={zones}
-      sizes={sizes}
       stripeButtons={stripeButtons}
       onOpen={open}
-      onResize={resize}
-      onResetSize={resetSize}
       status={<StatusLabel text={t('workbench.ready')} />}
       slots={{
         editor: <PanePlaceholder title={t('workbench.editor')} />,

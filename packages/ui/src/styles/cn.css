@@ -153,6 +153,15 @@
     @apply gap-4 text-sm;
   }
 
+  /* MARK: Resizable */
+  .cn-resizable-panel-group {
+    @apply flex h-full w-full aria-[orientation=vertical]:flex-col;
+  }
+
+  .cn-resizable-handle-icon {
+    @apply bg-border h-6 w-1 rounded-lg;
+  }
+
   /* MARK: Sidebar */
   .cn-sidebar-gap {
     @apply transition-[width] duration-200 ease-linear;

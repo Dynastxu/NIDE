@@ -4,7 +4,6 @@ import { I18nProvider, createI18n } from '@nide/i18n'
 import { messages as zhMessages } from '@nide/i18n-zh-cn'
 import {
   PanePlaceholder,
-  SIZE_DEFAULTS,
   WorkbenchLayout,
   type StripeButton,
   type ZoneId
@@ -149,11 +148,8 @@ const render = (value: typeof slots): string =>
     <I18nProvider i18n={i18n}>
       <WorkbenchLayout
         zones={zones}
-        sizes={SIZE_DEFAULTS}
         stripeButtons={buttons}
         onOpen={() => {}}
-        onResize={() => {}}
-        onResetSize={() => {}}
         status={<span>就绪</span>}
         slots={value}
       />
@@ -165,9 +161,8 @@ describe('WorkbenchLayout', () => {
     const html = render(slots)
     expect(html).toContain('data-side="left"')
     expect(html).toContain('data-side="right"')
-    expect(html).toContain('data-slot="workbench-left"')
-    expect(html).toContain('data-slot="workbench-right"')
-    expect(html).toContain('data-slot="workbench-bottom"')
+    expect(html).toContain('data-slot="resizable-panel-group"')
+    expect(html).toContain('data-slot="resizable-handle"')
     expect(html).toContain('aria-label="editor"')
     expect(html).toContain('aria-label="status"')
     expect(html).toContain('就绪')
