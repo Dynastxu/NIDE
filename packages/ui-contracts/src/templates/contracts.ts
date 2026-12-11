@@ -36,5 +36,17 @@ export const WORKBENCH_INTERFACE = defineInterface('window.workbench', {
   bottomRight: CONTENT
 })
 
+/**
+ * 工具窗模板（区域视图的外壳）。
+ *
+ * 每个区域视图（中间主视图除外）都套这层：标题栏 + 内容。
+ * 标题栏分为三段：自定义左侧（标题）/ 模板管理的按钮区 / 自定义右侧。
+ */
+export const TOOL_WINDOW_INTERFACE = defineInterface('tool-window', {
+  title: CONTENT,
+  actions: CONTENT,
+  content: CONTENT
+})
+
 /** 插槽里的"任意模板"（转出 `CONTENT`，调用方少引一个模块）。 */
 export { CONTENT }

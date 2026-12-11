@@ -37,6 +37,7 @@
 | --- | --- |
 | host 半：注册 `window-workbench`（1360×860） | ✅ |
 | client 半：`WorkbenchLayout`（IDEA 式：两条通高按钮条 + 上排 + 横跨的底栏 + 状态栏，shadcn Resizable） | ✅ |
+| 区域视图外壳 | ✅ 每个区域视图套 `ToolWindow`（标题栏 + 内容；中间主视图除外） |
 | 区域内容 | ⏸ 贡献点注册表落地后接上；现在显示占位 |
 | 每区多视图 | ✅ 按钮带 `viewId`，同区分组、点击切换/收起 |
 
@@ -52,3 +53,4 @@
 import workbenchPlugin, { WORKBENCH_WINDOW_ID } from '@nide/workbench'
 import WorkbenchView from '@nide/workbench/client'
 ```
+

@@ -17,6 +17,8 @@ export const messages: Readonly<Record<string, string>> = {
   'ui.sidebar.workspace': '本地工作区',
   'ui.sidebar.footer': '本地模式 · 数据不出本机',
   'ui.waiting': '等待内容',
+  'ui.toolwindow.more': '更多',
+  'ui.toolwindow.close': '关闭工具窗',
 
   /* 欢迎 */
   'welcome.projects.title': '项目',

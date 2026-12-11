@@ -16,6 +16,8 @@ export const messages: Readonly<Record<string, string>> = {
   'ui.sidebar.workspace': 'Local workspace',
   'ui.sidebar.footer': 'Local mode · data stays on this machine',
   'ui.waiting': 'Waiting for content',
+  'ui.toolwindow.more': 'More',
+  'ui.toolwindow.close': 'Close tool window',
 
   'welcome.projects.title': 'Projects',
   'welcome.projects.subtitle': 'Open a project to start writing.',

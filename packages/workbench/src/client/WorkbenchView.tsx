@@ -1,6 +1,7 @@
 import { useState, type ReactElement } from 'react'
 import { FolderTree, GitBranch, Info, Lightbulb, ListTree, Search } from 'lucide-react'
 import { useT } from '@nide/i18n'
+import { ToolWindow, ToolWindowTitle } from '@nide/ui'
 import {
   PanePlaceholder,
   StatusLabel,
@@ -96,9 +97,25 @@ export function WorkbenchView(): ReactElement {
     }))
   )
 
-  const placeholderFor = (zone: ZoneId): React.ReactElement<unknown, typeof PanePlaceholder> => {
+  /**
+   * 每个区域视图都套 ToolWindow（标题栏 + 内容）；中间主视图是例外，直接放内容。
+   */
+  const zoneView = (zone: ZoneId): React.ReactElement<unknown, typeof ToolWindow> => {
     const view = VIEWS[zone].find((item) => item.id === active[zone]) ?? VIEWS[zone][0]!
-    return <PanePlaceholder title={t(view.labelKey)} />
+    const label = t(view.labelKey)
+
+    return (
+      <ToolWindow
+        onClose={() => {
+          setZones((current) => ({ ...current, [zone]: false }))
+        }}
+        slots={{
+          title: <ToolWindowTitle text={label} />,
+          actions: null,
+          content: <PanePlaceholder title={label} />
+        }}
+      />
+    )
   }
 
   return (
@@ -109,12 +126,12 @@ export function WorkbenchView(): ReactElement {
       status={<StatusLabel text={t('workbench.ready')} />}
       slots={{
         editor: <PanePlaceholder title={t('workbench.editor')} />,
-        leftTop: placeholderFor('leftTop'),
-        leftBottom: placeholderFor('leftBottom'),
-        rightTop: placeholderFor('rightTop'),
-        rightBottom: placeholderFor('rightBottom'),
-        bottomLeft: placeholderFor('bottomLeft'),
-        bottomRight: placeholderFor('bottomRight')
+        leftTop: zoneView('leftTop'),
+        leftBottom: zoneView('leftBottom'),
+        rightTop: zoneView('rightTop'),
+        rightBottom: zoneView('rightBottom'),
+        bottomLeft: zoneView('bottomLeft'),
+        bottomRight: zoneView('bottomRight')
       }}
     />
   )

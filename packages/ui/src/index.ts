@@ -6,6 +6,12 @@
  */
 export { Button, type ButtonProps } from './kit/Button.tsx'
 export { Input, type InputProps } from './kit/Input.tsx'
+export {
+  ToolWindow,
+  ToolWindowTitle,
+  type ToolWindowProps,
+  type ToolWindowTitleProps
+} from './kit/ToolWindow.tsx'
 export { SidebarLayout, type SidebarLayoutProps } from './kit/SidebarLayout.tsx'
 export { SidebarNav, type SidebarNavItem, type SidebarNavProps } from './kit/SidebarNav.tsx'
 export {
