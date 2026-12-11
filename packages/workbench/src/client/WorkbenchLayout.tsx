@@ -41,6 +41,8 @@ export const SIZE_LIMITS: Readonly<Record<SizeKey, readonly [number, number]>> =
 export interface StripeButton {
   /** 对应的工具区 */
   zone: ZoneId
+  /** 按钮属于哪一侧（视图只能从自己那一侧的按钮打开） */
+  side: 'left' | 'right'
   /** 按钮在按钮条的哪一组：上 / 中 / 下（IDEA 的三段式） */
   anchor: 'top' | 'middle' | 'bottom'
   /** 可读名称（词条） */
@@ -328,7 +330,7 @@ function Stripe(props: {
   const group = (anchor: StripeButton['anchor']): React.ReactNode => (
     <div className="flex w-full flex-col items-center gap-1" data-anchor={anchor}>
       {props.buttons
-        .filter((button) => button.anchor === anchor)
+        .filter((button) => button.side === props.side && button.anchor === anchor)
         .map((button) => (
           <button
             key={button.zone}

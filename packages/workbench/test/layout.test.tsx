@@ -23,12 +23,19 @@ const zones: Record<ZoneId, boolean> = {
 }
 
 const buttons: readonly StripeButton[] = [
-  { zone: 'leftTop', anchor: 'top', label: '浏览器', icon: null, active: true },
-  { zone: 'leftBottom', anchor: 'middle', label: 'Git', icon: null, active: false },
-  { zone: 'bottomLeft', anchor: 'bottom', label: '搜索', icon: null, active: true },
-  { zone: 'rightTop', anchor: 'top', label: '大纲', icon: null, active: true },
-  { zone: 'rightBottom', anchor: 'middle', label: '线索', icon: null, active: false },
-  { zone: 'bottomRight', anchor: 'bottom', label: '状态', icon: null, active: false }
+  { zone: 'leftTop', side: 'left', anchor: 'top', label: '浏览器', icon: null, active: true },
+  { zone: 'leftBottom', side: 'left', anchor: 'middle', label: 'Git', icon: null, active: false },
+  { zone: 'bottomLeft', side: 'left', anchor: 'bottom', label: '搜索', icon: null, active: true },
+  { zone: 'rightTop', side: 'right', anchor: 'top', label: '大纲', icon: null, active: true },
+  {
+    zone: 'rightBottom',
+    side: 'right',
+    anchor: 'middle',
+    label: '线索',
+    icon: null,
+    active: false
+  },
+  { zone: 'bottomRight', side: 'right', anchor: 'bottom', label: '状态', icon: null, active: false }
 ]
 
 const slots = {
@@ -77,6 +84,9 @@ describe('WorkbenchLayout', () => {
     expect(html).toContain('data-anchor="bottom"')
     expect(html).toContain('aria-label="Git"')
     expect(html).toContain('aria-label="状态"')
+    // 一个视图只对应一个按钮：按钮不会在另一侧重复出现
+    expect(html.match(/aria-label="Git"/g)).toHaveLength(1)
+    expect(html.match(/aria-label="大纲"/g)).toHaveLength(1)
   })
 
   it('只渲染展开的区域内容', () => {

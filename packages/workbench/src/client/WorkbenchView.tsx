@@ -53,6 +53,7 @@ export function WorkbenchView(): ReactElement {
   const stripeButtons: readonly StripeButton[] = [
     {
       zone: 'leftTop',
+      side: 'left',
       anchor: 'top',
       label: t('workbench.explorer'),
       icon: <FolderTree />,
@@ -60,6 +61,7 @@ export function WorkbenchView(): ReactElement {
     },
     {
       zone: 'leftBottom',
+      side: 'left',
       anchor: 'middle',
       label: t('workbench.git'),
       icon: <GitBranch />,
@@ -67,6 +69,7 @@ export function WorkbenchView(): ReactElement {
     },
     {
       zone: 'bottomLeft',
+      side: 'left',
       anchor: 'bottom',
       label: t('workbench.search'),
       icon: <Search />,
@@ -74,6 +77,7 @@ export function WorkbenchView(): ReactElement {
     },
     {
       zone: 'rightTop',
+      side: 'right',
       anchor: 'top',
       label: t('workbench.outline'),
       icon: <ListTree />,
@@ -81,6 +85,7 @@ export function WorkbenchView(): ReactElement {
     },
     {
       zone: 'rightBottom',
+      side: 'right',
       anchor: 'middle',
       label: t('workbench.clues'),
       icon: <Lightbulb />,
@@ -88,6 +93,7 @@ export function WorkbenchView(): ReactElement {
     },
     {
       zone: 'bottomRight',
+      side: 'right',
       anchor: 'bottom',
       label: t('workbench.status'),
       icon: <Info />,
