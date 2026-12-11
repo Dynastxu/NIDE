@@ -12,7 +12,6 @@
     "@base-ui/react": "^1.6.0",
     "@nide/core": "workspace:*",
     "@nide/i18n": "workspace:*",
-    "@nide/i18n-zh-cn": "workspace:*",
     "@nide/ui-contracts": "workspace:*",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -20,5 +19,8 @@
     "react": "^19.3.1",
     "react-resizable-panels": "^4.27.2",
     "tailwind-merge": "^3.7.3"
+  },
+  "devDependencies": {
+    "@nide/i18n-zh-cn": "workspace:*"
   }
 }

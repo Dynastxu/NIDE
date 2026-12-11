@@ -20,11 +20,13 @@
     "@nide/core": "workspace:*",
     "@nide/host": "workspace:*",
     "@nide/i18n": "workspace:*",
-    "@nide/i18n-zh-cn": "workspace:*",
     "@nide/project": "workspace:*",
     "@nide/ui": "workspace:*",
     "@nide/ui-contracts": "workspace:*",
     "cordis": "catalog:",
     "react": "^19.3.1"
+  },
+  "devDependencies": {
+    "@nide/i18n-zh-cn": "workspace:*"
   }
 }

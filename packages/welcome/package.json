@@ -19,7 +19,6 @@
   "dependencies": {
     "@nide/core": "workspace:*",
     "@nide/i18n": "workspace:*",
-    "@nide/i18n-zh-cn": "workspace:*",
     "@nide/sdk": "workspace:*",
     "@nide/ui": "workspace:*",
     "@nide/ui-contracts": "workspace:*",
@@ -27,5 +26,8 @@
     "cordis": "catalog:",
     "lucide-react": "^1.89.0",
     "react": "^19.3.1"
+  },
+  "devDependencies": {
+    "@nide/i18n-zh-cn": "workspace:*"
   }
 }

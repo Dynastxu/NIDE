@@ -64,12 +64,16 @@ async function readPackages(): Promise<Map<string, Pkg>> {
         const raw = JSON.parse(await readFile(manifest, 'utf8')) as {
           name?: string
           dependencies?: Record<string, string>
+          devDependencies?: Record<string, string>
         }
         if (raw.name) {
           pkgs.set(child.split(path.sep).join('/'), {
             name: raw.name,
             dir: child.split(path.sep).join('/'),
-            deps: new Set(Object.keys(raw.dependencies ?? {}))
+            deps: new Set([
+              ...Object.keys(raw.dependencies ?? {}),
+              ...Object.keys(raw.devDependencies ?? {})
+            ])
           })
         }
       } catch {
