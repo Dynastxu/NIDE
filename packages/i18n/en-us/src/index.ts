@@ -27,6 +27,7 @@ export const messages: Readonly<Record<string, string>> = {
     'Create a project or open an existing folder. Recently opened projects show up here.',
   'welcome.projects.create': 'Create project',
   'welcome.projects.open': 'Open project',
+  'welcome.projects.actionFailed': 'Failed ({reason}): {detail}',
   'welcome.projects.disabledHint': 'Available after the file dialog lands (M1)',
   'welcome.plugins.title': 'Plugins',
   'welcome.plugins.subtitle': 'Extend what NIDE can do.',

@@ -1,5 +1,6 @@
 import process from 'node:process'
 import { contextBridge, ipcRenderer } from 'electron'
+import { DIALOG_CHANNELS } from '@nide/core/contracts/dialog.ts'
 import { HOST_PORT_CHANNEL, isRpcResponse } from '@nide/core/contracts/host-rpc.ts'
 import {
   PROJECT_ARG_PREFIX,
@@ -146,6 +147,11 @@ const reason = readArg(process.argv, REASON_ARG_PREFIX)
 const projectPath = readArg(process.argv, PROJECT_ARG_PREFIX)
 
 // 自绘标题栏的窗口按钮：发动作给主进程，并转发窗口状态
+contextBridge.exposeInMainWorld('nideDialog', {
+  pickDirectory: (title?: string): Promise<string | null> =>
+    ipcRenderer.invoke(DIALOG_CHANNELS.pickDirectory, title) as Promise<string | null>
+})
+
 contextBridge.exposeInMainWorld('nideWindow', {
   minimize: (): void => {
     ipcRenderer.send(WINDOW_CHANNELS.action, 'minimize' satisfies WindowAction)

@@ -34,6 +34,10 @@ export interface ProjectListProps {
   projects: readonly WelcomeProject[]
   /** 点某个项目时调用 */
   onOpen: (path: string) => void
+  /** 点"新建项目"时调用（打开选目录对话框） */
+  onCreate: () => void
+  /** 点"打开项目"时调用（打开选目录对话框） */
+  onOpenDirectory: () => void
   /** 点"刷新"时调用 */
   onRefresh: () => void
   /** 正在处理某个动作时禁用 */
@@ -82,17 +86,18 @@ export const ProjectList = defineTemplate<ProjectListProps>({ name: 'ProjectList
               <div className="flex flex-wrap items-center justify-center gap-2">
                 <Button
                   label={t('welcome.projects.create')}
-                  disabled
-                  title={t('welcome.projects.disabledHint')}
+                  onClick={() => {
+                    props.onCreate()
+                  }}
                 />
                 <Button
                   label={t('welcome.projects.open')}
                   variant="outline"
-                  disabled
-                  title={t('welcome.projects.disabledHint')}
+                  onClick={() => {
+                    props.onOpenDirectory()
+                  }}
                 />
               </div>
-              <p className="text-muted-foreground text-xs">{t('welcome.projects.disabledHint')}</p>
             </EmptyContent>
           </Empty>
         ) : (

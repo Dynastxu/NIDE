@@ -157,7 +157,38 @@ declare global {
   interface Window {
     /** preload 注入的窗口控制桥；不在窗口里运行时可能不存在 */
     nideWindow?: WindowBridge
+    /** preload 注入的对话框桥 */
+    nideDialog?: DialogBridge
   }
+}
+
+/**
+ * preload 暴露在 window.nideDialog 上的对话框桥。
+ */
+export interface DialogBridge {
+  /**
+   * 选一个目录。
+   *
+   * @param title - 对话框标题（可选）
+   * @returns 选中的绝对路径；取消时为 
+ull
+   */
+  pickDirectory(title?: string): Promise<string | null>
+}
+
+/**
+ * 选一个目录（新建/打开项目用）。
+ *
+ * 桥不存在时（单测、非 Electron 环境）返回 
+ull。
+ *
+ * @param title - 对话框标题
+ * @returns 绝对路径；取消或不可用时为 
+ull
+ */
+export async function pickDirectory(title?: string): Promise<string | null> {
+  if (typeof window === 'undefined') return null
+  return window.nideDialog?.pickDirectory(title) ?? null
 }
 
 /**

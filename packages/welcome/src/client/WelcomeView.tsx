@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type ReactElement } from 'react'
 import { FolderOpen, Puzzle } from 'lucide-react'
-import { useHost } from '@nide/sdk'
+import { pickDirectory, useHost, windowControls } from '@nide/sdk'
 import { titleBarActions } from '@nide/ui-contracts'
 import { useT } from '@nide/i18n'
 import { SidebarLayout, SidebarNav, type SidebarNavItem } from '@nide/ui'
@@ -75,6 +75,48 @@ export function WelcomeView(): ReactElement {
     [host, refresh]
   )
 
+  /**
+   * 选目录后新建或打开项目；成功后打开工作台窗口。
+   *
+   * @param mode - create 新建，open 打开已有
+   */
+  const chooseDirectory = useCallback(
+    (mode: 'create' | 'open'): void => {
+      void (async () => {
+        const dir = await pickDirectory(
+          t(mode === 'create' ? 'welcome.projects.create' : 'welcome.projects.open')
+        )
+        if (!dir) return
+
+        setBusy(true)
+        try {
+          const result = await host.invoke<{
+            ok: boolean
+            reason?: string
+            detail?: string
+          }>('project', mode === 'create' ? 'create' : 'open', dir)
+          if (!result.ok) {
+            setError(
+              t('welcome.projects.actionFailed', {
+                reason: result.reason ?? 'unknown',
+                detail: result.detail ?? ''
+              })
+            )
+            return
+          }
+          setError(null)
+          refresh()
+          windowControls().openWindow({ id: 'window-workbench', projectPath: dir })
+        } catch (reason) {
+          setError(reason instanceof Error ? reason.message : String(reason))
+        } finally {
+          setBusy(false)
+        }
+      })()
+    },
+    [host, refresh, t]
+  )
+
   useEffect(() => {
     refresh()
   }, [refresh])
@@ -104,6 +146,12 @@ export function WelcomeView(): ReactElement {
               busy={busy}
               error={error}
               onOpen={open}
+              onCreate={() => {
+                chooseDirectory('create')
+              }}
+              onOpenDirectory={() => {
+                chooseDirectory('open')
+              }}
               onRefresh={refresh}
             />
           ) : (

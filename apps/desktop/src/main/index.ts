@@ -1,7 +1,16 @@
 import path from 'node:path'
 import process from 'node:process'
-import { app, BrowserWindow, ipcMain, Menu, MessageChannelMain, utilityProcess } from 'electron'
+import {
+  app,
+  BrowserWindow,
+  dialog,
+  ipcMain,
+  Menu,
+  MessageChannelMain,
+  utilityProcess
+} from 'electron'
 import type { MessagePortMain } from 'electron'
+import { DIALOG_CHANNELS, type PickDirectoryResult } from '@nide/core/contracts/dialog.ts'
 import { HOST_PORT_CHANNEL } from '@nide/core/contracts/host-rpc.ts'
 import {
   PROJECT_ARG_PREFIX,
@@ -203,6 +212,23 @@ app.whenReady().then(() => {
   // 默认菜单栏（File / Edit / View / Window）是 Electron 自带的，不是我们的 UI；
   // 菜单由窗口自己按需画，这里先整个去掉
   Menu.setApplicationMenu(null)
+
+  // 选目录：新建/打开项目时用；取消返回 null
+  ipcMain.handle(
+    DIALOG_CHANNELS.pickDirectory,
+    async (event, title: unknown): Promise<PickDirectoryResult> => {
+      const parent = BrowserWindow.fromWebContents(event.sender)
+      const options: Electron.OpenDialogOptions = {
+        title: typeof title === 'string' && title ? title : undefined,
+        properties: ['openDirectory', 'createDirectory']
+      }
+      const result = parent
+        ? await dialog.showOpenDialog(parent, options)
+        : await dialog.showOpenDialog(options)
+      if (result.canceled) return null
+      return result.filePaths[0] ?? null
+    }
+  )
 
   // 自绘标题栏的按钮动作：哪个窗口发的就操作哪个窗口
   ipcMain.on(WINDOW_CHANNELS.action, (event, action: WindowAction) => {

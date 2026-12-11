@@ -546,6 +546,9 @@ importers:
       '@nide/i18n':
         specifier: workspace:*
         version: link:../i18n/service
+      '@nide/project':
+        specifier: workspace:*
+        version: link:../project
       '@nide/sdk':
         specifier: workspace:*
         version: link:../sdk
