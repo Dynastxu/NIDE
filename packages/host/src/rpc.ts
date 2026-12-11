@@ -56,6 +56,12 @@ export interface HostPortLike {
    * @param listener - 收到 `event.data` 时调用
    */
   on(event: 'message', listener: (event: { data: unknown }) => void): void
+  /**
+   * 开始接收消息。
+   *
+   * Electron 的 `MessagePortMain` 在调用它之前会把入站消息排队；假端口可以没有这个方法。
+   */
+  start?(): void
 }
 
 /** 注册表选项。 */
@@ -184,6 +190,7 @@ export function createRpcRegistry(port: HostPortLike): RpcRegistry {
   port.on('message', (event) => {
     void registry.handle(event.data)
   })
+  port.start?.()
   return registry
 }
 

@@ -114,6 +114,8 @@ export const hostPlugin = {
       port.on('message', (event) => {
         void rpc.handle(event.data)
       })
+      // MessagePortMain 在 start() 之前会把入站消息排队——不调它，RPC 永远收不到
+      port.start?.()
     }
 
     attachPort(config.port)

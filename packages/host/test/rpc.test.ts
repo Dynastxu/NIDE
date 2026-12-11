@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { RpcResponse } from '@nide/core/contracts/host-rpc.ts'
-import { RpcRegistry, type HostPortLike } from '@nide/host'
+import { RpcRegistry, createRpcRegistry, type HostPortLike } from '@nide/host'
 
 /** 假端口：收集 host 发出的回包。 */
 function fakePort(): { port: HostPortLike; sent: RpcResponse[] } {
@@ -103,5 +103,30 @@ describe('RpcRegistry', () => {
     expect(registry.has('project')).toBe(false)
     await registry.handle(request())
     expect(sent[0]).toMatchObject({ ok: false, error: { code: 'unknown_namespace' } })
+  })
+})
+
+describe('createRpcRegistry', () => {
+  it('接上端口时调用 start()，入站帧能被分发', async () => {
+    let started = false
+    let listener: ((event: { data: unknown }) => void) | undefined
+    const sent: RpcResponse[] = []
+    const port: HostPortLike = {
+      postMessage: (message) => sent.push(message as RpcResponse),
+      on: (_event, next) => {
+        listener = next
+      },
+      start: () => {
+        started = true
+      }
+    }
+
+    const registry = createRpcRegistry(port)
+    registry.register('demo', { ping: () => 'pong' })
+    listener?.({ data: request({ namespace: 'demo', method: 'ping' }) })
+    await Promise.resolve()
+
+    expect(started).toBe(true)
+    expect(sent[0]).toMatchObject({ ok: true, result: 'pong' })
   })
 })
