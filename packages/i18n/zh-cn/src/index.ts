@@ -48,6 +48,7 @@ export const messages: Readonly<Record<string, string>> = {
   'workbench.git': 'Git',
   'workbench.search': '搜索',
   'workbench.status': '状态',
+  'workbench.ready': '就绪',
 
   /* 错误窗口 */
   'error.title': '窗口打不开',

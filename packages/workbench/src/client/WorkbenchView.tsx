@@ -5,6 +5,7 @@ import {
   PanePlaceholder,
   SIZE_DEFAULTS,
   SIZE_LIMITS,
+  StatusLabel,
   WorkbenchLayout,
   type SizeKey,
   type StripeButton,
@@ -59,7 +60,7 @@ export function WorkbenchView(): ReactElement {
     },
     {
       zone: 'leftBottom',
-      anchor: 'top',
+      anchor: 'middle',
       label: t('workbench.git'),
       icon: <GitBranch />,
       active: zones.leftBottom
@@ -80,7 +81,7 @@ export function WorkbenchView(): ReactElement {
     },
     {
       zone: 'rightBottom',
-      anchor: 'top',
+      anchor: 'middle',
       label: t('workbench.clues'),
       icon: <Lightbulb />,
       active: zones.rightBottom
@@ -102,6 +103,7 @@ export function WorkbenchView(): ReactElement {
       onToggle={toggle}
       onResize={resize}
       onResetSize={resetSize}
+      status={<StatusLabel text={t('workbench.ready')} />}
       slots={{
         editor: <PanePlaceholder title={t('workbench.editor')} />,
         leftTop: <PanePlaceholder title={t('workbench.explorer')} />,

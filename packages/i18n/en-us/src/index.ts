@@ -45,6 +45,7 @@ export const messages: Readonly<Record<string, string>> = {
   'workbench.git': 'Git',
   'workbench.search': 'Search',
   'workbench.status': 'Status',
+  'workbench.ready': 'Ready',
 
   'error.title': 'This window cannot open',
   'error.missingPrefix': 'No window found for',

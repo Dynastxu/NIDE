@@ -24,10 +24,10 @@ const zones: Record<ZoneId, boolean> = {
 
 const buttons: readonly StripeButton[] = [
   { zone: 'leftTop', anchor: 'top', label: '浏览器', icon: null, active: true },
-  { zone: 'leftBottom', anchor: 'top', label: 'Git', icon: null, active: false },
+  { zone: 'leftBottom', anchor: 'middle', label: 'Git', icon: null, active: false },
   { zone: 'bottomLeft', anchor: 'bottom', label: '搜索', icon: null, active: true },
   { zone: 'rightTop', anchor: 'top', label: '大纲', icon: null, active: true },
-  { zone: 'rightBottom', anchor: 'top', label: '线索', icon: null, active: false },
+  { zone: 'rightBottom', anchor: 'middle', label: '线索', icon: null, active: false },
   { zone: 'bottomRight', anchor: 'bottom', label: '状态', icon: null, active: false }
 ]
 
@@ -51,6 +51,7 @@ const render = (value: typeof slots): string =>
         onToggle={() => {}}
         onResize={() => {}}
         onResetSize={() => {}}
+        status={<span>就绪</span>}
         slots={value}
       />
     </I18nProvider>
@@ -65,11 +66,14 @@ describe('WorkbenchLayout', () => {
     expect(html).toContain('data-slot="workbench-right"')
     expect(html).toContain('data-slot="workbench-bottom"')
     expect(html).toContain('aria-label="editor"')
+    expect(html).toContain('aria-label="status"')
+    expect(html).toContain('就绪')
   })
 
   it('按钮条区分上端与下端两组', () => {
     const html = render(slots)
     expect(html).toContain('data-anchor="top"')
+    expect(html).toContain('data-anchor="middle"')
     expect(html).toContain('data-anchor="bottom"')
     expect(html).toContain('aria-label="Git"')
     expect(html).toContain('aria-label="状态"')
