@@ -40,8 +40,6 @@ const PANEL_DEFAULTS = {
   rightTop: '60%',
   bottom: '28%',
   bottomLeft: '55%',
-  /** 中间列的最小宽度（百分比） */
-  centerMin: '25%',
   min: '10%',
   minZone: '15%'
 } as const
@@ -113,9 +111,9 @@ export interface WorkbenchLayoutProps {
  * ```
  *
  * 三条结构性规则：
- * 1. 两条按钮条是根部 flex-row 的第一个/最后一个子元素，夹在中间的是面板组；
- * 2. 底栏只在按钮条之间，和上部行同在中间那一列；
- * 3. 左右两列止于底栏顶边，底栏一开一关它们跟着伸缩。
+ * 1. 两条按钮条是根部 flex-row 的第一个/最后一个子元素；中间列 = 上排 + 底栏；
+ * 2. 底栏铺满两条按钮条之间（含左列/右列下方），所以左右列止于底栏顶边；
+ * 3. 中间列内部是纵向面板组：上排（横向面板组）与底栏（横向面板组）。
  */
 export const WorkbenchLayout = defineTemplate<WorkbenchLayoutProps, [typeof WORKBENCH_INTERFACE]>(
   { name: 'WorkbenchLayout', implements: [WORKBENCH_INTERFACE] },
@@ -134,113 +132,116 @@ export const WorkbenchLayout = defineTemplate<WorkbenchLayoutProps, [typeof WORK
         <div className="flex min-h-0 min-w-0 flex-1">
           <Stripe side="left" buttons={props.stripeButtons} onOpen={props.onOpen} />
 
-          <ResizablePanelGroup orientation="horizontal" className="min-w-0 flex-1">
-            {leftOn ? (
-              <>
-                <ResizablePanel
-                  defaultSize={PANEL_DEFAULTS.left}
-                  minSize={PANEL_DEFAULTS.min}
-                  maxSize="40%"
-                  className="min-w-0"
-                >
-                  <ResizablePanelGroup orientation="vertical">
-                    {zones.leftTop ? (
+          {/* 中间列：上排 + 底栏（底栏横跨两条按钮条之间） */}
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+            <ResizablePanelGroup orientation="vertical" className="min-h-0 flex-1">
+              <ResizablePanel minSize="20%" className="min-h-0">
+                <ResizablePanelGroup orientation="horizontal" className="min-h-0">
+                  {leftOn ? (
+                    <>
                       <ResizablePanel
-                        defaultSize={bothLeft ? PANEL_DEFAULTS.leftTop : '100%'}
-                        minSize={PANEL_DEFAULTS.minZone}
-                        className="min-h-0 overflow-auto"
+                        defaultSize={PANEL_DEFAULTS.left}
+                        minSize={PANEL_DEFAULTS.min}
+                        maxSize="40%"
+                        className="min-w-0"
                       >
-                        {props.slots?.leftTop}
+                        <ResizablePanelGroup orientation="vertical">
+                          {zones.leftTop ? (
+                            <ResizablePanel
+                              defaultSize={bothLeft ? PANEL_DEFAULTS.leftTop : '100%'}
+                              minSize={PANEL_DEFAULTS.minZone}
+                              className="min-h-0 overflow-auto"
+                            >
+                              {props.slots?.leftTop}
+                            </ResizablePanel>
+                          ) : null}
+                          {bothLeft ? <ResizableHandle withHandle /> : null}
+                          {zones.leftBottom ? (
+                            <ResizablePanel
+                              minSize={PANEL_DEFAULTS.minZone}
+                              className="min-h-0 overflow-auto"
+                            >
+                              {props.slots?.leftBottom}
+                            </ResizablePanel>
+                          ) : null}
+                        </ResizablePanelGroup>
                       </ResizablePanel>
-                    ) : null}
-                    {bothLeft ? <ResizableHandle withHandle /> : null}
-                    {zones.leftBottom ? (
-                      <ResizablePanel
-                        minSize={PANEL_DEFAULTS.minZone}
-                        className="min-h-0 overflow-auto"
-                      >
-                        {props.slots?.leftBottom}
-                      </ResizablePanel>
-                    ) : null}
-                  </ResizablePanelGroup>
-                </ResizablePanel>
-                <ResizableHandle withHandle />
-              </>
-            ) : null}
+                      <ResizableHandle withHandle />
+                    </>
+                  ) : null}
 
-            <ResizablePanel minSize={PANEL_DEFAULTS.centerMin} className="min-w-0">
-              <ResizablePanelGroup orientation="vertical">
-                <ResizablePanel minSize="20%" className="min-h-0 overflow-auto">
-                  <div className="h-full" aria-label="editor">
-                    {props.slots?.editor}
-                  </div>
-                </ResizablePanel>
-
-                {bottomOn ? <ResizableHandle withHandle /> : null}
-                {bottomOn ? (
-                  <ResizablePanel
-                    defaultSize={PANEL_DEFAULTS.bottom}
-                    minSize={PANEL_DEFAULTS.min}
-                    className="min-h-0"
-                  >
-                    <ResizablePanelGroup orientation="horizontal">
-                      {zones.bottomLeft ? (
-                        <ResizablePanel
-                          defaultSize={bothBottom ? PANEL_DEFAULTS.bottomLeft : '100%'}
-                          minSize={PANEL_DEFAULTS.minZone}
-                          className="min-h-0 overflow-auto"
-                        >
-                          {props.slots?.bottomLeft}
-                        </ResizablePanel>
-                      ) : null}
-                      {bothBottom ? <ResizableHandle withHandle /> : null}
-                      {zones.bottomRight ? (
-                        <ResizablePanel
-                          minSize={PANEL_DEFAULTS.minZone}
-                          className="min-h-0 overflow-auto"
-                        >
-                          {props.slots?.bottomRight}
-                        </ResizablePanel>
-                      ) : null}
-                    </ResizablePanelGroup>
+                  <ResizablePanel minSize="25%" className="min-w-0">
+                    <div className="h-full overflow-auto" aria-label="editor">
+                      {props.slots?.editor}
+                    </div>
                   </ResizablePanel>
-                ) : null}
-              </ResizablePanelGroup>
-            </ResizablePanel>
 
-            {rightOn ? (
-              <>
-                <ResizableHandle withHandle />
-                <ResizablePanel
-                  defaultSize={PANEL_DEFAULTS.right}
-                  minSize={PANEL_DEFAULTS.min}
-                  maxSize="40%"
-                  className="min-w-0"
-                >
-                  <ResizablePanelGroup orientation="vertical">
-                    {zones.rightTop ? (
+                  {rightOn ? (
+                    <>
+                      <ResizableHandle withHandle />
                       <ResizablePanel
-                        defaultSize={bothRight ? PANEL_DEFAULTS.rightTop : '100%'}
+                        defaultSize={PANEL_DEFAULTS.right}
+                        minSize={PANEL_DEFAULTS.min}
+                        maxSize="40%"
+                        className="min-w-0"
+                      >
+                        <ResizablePanelGroup orientation="vertical">
+                          {zones.rightTop ? (
+                            <ResizablePanel
+                              defaultSize={bothRight ? PANEL_DEFAULTS.rightTop : '100%'}
+                              minSize={PANEL_DEFAULTS.minZone}
+                              className="min-h-0 overflow-auto"
+                            >
+                              {props.slots?.rightTop}
+                            </ResizablePanel>
+                          ) : null}
+                          {bothRight ? <ResizableHandle withHandle /> : null}
+                          {zones.rightBottom ? (
+                            <ResizablePanel
+                              minSize={PANEL_DEFAULTS.minZone}
+                              className="min-h-0 overflow-auto"
+                            >
+                              {props.slots?.rightBottom}
+                            </ResizablePanel>
+                          ) : null}
+                        </ResizablePanelGroup>
+                      </ResizablePanel>
+                    </>
+                  ) : null}
+                </ResizablePanelGroup>
+              </ResizablePanel>
+
+              {bottomOn ? <ResizableHandle withHandle /> : null}
+              {bottomOn ? (
+                <ResizablePanel
+                  defaultSize={PANEL_DEFAULTS.bottom}
+                  minSize={PANEL_DEFAULTS.min}
+                  className="min-h-0"
+                >
+                  <ResizablePanelGroup orientation="horizontal">
+                    {zones.bottomLeft ? (
+                      <ResizablePanel
+                        defaultSize={bothBottom ? PANEL_DEFAULTS.bottomLeft : '100%'}
                         minSize={PANEL_DEFAULTS.minZone}
                         className="min-h-0 overflow-auto"
                       >
-                        {props.slots?.rightTop}
+                        {props.slots?.bottomLeft}
                       </ResizablePanel>
                     ) : null}
-                    {bothRight ? <ResizableHandle withHandle /> : null}
-                    {zones.rightBottom ? (
+                    {bothBottom ? <ResizableHandle withHandle /> : null}
+                    {zones.bottomRight ? (
                       <ResizablePanel
                         minSize={PANEL_DEFAULTS.minZone}
                         className="min-h-0 overflow-auto"
                       >
-                        {props.slots?.rightBottom}
+                        {props.slots?.bottomRight}
                       </ResizablePanel>
                     ) : null}
                   </ResizablePanelGroup>
                 </ResizablePanel>
-              </>
-            ) : null}
-          </ResizablePanelGroup>
+              ) : null}
+            </ResizablePanelGroup>
+          </div>
 
           <Stripe side="right" buttons={props.stripeButtons} onOpen={props.onOpen} />
         </div>
