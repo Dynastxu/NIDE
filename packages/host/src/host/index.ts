@@ -67,7 +67,6 @@ export const hostPlugin = {
     // dev 排障：写文件，保证一定能看到（终端 stdio 有时会被吞）
     const debugFile = path.join(env.home, 'host-debug.log')
     const debug = (line: string): void => {
-      if (!env.isDev) return
       try {
         fs.appendFileSync(debugFile, `${new Date().toISOString()} ${line}\n`, 'utf8')
       } catch {
