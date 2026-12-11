@@ -2,7 +2,7 @@
   "name": "@nide/workbench",
   "private": true,
   "type": "module",
-  "description": "工作台业务：七视图定义（浏览器 / 编辑器 / 大纲 / 线索 / Git / 搜索 / 状态）与默认布局；具体内容由其他包贡献",
+  "description": "工作台业务：七分区布局定义（七个区域，区域内容由其他包贡献）与默认布局",
   "exports": {
     ".": "./src/index.ts",
     "./*": "./src/*"
