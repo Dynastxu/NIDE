@@ -79,6 +79,8 @@ export function WelcomeView(): ReactElement {
   /**
    * 选目录后新建或打开项目；成功后打开工作台窗口。
    *
+   * 每一步都写一条可见提示：没反应时能看出卡在第几步。
+   *
    * @param mode - create 新建，open 打开已有
    */
   const chooseDirectory = useCallback(
@@ -87,15 +89,29 @@ export function WelcomeView(): ReactElement {
         const dir = await pickDirectory(
           t(mode === 'create' ? 'welcome.projects.create' : 'welcome.projects.open')
         )
-        if (!dir) return
+        if (!dir) {
+          setNotice(t('welcome.projects.cancelled'))
+          return
+        }
 
+        setNotice(t('welcome.projects.picked', { path: dir }))
+        console.log('[welcome] 选中目录', dir)
         setBusy(true)
         try {
-          const result = await host.invoke<{
-            ok: boolean
-            reason?: string
-            detail?: string
-          }>('project', mode === 'create' ? 'create' : 'open', dir)
+          // 15 秒不返回就当成错误：卡住比报错更难排查
+          const result = await Promise.race([
+            host.invoke<{ ok: boolean; reason?: string; detail?: string }>(
+              'project',
+              mode === 'create' ? 'create' : 'open',
+              dir
+            ),
+            new Promise<{ ok: false; reason: string; detail: string }>((resolve) => {
+              setTimeout(() => {
+                resolve({ ok: false, reason: 'timeout', detail: 'host 15 秒未响应' })
+              }, 15_000)
+            })
+          ])
+          console.log('[welcome] project 返回', result)
           if (!result.ok) {
             setError(
               t('welcome.projects.actionFailed', {
@@ -103,13 +119,16 @@ export function WelcomeView(): ReactElement {
                 detail: result.detail ?? ''
               })
             )
+            setNotice(null)
             return
           }
           setError(null)
           setNotice(t('welcome.projects.created', { path: dir }))
           refresh()
           windowControls().openWindow({ id: 'window-workbench', projectPath: dir })
+          console.log('[welcome] 已请求打开工作台窗口')
         } catch (reason) {
+          console.error('[welcome] 失败', reason)
           setError(reason instanceof Error ? reason.message : String(reason))
           setNotice(null)
         } finally {

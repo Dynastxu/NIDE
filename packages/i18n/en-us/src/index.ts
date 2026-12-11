@@ -27,6 +27,8 @@ export const messages: Readonly<Record<string, string>> = {
     'Create a project or open an existing folder. Recently opened projects show up here.',
   'welcome.projects.create': 'Create project',
   'welcome.projects.open': 'Open project',
+  'welcome.projects.picked': 'Selected folder: {path}',
+  'welcome.projects.cancelled': 'Selection cancelled',
   'welcome.projects.created': 'Project created: {path}',
   'welcome.projects.actionFailed': 'Failed ({reason}): {detail}',
   'welcome.projects.disabledHint': 'Available after the file dialog lands (M1)',
