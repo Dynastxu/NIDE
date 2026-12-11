@@ -4,6 +4,7 @@ import {
   app,
   BrowserWindow,
   dialog,
+  globalShortcut,
   ipcMain,
   Menu,
   MessageChannelMain,
@@ -213,6 +214,13 @@ app.whenReady().then(() => {
   // 菜单由窗口自己按需画，这里先整个去掉
   Menu.setApplicationMenu(null)
 
+  // dev：去掉菜单后 Ctrl+Shift+I 也跟着失效了，单独注册一个开关 DevTools 的快捷键
+  if (isDev) {
+    globalShortcut.register('CommandOrControl+Shift+I', () => {
+      BrowserWindow.getFocusedWindow()?.webContents.toggleDevTools()
+    })
+  }
+
   // 选目录：新建/打开项目时用；取消返回 null
   ipcMain.handle(
     DIALOG_CHANNELS.pickDirectory,
@@ -313,4 +321,8 @@ app.whenReady().then(() => {
 
 app.on('window-all-closed', () => {
   app.quit()
+})
+
+app.on('will-quit', () => {
+  globalShortcut.unregisterAll()
 })

@@ -64,6 +64,8 @@ export interface RpcRegistryOptions {
   send: (response: RpcResponse) => void
   /** handler 抛错时的回调；默认不记录（由调用方接日志） */
   onError?: (error: unknown, request: RpcRequest) => void
+  /** 收到合法请求时的回调（dev 排障用） */
+  onRequest?: (request: RpcRequest) => void
 }
 
 /** 稳定的错误码：界面按它分支，不按 message。 */
@@ -129,6 +131,7 @@ export class RpcRegistry implements RpcFacade {
    */
   async handle(frame: unknown): Promise<void> {
     if (!isRpcRequest(frame)) return
+    this.#options.onRequest?.(frame)
 
     const handlers = this.#namespaces.get(frame.namespace)
     if (!handlers) {

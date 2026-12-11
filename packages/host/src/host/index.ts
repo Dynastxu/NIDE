@@ -60,16 +60,27 @@ export const hostPlugin = {
   apply(ctx: Context, config: HostConfig): void {
     /** 当前接上的渲染进程端口；回包广播给全部端口。 */
     const ports: HostPortLike[] = []
+    const env = resolveHostEnvironment(config.env)
 
     const rpc = new RpcRegistry({
+      onRequest: env.isDev
+        ? (request) => {
+            console.log('[host] rpc', request.namespace, request.method, request.args)
+          }
+        : undefined,
+      onError: env.isDev
+        ? (error, request) => {
+            console.error('[host] rpc error', request.namespace, request.method, error)
+          }
+        : undefined,
       send: (response) => {
         // 旧端口可能随窗口销毁而失效：广播时逐个吞掉发送失败，不能因为一个坏端口
         // 让还活着的渲染进程收不到回包。
         for (const port of ports) {
           try {
             port.postMessage(response)
-          } catch {
-            // 端口已销毁，忽略
+          } catch (error) {
+            if (env.isDev) console.error('[host] 回包发送失败', error)
           }
         }
       }
@@ -90,7 +101,7 @@ export const hostPlugin = {
     attachPort(config.port)
 
     ctx.provide('host', {
-      env: resolveHostEnvironment(config.env),
+      env,
       rpc,
       attachPort
     })
