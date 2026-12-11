@@ -64,10 +64,11 @@ export const hostPlugin = {
     const ports: HostPortLike[] = []
     const env = resolveHostEnvironment(config.env)
 
-    // dev 排障：写文件，保证一定能看到（终端 stdio 有时会被吞）
-    const debugFile = path.join(env.home, 'host-debug.log')
+    // dev 排障：写仓库根，保证一定能看到（终端 stdio 与用户目录都可能不可用）
+    const debugFile = path.join(env.appRoot, 'host-debug.log')
     const debug = (line: string): void => {
       try {
+        fs.mkdirSync(path.dirname(debugFile), { recursive: true })
         fs.appendFileSync(debugFile, `${new Date().toISOString()} ${line}\n`, 'utf8')
       } catch {
         // 排障日志写失败不影响运行
