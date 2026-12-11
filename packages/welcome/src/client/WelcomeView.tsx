@@ -30,6 +30,7 @@ export function WelcomeView(): ReactElement {
   const [projects, setProjects] = useState<readonly WelcomeProject[]>([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
   const t = useT()
 
   const navItems: readonly SidebarNavItem[] = [
@@ -105,10 +106,12 @@ export function WelcomeView(): ReactElement {
             return
           }
           setError(null)
+          setNotice(t('welcome.projects.created', { path: dir }))
           refresh()
           windowControls().openWindow({ id: 'window-workbench', projectPath: dir })
         } catch (reason) {
           setError(reason instanceof Error ? reason.message : String(reason))
+          setNotice(null)
         } finally {
           setBusy(false)
         }
@@ -145,6 +148,7 @@ export function WelcomeView(): ReactElement {
               projects={projects}
               busy={busy}
               error={error}
+              notice={notice}
               onOpen={open}
               onCreate={() => {
                 chooseDirectory('create')

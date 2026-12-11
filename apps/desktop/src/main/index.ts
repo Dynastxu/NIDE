@@ -291,7 +291,15 @@ app.whenReady().then(() => {
 
   // 渲染进程请求"再开一扇窗"：问 host 要计划，再照着描述符建
   ipcMain.on(WINDOW_CHANNELS.open, (_event, request: WindowOpenRequest) => {
-    void openWindow(host, request)
+    void openWindow(host, request).catch((error: unknown) => {
+      console.error('[nide] 开窗失败：', error)
+      // 开窗失败不能静默：给用户一扇错误窗口，说明是哪一步坏了
+      createWindow(
+        host,
+        ERROR_WINDOW_DESCRIPTOR,
+        error instanceof Error ? error.message : String(error)
+      )
+    })
   })
 
   host.on('exit', (code) => {

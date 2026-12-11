@@ -29,6 +29,7 @@ export const messages: Readonly<Record<string, string>> = {
     '新建一个项目，或打开已有的目录。最近打开的项目会出现在这里。',
   'welcome.projects.create': '新建项目',
   'welcome.projects.open': '打开项目',
+  'welcome.projects.created': '已创建项目：{path}',
   'welcome.projects.actionFailed': '操作失败（{reason}）：{detail}',
   'welcome.projects.disabledHint': '文件对话框能力（M1）落地后可用',
   'welcome.plugins.title': '插件',

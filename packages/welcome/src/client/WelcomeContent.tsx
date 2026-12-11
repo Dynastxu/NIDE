@@ -44,6 +44,8 @@ export interface ProjectListProps {
   busy?: boolean
   /** 上一步失败的原因 */
   error?: string | null
+  /** 上一步成功的提示（新建/打开之后） */
+  notice?: string | null
 }
 
 /**
@@ -71,6 +73,7 @@ export const ProjectList = defineTemplate<ProjectListProps>({ name: 'ProjectList
       </header>
 
       {props.error ? <p className="text-destructive text-sm">{props.error}</p> : null}
+      {props.notice ? <p className="text-muted-foreground text-sm">{props.notice}</p> : null}
 
       <div className="min-h-0 flex-1">
         {props.projects.length === 0 ? (
