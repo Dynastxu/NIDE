@@ -2,12 +2,10 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { I18nProvider, createI18n } from '@nide/i18n'
 import { messages as zhMessages } from '@nide/i18n-zh-cn'
-import {
-  PanePlaceholder,
-  WorkbenchLayout,
-  type StripeButton,
-  type ZoneId
-} from '@nide/workbench/client'
+import { defineTemplate } from '@nide/ui-contracts'
+import { WorkbenchLayout, type StripeButton, type ZoneId } from '@nide/workbench/client'
+
+const Pane = defineTemplate({ name: 'TestPane' }, () => <span>pane</span>)
 
 const i18n = createI18n({ locale: 'zh-CN' })
 i18n.register('zh-CN', zhMessages)
@@ -134,13 +132,13 @@ const buttons: readonly StripeButton[] = [
 ]
 
 const slots = {
-  editor: <PanePlaceholder title="编辑器" />,
-  leftTop: <PanePlaceholder title="浏览器" />,
-  leftBottom: <PanePlaceholder title="Git" />,
-  rightTop: <PanePlaceholder title="大纲" />,
-  rightBottom: <PanePlaceholder title="线索" />,
-  bottomLeft: <PanePlaceholder title="搜索" />,
-  bottomRight: <PanePlaceholder title="状态" />
+  editor: <Pane />,
+  leftTop: <Pane />,
+  leftBottom: <Pane />,
+  rightTop: <Pane />,
+  rightBottom: <Pane />,
+  bottomLeft: <Pane />,
+  bottomRight: <Pane />
 }
 
 const render = (value: typeof slots): string =>
@@ -192,14 +190,11 @@ describe('WorkbenchLayout', () => {
 
   it('只渲染展开的区域内容', () => {
     const html = render(slots)
-    expect(html).toContain('浏览器')
-    expect(html).toContain('大纲')
-    expect(html).toContain('搜索')
+    // 展开的是 leftTop、rightTop、bottomLeft 与 editor，共 4 块
+    expect(html.match(/<span>pane<\/span>/g)).toHaveLength(4)
   })
 
   it('缺区域时报接口错误', () => {
-    expect(() =>
-      render({ editor: <PanePlaceholder title="编辑器" /> } as unknown as typeof slots)
-    ).toThrow()
+    expect(() => render({ editor: <Pane /> } as unknown as typeof slots)).toThrow()
   })
 })

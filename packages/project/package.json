@@ -2,19 +2,29 @@
   "name": "@nide/project",
   "private": true,
   "type": "module",
-  "description": "项目模型：project.yaml 配置、当前项目与最近列表",
+  "description": "项目模型：project.yaml 配置、当前项目与最近列表、新建与扫描；并提供工作台文件树视图",
   "exports": {
     ".": "./src/index.ts",
     "./*": "./src/*"
   },
   "nide": {
-    "host": "./src/host/index.ts"
+    "host": "./src/host/index.ts",
+    "client": {
+      "entry": "./src/client/index.ts",
+      "windowTypes": []
+    }
   },
   "dependencies": {
     "@nide/core": "workspace:*",
     "@nide/fs": "workspace:*",
     "@nide/host": "workspace:*",
+    "@nide/i18n": "workspace:*",
+    "@nide/sdk": "workspace:*",
+    "@nide/ui": "workspace:*",
+    "@nide/ui-contracts": "workspace:*",
     "@nide/yaml": "workspace:*",
-    "cordis": "catalog:"
+    "cordis": "catalog:",
+    "lucide-react": "^1.89.0",
+    "react": "^19.3.1"
   }
 }

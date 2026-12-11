@@ -34,6 +34,15 @@ export const messages: Readonly<Record<string, string>> = {
   'welcome.plugins.emptyDescription':
     'Plugin management is not built yet (M4): install location, enablement, contributions.',
 
+  'project.explorer.chapters': 'Chapters',
+  'project.explorer.compendiums': 'Compendium',
+  'project.explorer.clues': 'Clues',
+  'project.explorer.emptyTitle': 'No project open',
+  'project.explorer.emptyDescription':
+    'Create or open a project from the welcome window to see chapters, compendium, and clues.',
+  'project.explorer.loading': 'Reading project…',
+  'project.explorer.error': 'Failed to read the project',
+
   'settings.title': 'Settings',
   'settings.project.title': 'Current project',
   'settings.project.empty': 'No project selected (opened from the welcome window).',

@@ -5,7 +5,6 @@ import {
   ResizablePanelGroup
 } from '@nide/ui/components/ui/resizable'
 import { WORKBENCH_INTERFACE, defineTemplate } from '@nide/ui-contracts'
-import { useT } from '@nide/i18n'
 
 /** 六个可显隐的工具区。 */
 export type ZoneId =
@@ -43,30 +42,6 @@ const PANEL_DEFAULTS = {
   min: '10%',
   minZone: '15%'
 } as const
-
-/** 七视图占位内容的属性。 */
-export interface PanePlaceholderProps {
-  /** 区域名，显示在占位里 */
-  title: string
-}
-
-/**
- * 某个区域的占位。
- *
- * 七视图的内容由其他能力包贡献；没有贡献时显示"等待内容"，而不是空白——
- * 空白会让人以为界面挂了。
- */
-export const PanePlaceholder = defineTemplate<PanePlaceholderProps>(
-  { name: 'PanePlaceholder' },
-  (props) => {
-    const t = useT()
-    return (
-      <div className="text-muted-foreground flex h-full items-center justify-center p-3 text-sm">
-        {props.title} · {t('ui.waiting')}
-      </div>
-    )
-  }
-)
 
 /** 状态栏文字的属性。 */
 export interface StatusLabelProps {

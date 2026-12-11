@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { projectNameFromPath } from '@nide/core/domain/project.ts'
-import { parseYaml } from '@nide/yaml'
+import { parseYaml, stringifyYaml } from '@nide/yaml'
 import { DEFAULT_PROJECT_CONFIG, parseProjectConfig, type ProjectConfig } from './domain/config.ts'
 import { RecentProjectsStore, type ProjectRecord } from './domain/store.ts'
 import { scanProject, type ProjectScan } from './domain/structure.ts'
@@ -14,6 +14,15 @@ import { scanProject, type ProjectScan } from './domain/structure.ts'
 
 /** `project.yaml` 在项目里的位置。 */
 export const PROJECT_FILE = path.join('.nide', 'project.yaml')
+
+/** 新建项目的结果。 */
+export type ProjectCreateResult =
+  | ProjectOpenResult
+  | {
+      ok: false
+      reason: 'exists' | 'write-failed'
+      detail?: string
+    }
 
 /** 打开项目的结果。 */
 export type ProjectOpenResult =
@@ -133,6 +142,54 @@ export class ProjectService {
     this.#current = { record, config: config.config }
     this.#deps.emit?.('project/opened', record)
     return { ok: true, project: record, config: config.config }
+  }
+
+  /**
+   * 新建一个项目：建目录、写 `.nide/project.yaml` 与 `.nide/.gitignore`，然后打开它。
+   *
+   * 项目名从目录名推导（`project.yaml` 只认配置键，不存名字）。
+   *
+   * @param root - 项目根（不存在则创建）
+   * @returns 结果；已存在项目或写盘失败时 `ok: false`
+   */
+  create(root: string): ProjectCreateResult {
+    const resolved = path.resolve(root)
+    const configFile = path.join(resolved, PROJECT_FILE)
+
+    if (fs.existsSync(configFile)) return { ok: false, reason: 'exists', detail: configFile }
+
+    const config = ProjectService.defaultConfig()
+
+    try {
+      const dirs = [
+        path.join(resolved, '.nide'),
+        path.join(resolved, config.chapter),
+        path.join(resolved, config.compendium),
+        path.join(resolved, 'clue')
+      ]
+      for (const dir of dirs) fs.mkdirSync(dir, { recursive: true })
+
+      fs.writeFileSync(
+        configFile,
+        stringifyYaml({
+          chapter: config.chapter,
+          compendium: config.compendium,
+          outline: config.outline,
+          agents: config.agents,
+          writing_style: config.writingStyle
+        }),
+        'utf8'
+      )
+      fs.writeFileSync(path.join(resolved, '.nide', '.gitignore'), 'config.yaml\n', 'utf8')
+    } catch (error) {
+      return {
+        ok: false,
+        reason: 'write-failed',
+        detail: error instanceof Error ? error.message : String(error)
+      }
+    }
+
+    return this.open(resolved)
   }
 
   /**

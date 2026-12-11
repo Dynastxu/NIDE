@@ -53,6 +53,7 @@ export const projectPlugin = {
       config: () => service.config(),
       scan: () => service.scan(),
       open: (root: unknown) => service.open(typeof root === 'string' ? root : ''),
+      create: (root: unknown) => service.create(typeof root === 'string' ? root : ''),
       close: () => {
         service.close()
         return { ok: true }

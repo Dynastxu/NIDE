@@ -365,12 +365,30 @@ importers:
       '@nide/host':
         specifier: workspace:*
         version: link:../host
+      '@nide/i18n':
+        specifier: workspace:*
+        version: link:../i18n/service
+      '@nide/sdk':
+        specifier: workspace:*
+        version: link:../sdk
+      '@nide/ui':
+        specifier: workspace:*
+        version: link:../ui
+      '@nide/ui-contracts':
+        specifier: workspace:*
+        version: link:../ui-contracts
       '@nide/yaml':
         specifier: workspace:*
         version: link:../yaml
       cordis:
         specifier: 'catalog:'
         version: '@deepseek-ai/cordis@4.1.0'
+      lucide-react:
+        specifier: ^1.89.0
+        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
 
   packages/sdk:
     dependencies:

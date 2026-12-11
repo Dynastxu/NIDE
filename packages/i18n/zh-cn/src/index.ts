@@ -35,6 +35,15 @@ export const messages: Readonly<Record<string, string>> = {
   'welcome.plugins.emptyTitle': '还没有可用插件',
   'welcome.plugins.emptyDescription': '插件管理还没做（M4）：装在哪、启停了哪些、各自贡献了什么。',
 
+  /* 项目文件树 */
+  'project.explorer.chapters': '章节',
+  'project.explorer.compendiums': '图鉴',
+  'project.explorer.clues': '线索',
+  'project.explorer.emptyTitle': '还没有打开项目',
+  'project.explorer.emptyDescription': '从欢迎页新建或打开一个项目，这里会显示章节、图鉴与线索。',
+  'project.explorer.loading': '正在读取项目…',
+  'project.explorer.error': '读取项目失败',
+
   /* 设置 */
   'settings.title': '设置',
   'settings.project.title': '当前项目',

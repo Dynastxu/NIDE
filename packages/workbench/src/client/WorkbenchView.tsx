@@ -2,13 +2,8 @@ import { useState, type ReactElement } from 'react'
 import { FolderTree, GitBranch, Info, Lightbulb, ListTree, Search } from 'lucide-react'
 import { useT } from '@nide/i18n'
 import { ToolWindow, ToolWindowTitle } from '@nide/ui'
-import {
-  PanePlaceholder,
-  StatusLabel,
-  WorkbenchLayout,
-  type StripeButton,
-  type ZoneId
-} from './WorkbenchLayout.tsx'
+import { ProjectExplorer } from '@nide/project/client'
+import { StatusLabel, WorkbenchLayout, type StripeButton, type ZoneId } from './WorkbenchLayout.tsx'
 
 /** 六个区，每区两个视图（先用来验证"一个区多个按钮"。 */
 const VIEWS: Record<ZoneId, readonly { id: string; labelKey: string; icon: React.ReactNode }[]> = {
@@ -103,6 +98,7 @@ export function WorkbenchView(): ReactElement {
   const zoneView = (zone: ZoneId): React.ReactElement<unknown, typeof ToolWindow> => {
     const view = VIEWS[zone].find((item) => item.id === active[zone]) ?? VIEWS[zone][0]!
     const label = t(view.labelKey)
+    const content = zone === 'leftTop' && view.id === 'explorer' ? <ProjectExplorer /> : null
 
     return (
       <ToolWindow
@@ -112,7 +108,7 @@ export function WorkbenchView(): ReactElement {
         slots={{
           title: <ToolWindowTitle text={label} />,
           actions: null,
-          content: <PanePlaceholder title={label} />
+          content
         }}
       />
     )
@@ -125,7 +121,7 @@ export function WorkbenchView(): ReactElement {
       onOpen={open}
       status={<StatusLabel text={t('workbench.ready')} />}
       slots={{
-        editor: <PanePlaceholder title={t('workbench.editor')} />,
+        editor: null,
         leftTop: zoneView('leftTop'),
         leftBottom: zoneView('leftBottom'),
         rightTop: zoneView('rightTop'),
