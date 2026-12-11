@@ -177,6 +177,12 @@ describe('WorkbenchLayout', () => {
     expect(html.match(/data-slot="stripe-divider"/g)).toHaveLength(2)
   })
 
+  it('展开的按钮有高亮（secondary），未开的用 ghost', () => {
+    const html = render(slots)
+    expect(html).toContain('cn-button-variant-secondary')
+    expect(html).toContain('cn-button-variant-ghost')
+  })
+
   it('每个视图一个按钮，且不在另一侧重复', () => {
     const html = render(slots)
     expect(html.match(/aria-label="结构"/g)).toHaveLength(1)

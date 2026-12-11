@@ -274,7 +274,9 @@ function Stripe(props: {
             title={button.label}
             aria-label={button.label}
             aria-pressed={button.active}
-            className="cn-button cn-button-variant-ghost cn-button-size-icon-sm flex items-center justify-center"
+            className={`cn-button ${
+              button.active ? 'cn-button-variant-secondary' : 'cn-button-variant-ghost'
+            } cn-button-size-icon-sm flex items-center justify-center`}
             onClick={() => {
               props.onOpen(button.zone, button.viewId)
             }}
