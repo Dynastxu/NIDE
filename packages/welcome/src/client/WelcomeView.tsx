@@ -58,45 +58,18 @@ export function WelcomeView(): ReactElement {
   }, [host])
 
   /**
-   * 打开一个项目；成功后刷新列表（openedAt 会变）。
+   * 新建或打开一个目录，成功后刷新列表并打开工作台窗口。
    *
-   * @param path - 项目根
-   */
-  const open = useCallback(
-    (path: string): void => {
-      setBusy(true)
-      host
-        .invoke('project', 'open', path)
-        .then(() => refresh())
-        .catch((reason: unknown) => {
-          setError(reason instanceof Error ? reason.message : String(reason))
-          setBusy(false)
-        })
-    },
-    [host, refresh]
-  )
-
-  /**
-   * 选目录后新建或打开项目；成功后打开工作台窗口。
-   *
+   * 两条入口（选目录 / 点最近项目）都走这里，避免只有一条路会开窗。
    * 每一步都写一条可见提示：没反应时能看出卡在第几步。
    *
    * @param mode - create 新建，open 打开已有
+   * @param dir - 项目根目录
    */
-  const chooseDirectory = useCallback(
-    (mode: 'create' | 'open'): void => {
+  const runProjectAction = useCallback(
+    (mode: 'create' | 'open', dir: string): void => {
+      setBusy(true)
       void (async () => {
-        const dir = await pickDirectory(
-          t(mode === 'create' ? 'welcome.projects.create' : 'welcome.projects.open')
-        )
-        if (!dir) {
-          setNotice(t('welcome.projects.cancelled'))
-          return
-        }
-
-        setNotice(t('welcome.projects.picked', { path: dir }))
-        console.log('[welcome] 选中目录', dir)
-        setBusy(true)
         try {
           // 15 秒不返回就当成错误：卡住比报错更难排查
           const result = await Promise.race([
@@ -111,7 +84,6 @@ export function WelcomeView(): ReactElement {
               }, 15_000)
             })
           ])
-          console.log('[welcome] project 返回', result)
           if (!result.ok) {
             setError(
               t('welcome.projects.actionFailed', {
@@ -123,12 +95,14 @@ export function WelcomeView(): ReactElement {
             return
           }
           setError(null)
-          setNotice(t('welcome.projects.created', { path: dir }))
+          setNotice(
+            t(mode === 'create' ? 'welcome.projects.created' : 'welcome.projects.opened', {
+              path: dir
+            })
+          )
           refresh()
           windowControls().openWindow({ id: 'window-workbench', projectPath: dir })
-          console.log('[welcome] 已请求打开工作台窗口')
         } catch (reason) {
-          console.error('[welcome] 失败', reason)
           setError(reason instanceof Error ? reason.message : String(reason))
           setNotice(null)
         } finally {
@@ -137,6 +111,39 @@ export function WelcomeView(): ReactElement {
       })()
     },
     [host, refresh, t]
+  )
+
+  /**
+   * 点最近项目：打开它并进工作台。
+   *
+   * @param path - 项目根
+   */
+  const open = useCallback(
+    (path: string): void => {
+      runProjectAction('open', path)
+    },
+    [runProjectAction]
+  )
+
+  /**
+   * 选目录后新建或打开项目。
+   *
+   * @param mode - create 新建，open 打开已有
+   */
+  const chooseDirectory = useCallback(
+    (mode: 'create' | 'open'): void => {
+      void (async () => {
+        const dir = await pickDirectory(
+          t(mode === 'create' ? 'welcome.projects.create' : 'welcome.projects.open')
+        )
+        if (!dir) {
+          setNotice(t('welcome.projects.cancelled'))
+          return
+        }
+        runProjectAction(mode, dir)
+      })()
+    },
+    [runProjectAction, t]
   )
 
   useEffect(() => {

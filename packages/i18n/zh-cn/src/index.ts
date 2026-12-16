@@ -32,6 +32,7 @@ export const messages: Readonly<Record<string, string>> = {
   'welcome.projects.picked': '已选择目录：{path}',
   'welcome.projects.cancelled': '已取消选择',
   'welcome.projects.created': '已创建项目：{path}',
+  'welcome.projects.opened': '已打开项目：{path}',
   'welcome.projects.actionFailed': '操作失败（{reason}）：{detail}',
   'welcome.projects.disabledHint': '文件对话框能力（M1）落地后可用',
   'welcome.plugins.title': '插件',

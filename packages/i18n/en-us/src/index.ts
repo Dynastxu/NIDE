@@ -30,6 +30,7 @@ export const messages: Readonly<Record<string, string>> = {
   'welcome.projects.picked': 'Selected folder: {path}',
   'welcome.projects.cancelled': 'Selection cancelled',
   'welcome.projects.created': 'Project created: {path}',
+  'welcome.projects.opened': 'Project opened: {path}',
   'welcome.projects.actionFailed': 'Failed ({reason}): {detail}',
   'welcome.projects.disabledHint': 'Available after the file dialog lands (M1)',
   'welcome.plugins.title': 'Plugins',
