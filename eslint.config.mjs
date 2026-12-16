@@ -11,6 +11,7 @@ export default tseslint.config(
   {
     ignores: [
       'out/**',
+      'vendor/**',
       'dist/**',
       'node_modules/**',
       '.nide-dev/**',

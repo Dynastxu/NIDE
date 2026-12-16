@@ -1,5 +1,6 @@
 import hostPlugin from '@nide/host/host'
 import logPlugin from '@nide/log/host'
+import editorPlugin from '@nide/editor/host'
 import projectPlugin from '@nide/project/host'
 import windowSettingsPlugin from '@nide/settings/host'
 import windowWelcomePlugin from '@nide/welcome/host'
@@ -23,6 +24,7 @@ export const HOST_ROWS: readonly HostRow[] = [
   { id: 'host', plugin: hostPlugin },
   { id: 'log', plugin: logPlugin },
   { id: 'project', plugin: projectPlugin },
+  { id: 'editor', plugin: editorPlugin },
   { id: 'windows', plugin: windowsPlugin },
   { id: 'window-welcome', plugin: windowWelcomePlugin },
   { id: 'window-settings', plugin: windowSettingsPlugin },

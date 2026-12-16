@@ -17,6 +17,8 @@ export const messages: Readonly<Record<string, string>> = {
   'ui.sidebar.workspace': '本地工作区',
   'ui.sidebar.footer': '本地模式 · 数据不出本机',
   'ui.waiting': '等待内容',
+  'ui.tab.tabs': '标签页',
+  'ui.tab.close': '关闭标签页',
   'ui.toolwindow.more': '更多',
   'ui.toolwindow.close': '关闭工具窗',
 
@@ -43,6 +45,13 @@ export const messages: Readonly<Record<string, string>> = {
   /* 编辑器 */
   'editor.loading': '正在加载编辑器…',
   'editor.loadFailed': '编辑器加载失败',
+  'editor.document.loading': '正在读取文件…',
+  'editor.document.openFailedFormat': '打开文件失败（{reason}）：{detail}',
+  'editor.document.saveFailedFormat': '保存失败（{reason}）：{detail}',
+  'editor.document.saved': '已保存',
+  'editor.document.unsaved': '未保存',
+  'editor.document.saving': '保存中…',
+  'editor.document.save': '保存',
 
   /* 项目文件树 */
   'project.explorer.chapters': '章节',
@@ -70,6 +79,7 @@ export const messages: Readonly<Record<string, string>> = {
   'workbench.git': 'Git',
   'workbench.search': '搜索',
   'workbench.status': '状态',
+  'workbench.editor.empty': '双击左侧文件打开标签页',
   'workbench.ready': '就绪',
   'workbench.structure': '结构',
   'workbench.changes': '变更',

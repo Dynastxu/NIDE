@@ -143,3 +143,8 @@ dist
 .pnpm-local/
 .tmp/
 .idea/
+# vendored 上游包里的构建产物目录（out / dist）也要进仓库
+!vendor/**/out/
+!vendor/**/out/**
+!vendor/**/dist/
+!vendor/**/dist/**

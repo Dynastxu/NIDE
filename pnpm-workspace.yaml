@@ -1,6 +1,7 @@
 # 工作区：包可以任意深度（ADR 0011），apps 只有一层。
 packages:
   - 'packages/**'
+  - 'vendor/*'
   - 'apps/*'
 
 # 依赖别名：代码里统一 import 'cordis'，换实现只改这一行（ADR 0020）。

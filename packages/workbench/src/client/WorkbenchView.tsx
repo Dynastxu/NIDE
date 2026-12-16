@@ -1,10 +1,24 @@
 import { useState, type ReactElement } from 'react'
-import { FolderTree, GitBranch, Info, Lightbulb, ListTree, Search } from 'lucide-react'
+import { FileText, FolderTree, GitBranch, Info, Lightbulb, ListTree, Search } from 'lucide-react'
 import { useT } from '@nide/i18n'
-import { ToolWindow, ToolWindowTitle } from '@nide/ui'
-import { ProjectExplorer } from '@nide/project/client'
-import { MonacoEditor } from '@nide/editor/client'
+import { defineTemplate } from '@nide/ui-contracts'
+import { TabView, ToolWindow, ToolWindowTitle, type TabItem } from '@nide/ui'
+import { ProjectExplorer, type ExplorerFile } from '@nide/project/client'
+import { EditorFileView } from '@nide/editor/client'
 import { StatusLabel, WorkbenchLayout, type StripeButton, type ZoneId } from './WorkbenchLayout.tsx'
+
+/** 中间主区一个文件都没打开时的空状态。 */
+const EditorEmpty = defineTemplate({ name: 'EditorEmpty' }, () => {
+  const t = useT()
+  return (
+    <div
+      role="status"
+      className="text-muted-foreground flex h-full items-center justify-center p-4 text-xs"
+    >
+      {t('workbench.editor.empty')}
+    </div>
+  )
+})
 
 /** 一个区域视图的按钮定义。 */
 export interface ViewDefinition {
@@ -84,6 +98,29 @@ export function WorkbenchView(): ReactElement {
   const t = useT()
   const [zones, setZones] = useState<Record<ZoneId, boolean>>({ ...INITIAL_ZONES })
   const [active, setActive] = useState<Partial<Record<ZoneId, string>>>({ ...DEFAULT_ACTIVE })
+  /** 中间主区打开的文件（按打开顺序排的标签页）。 */
+  const [openedFiles, setOpenedFiles] = useState<readonly ExplorerFile[]>([])
+  /** 当前选中的标签 id（文件路径）；没有打开文件时为 null。 */
+  const [activeFile, setActiveFile] = useState<string | null>(null)
+
+  /** 双击树里的文件：已经打开就切过去，否则新增一个标签并选中。 */
+  const openFile = (file: ExplorerFile): void => {
+    setOpenedFiles((current) =>
+      current.some((item) => item.path === file.path) ? current : [...current, file]
+    )
+    setActiveFile(file.path)
+  }
+
+  /** 关闭标签页；关的是当前标签就选右边一个，没有就选左边一个。 */
+  const closeFile = (path: string): void => {
+    const index = openedFiles.findIndex((item) => item.path === path)
+    if (index < 0) return
+    const next = openedFiles.filter((item) => item.path !== path)
+    setOpenedFiles(next)
+    if (activeFile === path) {
+      setActiveFile(next[index]?.path ?? next[index - 1]?.path ?? null)
+    }
+  }
 
   /** 点按钮：同一按钮再点收起；否则打开该区并切到这个视图。 */
   const open = (zone: ZoneId, viewId: string): void => {
@@ -123,7 +160,10 @@ export function WorkbenchView(): ReactElement {
 
     const view = views.find((item) => item.id === active[zone]) ?? views[0]!
     const label = t(view.labelKey)
-    const content = zone === 'leftTop' && view.id === 'explorer' ? <ProjectExplorer /> : null
+    const content =
+      zone === 'leftTop' && view.id === 'explorer' ? (
+        <ProjectExplorer onOpenFile={openFile} />
+      ) : null
 
     return (
       <ToolWindow
@@ -139,6 +179,14 @@ export function WorkbenchView(): ReactElement {
     )
   }
 
+  /** 每个打开的文件是一个标签页：icon、标题、内容（编辑器视图）；关闭用默认 ×。 */
+  const tabItems: readonly TabItem[] = openedFiles.map((file) => ({
+    id: file.path,
+    title: file.name,
+    icon: <FileText />,
+    content: <EditorFileView path={file.path} label={file.name} language={file.language} />
+  }))
+
   return (
     <WorkbenchLayout
       zones={zones}
@@ -146,7 +194,17 @@ export function WorkbenchView(): ReactElement {
       onOpen={open}
       status={<StatusLabel text={t('workbench.ready')} />}
       slots={{
-        editor: <MonacoEditor language="markdown" />,
+        editor:
+          tabItems.length > 0 ? (
+            <TabView
+              tabs={tabItems}
+              activeId={activeFile}
+              onSelect={setActiveFile}
+              onClose={closeFile}
+            />
+          ) : (
+            <EditorEmpty />
+          ),
         leftTop: zoneView('leftTop'),
         leftBottom: zoneView('leftBottom'),
         rightTop: zoneView('rightTop'),

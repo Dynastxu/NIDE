@@ -42,12 +42,15 @@
 | 区域内容 | ✅ 左上区是 `@nide/project` 的文件树；其余区域暂时没有启用的视图（无按钮、不渲染工具窗） |
 | 占位视图 | ⏸ 收进 `DEBUG_SAMPLE_VIEWS`，只留代码不执行 |
 | 每区多视图 | ✅ 按钮带 `viewId`，同区分组、点击切换/收起（当前每区只启用了已实现的那几个） |
+| 中间主视图 | ✅ `@nide/ui` 的 `TabView` 标签页：每个打开的文件一个标签（icon + 标题 + 默认 × 关闭）；双击左侧文件打开 / 已开则切过去；切标签不丢编辑器状态（ADR 0031 / 0032） |
+| 文件编辑 | ✅ `@nide/editor` 的 `EditorFileView`：挂载读文件、Ctrl/Cmd+S 或按钮保存、状态条显示已保存/未保存/失败 |
 
 ## 边界
 
-- 依赖：`core`（窗口形状）、`windows`（注册）、`ui-contracts`（接口/模板）、`ui`（默认组件）、`i18n`。
-- 不依赖任何业务能力包（git / editor / project）——它们反过来往这里贡献内容。
-- 不读磁盘、不解析章节；内容全部来自贡献。
+- 依赖：`core`（窗口形状）、`windows`（注册）、`ui-contracts`（模板）、`ui`（布局 + `TabView`）、`i18n`、
+  `project`（client：文件树 `ProjectExplorer`）、`editor`（client：`EditorFileView`）。
+- 窗口状态（展开的区、激活视图、打开的文件列表、选中的标签）在工作台；不读盘、不解析正文——
+  文件读写走 `@nide/editor` 的 `editor.read` / `editor.write`（ADR 0031）。
 
 ## 入口
 

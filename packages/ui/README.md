@@ -17,7 +17,7 @@ shadcn 组件**不是模板**：要进插槽的控件由 `src/kit/` 包一层 `d
 | 目录 | 放什么 |
 | --- | --- |
 | `src/components/ui/` | shadcn base 组件源码（button / card / separator / scroll-area / sidebar / input） |
-| `src/kit/` | 模板：终态（Button / Input / TitleBar 的按钮）与组合（SidebarLayout / TitleBar / SidebarNav） |
+| `src/kit/` | 模板：终态（Button / Input / TitleBar 的按钮 / Tree / TreeMenu / TabView）与组合（SidebarLayout / TitleBar / SidebarNav / ToolWindow） |
 | `src/lib/utils.ts` | `cn()`（clsx + tailwind-merge），与 shadcn 上游路径一致 |
 | `src/styles/cn.css` | base 风格的 `cn-*` 类（从 style-vega.css 摘出用到的部分） |
 

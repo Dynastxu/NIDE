@@ -3,6 +3,8 @@
 - 状态：已采纳
 - 日期：2026-12-16
 - 关联：ADR 0023（UI 栈：shadcn / Lucide）、ADR 0029（`project` 拥有结构化内容）、ADR 0027（业务包）
+- 修订：vendored 位置改为仓库根 `vendor/monaco`，包名 `@nide/monaco`（见 `vendor/README.md`）；
+  文件读写与标签页归 `@nide/editor`（ADR 0031）。
 
 ## 背景
 
@@ -22,28 +24,32 @@
 
 ## 结论
 
-- 新增客户端包 **`@nide/editor`**（目录 `packages/editor`）。它只提供可复用的文本编辑
-  器模板，不读文件、不调 RPC、不管保存与脏标记——那些归 `project` / 之后的编辑会话。
-- 依赖 `monaco-editor`（版本进 lockfile），由 electron-vite 打进 `out/renderer`。
+- 新增包 **`@nide/editor`**（目录 `packages/editor`，host + client）：client 提供
+  `MonacoEditor`（纯外壳）与 `EditorFileView`（打开 / 编辑 / 保存一个文件）；host 提供
+  `editor.read` / `editor.write`（ADR 0031）。
+- **vendored**：Monaco 0.57.0 的 ESM 发行物放在仓库根 **`vendor/monaco`**（与 `packages/`
+  同级），包名改为 **`@nide/monaco`**，由 pnpm 作为工作区包链接；`@nide/editor` 依赖
+  `@nide/monaco`，不再装 npm 上的 `monaco-editor`。由 electron-vite 打进 `out/renderer`。
   **不用 `@monaco-editor/loader`、不用 `@monaco-editor/react`、运行时无 CDN**。
 - worker 走 Vite 的 `?worker` 本地导入：`MonacoEnvironment.getWorker` 返回
   `new EditorWorker()`。没有远程 worker、没有外链资源。
 - 模板 `MonacoEditor`（`defineTemplate`）属性：`value` / `language` / `readOnly` /
-  `onChange` / `label`；自己管容器、创建/销毁编辑器、受控同步，不泄漏 monaco 类型到
+  `onChange` / `onSave` / `label`；自己管容器、创建/销毁编辑器、受控同步，不泄漏 monaco 类型到
   调用方（对外只暴露模板与 props 类型）。
 - **Monaco 只在编辑器挂载时动态 import**（`import('./monaco-runtime.ts')`）：它单独成
   chunk，欢迎 / 设置 / 错误窗口不下载它。这和旧实现"Monaco 只在主窗口加载"是同一条
-  事实；只有 `@nide/editor` 自己 import monaco，别处不许直接依赖 monaco-editor。
+  事实；只有 `@nide/editor` 自己 import `@nide/monaco`，别处不许直接依赖它。
 - 主题先用 Monaco 内建 `vs-dark`（当前应用只有深色）。主题切换 / 语义 token 映射之后
   再做；Monaco 各语言 NLS 的按需切换这轮不做（界面只有内建 `en` 文案）。
-- 工作台 `editor` 插槽挂 `<MonacoEditor language="markdown" />`，是一份空草稿：
-  文件打开 / 保存 / 标签页 / 脏标记都不在这轮。
+- 工作台中间主区用 `@nide/ui` 的 `TabView` 标签页展示打开的文件：双击左侧文件以新标签
+  打开（ADR 0031）；不再有空白草稿。
 
 ## 代价
 
 - renderer 多一个几百 KB~数 MB 的按需 chunk，以及一个 worker 资产；构建时间变长。
 - Monaco 自带一套编辑器 UI（右键菜单、查找框等），暂时是英文内建文案。
-- `monaco-editor` 只允许被 `@nide/editor` import（包依赖写在它自己 `package.json`）。
+- `@nide/monaco` 只允许被 `@nide/editor` import（依赖写在自己 `package.json`）；`vendor/monaco`
+  不参与 eslint / prettier，也不被我们的 tsconfig 直接 include（走它自带的 d.ts）。
 
 ## 何时重看
 

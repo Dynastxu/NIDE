@@ -21,6 +21,7 @@ export {
   type ToolWindowProps,
   type ToolWindowTitleProps
 } from './kit/ToolWindow.tsx'
+export { TabView, type TabItem, type TabViewProps } from './kit/TabView.tsx'
 export { SidebarLayout, type SidebarLayoutProps } from './kit/SidebarLayout.tsx'
 export { SidebarNav, type SidebarNavItem, type SidebarNavProps } from './kit/SidebarNav.tsx'
 export {

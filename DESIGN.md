@@ -75,7 +75,7 @@ NIDE 是小说工程化 IDE：把一本书拆成结构化的工程（章节、�
 | | `yaml` | host | YAML 解析与序列化（`yaml` 库的薄封装） |
 | | `ui` | client | 模板 / 插槽契约、stores、渲染器 |
 | | `sdk` | client（内置与第三方） | 客户端桥：调宿主方法 |
-| 宿主能力 | `project` | host | `ctx.project`：项目模型（`project.yaml`、当前项目、最近列表）与项目结构化内容（章节 / 卷 / 图鉴 / 线索的扫描、新建、正文读写、改名、删除，ADR 0029） |
+| 宿主能力 | `project` | host | `ctx.project`：项目模型（`project.yaml`、当前项目、最近列表）与项目结构化内容（章节 / 卷 / 图鉴 / 线索的扫描、骨架新建与结构校验，ADR 0029） |
 | | `config` | host | `ctx.config`：`.nide/config.yml` |
 | | `preferences` | host | `ctx.preferences`：用户级偏好（语言 / 主题 / 密度 / 日志级别） |
 | | `i18n` | host | `ctx.i18n`：词条注册表 + 解析（**容器**，不含语言） |
@@ -93,6 +93,7 @@ NIDE 是小说工程化 IDE：把一本书拆成结构化的工程（章节、�
 | | `git` | host + client | `ctx.git` + 版本控制 / 提交视图 |
 | | `plugins` | host + client | `ctx.plugins`（清单 / 启停 / 贡献点 / 权限 / 存储）+ 插件管理界面 |
 | | `workbench` `welcome` `settings` | host + client | host 半注册窗口描述符；client 半是窗口本体 |
+| | `editor` | host + client | `editor.read` / `editor.write`（当前项目根内的文本文件，ADR 0031）；client 的 `MonacoEditor` / `EditorFileView`（vendored `@nide/monaco`，ADR 0030） |
 | 客户端 | `editor` `explorer` | client | 编辑器 / 文件树的模板与 store |
 | 应用 | `apps/desktop` | 三进程 | bootstrap：建 ctx、加载清单、Electron 适配 |
 

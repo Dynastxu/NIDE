@@ -83,6 +83,7 @@ async function readPackages(): Promise<Map<string, Pkg>> {
     }
   }
   await walk('packages')
+  await walk('vendor')
   await walk('apps')
   return pkgs
 }

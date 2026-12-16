@@ -13,6 +13,8 @@ export interface MonacoEditorProps {
   readOnly?: boolean
   /** 用户每次编辑后的回调 */
   onChange?: (value: string) => void
+  /** 用户按 Ctrl/Cmd+S 时回调（参数是编辑器当前全文） */
+  onSave?: (value: string) => void
   /** 无障碍标签（可选） */
   label?: string
 }
@@ -42,6 +44,8 @@ export const MonacoEditor = defineTemplate<MonacoEditorProps>(
     const handleRef = useRef<MonacoEditorHandle | null>(null)
     const onChangeRef = useRef(props.onChange)
     onChangeRef.current = props.onChange
+    const onSaveRef = useRef(props.onSave)
+    onSaveRef.current = props.onSave
     const [phase, setPhase] = useState<EditorPhase>('loading')
     const [error, setError] = useState<string | null>(null)
 
@@ -68,6 +72,9 @@ export const MonacoEditor = defineTemplate<MonacoEditorProps>(
               },
               (next) => {
                 onChangeRef.current?.(next)
+              },
+              (value) => {
+                onSaveRef.current?.(value)
               }
             )
             setPhase('ready')

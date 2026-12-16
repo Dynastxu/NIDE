@@ -6,5 +6,9 @@ import { ProjectExplorer } from './ProjectExplorer.tsx'
  * 提供工作台的文件树视图；不作为窗口（`windowTypes` 为空，花名册会跳过它），
  * 由 `@nide/workbench` 直接组合。
  */
-export { ProjectExplorer }
+export {
+  ProjectExplorer,
+  type ExplorerFile,
+  type ProjectExplorerProps
+} from './ProjectExplorer.tsx'
 export default ProjectExplorer

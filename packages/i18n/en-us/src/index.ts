@@ -16,6 +16,8 @@ export const messages: Readonly<Record<string, string>> = {
   'ui.sidebar.workspace': 'Local workspace',
   'ui.sidebar.footer': 'Local mode · data stays on this machine',
   'ui.waiting': 'Waiting for content',
+  'ui.tab.tabs': 'Tabs',
+  'ui.tab.close': 'Close tab',
   'ui.toolwindow.more': 'More',
   'ui.toolwindow.close': 'Close tool window',
 
@@ -41,6 +43,13 @@ export const messages: Readonly<Record<string, string>> = {
 
   'editor.loading': 'Loading editor…',
   'editor.loadFailed': 'Failed to load the editor',
+  'editor.document.loading': 'Reading file…',
+  'editor.document.openFailedFormat': 'Could not open file ({reason}): {detail}',
+  'editor.document.saveFailedFormat': 'Could not save ({reason}): {detail}',
+  'editor.document.saved': 'Saved',
+  'editor.document.unsaved': 'Unsaved',
+  'editor.document.saving': 'Saving…',
+  'editor.document.save': 'Save',
 
   'project.explorer.chapters': 'Chapters',
   'project.explorer.compendiums': 'Compendium',
@@ -66,6 +75,7 @@ export const messages: Readonly<Record<string, string>> = {
   'workbench.git': 'Git',
   'workbench.search': 'Search',
   'workbench.status': 'Status',
+  'workbench.editor.empty': 'Double-click a file on the left to open a tab',
   'workbench.ready': 'Ready',
   'workbench.structure': 'Structure',
   'workbench.changes': 'Changes',

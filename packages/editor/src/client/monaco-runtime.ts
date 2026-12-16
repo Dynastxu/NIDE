@@ -1,8 +1,8 @@
 // 只要编辑器内核 + Markdown 高亮；完整入口（`monaco-editor`）会带上全部语言与 ts/json 等
 // 大 worker（构建产物 17MB+）。小说正文是 Markdown，先只注册这一种语言。
-import * as monaco from 'monaco-editor/editor/editor.api'
-import 'monaco-editor/languages/definitions/markdown/register'
-import EditorWorker from 'monaco-editor/editor/editor.worker?worker'
+import * as monaco from '@nide/monaco/editor/editor.api'
+import '@nide/monaco/languages/definitions/markdown/register'
+import EditorWorker from '@nide/monaco/editor/editor.worker?worker'
 
 /** 创建 Monaco 编辑器时的参数（默认值已由 `MonacoEditor` 填好）。 */
 export interface MonacoEditorRuntimeOptions {
@@ -57,17 +57,19 @@ globalEnv.MonacoEnvironment = {
  * 在当前文档里创建一个 Monaco 编辑器。
  *
  * 必须只在浏览器里、且通过动态 `import('./monaco-runtime.ts')` 调用：本模块静态 import
- * 了完整的 `monaco-editor`，属于按需加载的大 chunk。
+ * 了 `@nide/monaco` 的编辑器和语言注册，属于按需加载的大 chunk。
  *
  * @param container - 挂载编辑器的容器元素
  * @param options - 初始内容、语言、只读与无障碍标签
  * @param onChange - 内容变化回调（每次用户编辑）
+ * @param onSave - Ctrl/Cmd+S 时调用，参数是编辑器当前全文（可选）
  * @returns 句柄；调用方需在卸载时 `dispose()`
  */
 export function createMonacoEditor(
   container: HTMLElement,
   options: MonacoEditorRuntimeOptions,
-  onChange: (value: string) => void
+  onChange: (value: string) => void,
+  onSave?: (value: string) => void
 ): MonacoEditorHandle {
   const editor = monaco.editor.create(container, {
     value: options.value,
@@ -79,6 +81,11 @@ export function createMonacoEditor(
     minimap: { enabled: false },
     scrollBeyondLastLine: false,
     ariaLabel: options.label
+  })
+
+  // Ctrl/Cmd+S：用 Monaco 的命令注册，避免触发浏览器“保存网页”
+  editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => {
+    onSave?.(editor.getValue())
   })
 
   const subscription = editor.onDidChangeModelContent(() => {

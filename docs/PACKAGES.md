@@ -23,7 +23,7 @@
 
 | 包 | 提供什么 | 删了会怎样 |
 | --- | --- | --- |
-| `project` | `ctx.project`：项目模型与项目结构化内容（`.nide/project.yaml`、当前项目、最近列表；章节 / 卷 / 图鉴 / 线索的扫描、新建、正文读写、改名、删除，ADR 0029） | 窗口不知道开哪扇；项目与里面的内容都读不了 / 写不了 |
+| `project` | `ctx.project`：项目模型与项目结构化内容（`.nide/project.yaml`、当前项目、最近列表；章节 / 卷 / 图鉴 / 线索的扫描、骨架新建与结构校验，ADR 0029）；文本正文读写归 `editor`（ADR 0031） | 窗口不知道开哪扇；项目结构与内容读不了 / 建不了 |
 | `config` | `ctx.config`：`.nide/config.yml` | 内容目录无从判断，保存不知道写哪 |
 | `secrets` | `ctx.secrets`：密钥仓 | API key 只能明文落盘 |
 | `plugin-backend` | 插件后端子进程（fork / 握手 / 调用） | 插件只能有前端，不能在 Node 里干活 |
@@ -61,7 +61,7 @@
 
 | 包 | 提供什么 | 删了会怎样 |
 | --- | --- | --- |
-| `editor` | 文本编辑器模板：vendored Monaco（npm 依赖本地打包，含 worker，无 CDN / loader；ADR 0030）；不读文件、不保存 | 工作台没有文本编辑器，得自己重写行号 / 选区 / 撤销栈 |
+| `editor` | 文本编辑器（host + client）：host 的 `editor.read` / `editor.write` 读写当前项目根内文本文件；client 的 `MonacoEditor` / `EditorFileView`（vendored `@nide/monaco`，`vendor/monaco`；本地打包无 CDN）；ADR 0030 / 0031 | 不能打开、编辑、保存文件；主视图没有文本编辑器（得自己重写行号 / 选区 / 撤销栈） |
 | `explorer` | 文件树模板 + 该能力的 store | 找不到文件 |
 
 ## 应用

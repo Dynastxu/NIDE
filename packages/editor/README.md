@@ -1,39 +1,49 @@
 # packages/editor
 
-**文本编辑器。** 把 Monaco 本地 vendored 进来，提供一个可复用的 `MonacoEditor` 模板
-（ADR 0030）。只做"容器 + 编辑器实例"；不读文件、不调 RPC、不管保存与脏标记。
+**文本编辑器（host + client）。** 把 Monaco 本地 vendored（`vendor/monaco` → `@nide/monaco`）
+提供可复用的 `MonacoEditor` 模板；自己拥有**文本文件读写**与编辑器文件视图（ADR 0030 /
+ADR 0031）。不解析项目结构、不管标签页外壳。
 
 ## 现在有什么
 
 | 部分 | 状态 |
 | --- | --- |
-| `MonacoEditor` 模板（`value` / `language` / `readOnly` / `onChange` / `label`） | ✅ |
-| Monaco 本地打包（`?worker` + 动态 chunk，无 CDN / loader） | ✅ |
-| 工作台中间 `editor` 插槽挂上编辑一份空草稿的 Markdown 编辑器 | ✅ |
-| 打开项目文件 / 保存 / 标签页 / 脏标记 | ⏸ 之后的编辑会话，不在本包 |
-| Monaco 主题跟随宿主 token、NLS 语言切换、多语言 worker | ⏸ 现在只有内建 `vs-dark` 与英文 UI 文案 |
+| host：`editorPlugin` 注册 RPC `editor.read(path)` / `editor.write(path, text)`（仅当前项目根内 UTF-8 文本；越界/无项目/读写失败返回 `{ ok:false, reason }`） | ✅ |
+| client：`MonacoEditor`（`value` / `language` / `readOnly` / `onChange` / `onSave` / `label`） | ✅ |
+| client：`EditorFileView`（挂载读文件 → Monaco 编辑 → Ctrl/Cmd+S 或"保存"按钮写回；底部状态条：已保存 / 未保存 / 保存中 / 失败原因） | ✅ |
+| Monaco 本地 vendored：`@nide/monaco`（`vendor/monaco`，仅编辑器内核 + Markdown 高亮 + editor worker，动态 chunk） | ✅ |
+| 标签页外壳（`TabView`）在 `@nide/ui`，由 `WorkbenchView` 组合 | ✅ |
+| 主题跟随宿主 token、NLS 语言切换、JSON/TS 等语言 worker、冲突检测、关闭前未保存确认 | ⏸ |
 
 ## 边界
 
-- 依赖：`monaco-editor`（仅本包可以 import）、`react`、`@nide/ui-contracts`（`defineTemplate`）、
-  `@nide/i18n`（加载/失败文案）。
-- 不依赖 `project` / `sdk` / `ui`：其他窗口或面板要编辑器就把模板放进去，自己给内容与回调。
+- 依赖：`@nide/monaco`（唯一 import Monaco 的地方）、`@nide/project`（host 端拿当前项目根；类型）、
+  `@nide/sdk`、`@nide/i18n`、`@nide/ui-contracts`、`react`、`cordis`（host）。
+- **不**解析项目结构（scan / 章节元数据归 `project`）；**不**管标签栏布局（归 `ui` 的 `TabView`
+  与工作台）；不把文件读写放回 `project`。
 - Monaco 只在 `MonacoEditor` 挂载后动态 `import('./monaco-runtime.ts')`；模块顶层不 import monaco，
-  所以只有挂载了编辑器的窗口才会下载那个 chunk。
+  欢迎 / 设置 / 错误窗口不会下载那个 chunk。
+- 其他包要编辑器：依赖 `@nide/editor` 的 client 模板，别直接依赖 `@nide/monaco` 写另一个包装。
 
 ## 入口
 
 ```ts
-import { MonacoEditor, type MonacoEditorProps } from '@nide/editor/client'
+import { MonacoEditor, EditorFileView } from '@nide/editor/client'
+import editorPlugin from '@nide/editor/host'
 ```
 
 ```tsx
 <MonacoEditor language="markdown" value={text} onChange={setText} />
+<EditorFileView path={chapter.file} label={chapter.name} />
 ```
+
+RPC（渲染进程）：`useHost().invoke('editor', 'read', path)` / `invoke('editor', 'write', path, text)`。
 
 ## 怎么验证
 
-- `pnpm vitest run packages/editor`：模板在未挂载前是 loading 状态（不触碰 DOM / Monaco）。
-- `pnpm build` 后看 `out/renderer/assets/`：Monaco 是单独的大 chunk 与 worker 文件，
-  欢迎 / 设置窗口的入口 chunk 不含它。手动：`pnpm dev` 打开项目进工作台，中间应出现
-  带行号的深色 Markdown 编辑器，可以输入、选择、撤销。
+- `pnpm vitest run packages/editor`：MonacoEditor 挂载前 loading 态；`editor.read/write` 的项目内
+  读写、相对路径、越界拒绝、无项目、非法输入。
+- `pnpm build`：`out/renderer/assets/` 只有 `monaco-runtime-*.js`（约 5MB）、
+  `monaco-runtime-*.css`、`editor.worker-*.js`、`markdown-*.js`，由 `@nide/monaco` 本地打包。
+- `pnpm dev`：工作台左侧双击章节 → 中间出现标签页（icon + 标题 + ×）→ 编辑 → Ctrl+S / 保存 →
+  底部显示"已保存"，磁盘文件内容随之变化。

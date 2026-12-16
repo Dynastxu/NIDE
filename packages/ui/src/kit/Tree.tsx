@@ -95,6 +95,8 @@ export interface TreeProps {
   onToggle?: (id: string) => void
   /** 选中一个节点 */
   onSelect?: (id: string) => void
+  /** 双击一个节点（打开 / 激活；文件树用它打开文件） */
+  onActivate?: (id: string) => void
   /**
    * 右键某个节点（`node`）或树里空白处（`null`）时给出菜单项。
    *
@@ -195,6 +197,9 @@ export const Tree = defineTemplate<TreeProps>({ name: 'Tree' }, (props) => {
               className="flex min-w-0 flex-1 items-center gap-1.5 text-left text-xs"
               onClick={() => {
                 props.onSelect?.(node.id)
+              }}
+              onDoubleClick={() => {
+                props.onActivate?.(node.id)
               }}
             >
               {node.icon ? (

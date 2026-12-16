@@ -5,6 +5,7 @@
   "description": "Electron 壳：三个进程的 bootstrap（主进程 / host / 渲染进程）",
   "dependencies": {
     "@nide/core": "workspace:*",
+    "@nide/editor": "workspace:*",
     "@nide/host": "workspace:*",
     "@nide/i18n": "workspace:*",
     "@nide/i18n-en-us": "workspace:*",
