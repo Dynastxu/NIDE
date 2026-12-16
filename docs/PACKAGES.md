@@ -23,8 +23,7 @@
 
 | 包 | 提供什么 | 删了会怎样 |
 | --- | --- | --- |
-| `project` | `ctx.project`：项目模型（`.nide/project.yaml`、分区根路径、当前项目、最近列表） | 窗口不知道开哪扇；章节/图鉴/线索各拼一遍路径 |
-| `content` | `ctx.content`：文件树 / 章节 / 伏笔 / 图鉴 / 概述 | 读不了项目内容 |
+| `project` | `ctx.project`：项目模型与项目结构化内容（`.nide/project.yaml`、当前项目、最近列表；章节 / 卷 / 图鉴 / 线索的扫描、新建、正文读写、改名、删除，ADR 0029） | 窗口不知道开哪扇；项目与里面的内容都读不了 / 写不了 |
 | `config` | `ctx.config`：`.nide/config.yml` | 内容目录无从判断，保存不知道写哪 |
 | `secrets` | `ctx.secrets`：密钥仓 | API key 只能明文落盘 |
 | `plugin-backend` | 插件后端子进程（fork / 握手 / 调用） | 插件只能有前端，不能在 Node 里干活 |

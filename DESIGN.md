@@ -53,7 +53,7 @@ NIDE 是小说工程化 IDE：把一本书拆成结构化的工程（章节、�
 | 种类 | 是什么 | 导出插件吗 | 例子 |
 | --- | --- | --- | --- |
 | **库** | 被插件 import 的纯代码 | 否 | `core` `ui` `sdk` |
-| **能力** | 一个插件：提供 ctx 名字，或注册窗口 / 插槽 / 模板 | 是（每进程最多一个） | `project` `content` `git` `workbench` |
+| **能力** | 一个插件：提供 ctx 名字，或注册窗口 / 插槽 / 模板 | 是（每进程最多一个） | `project` `git` `workbench` |
 | **Bootstrap** | 创建 ctx、加载清单、Electron 平台适配 | 否 | `apps/desktop` |
 
 **四条规则**（ADR 0009）：
@@ -75,8 +75,7 @@ NIDE 是小说工程化 IDE：把一本书拆成结构化的工程（章节、�
 | | `yaml` | host | YAML 解析与序列化（`yaml` 库的薄封装） |
 | | `ui` | client | 模板 / 插槽契约、stores、渲染器 |
 | | `sdk` | client（内置与第三方） | 客户端桥：调宿主方法 |
-| 宿主能力 | `project` | host | `ctx.project`：项目模型（`project.yaml`、分区根路径、当前项目、最近列表） |
-| | `content` | host | `ctx.content`：文件树 / 章节 / 伏笔 / 图鉴 / 概述 |
+| 宿主能力 | `project` | host | `ctx.project`：项目模型（`project.yaml`、当前项目、最近列表）与项目结构化内容（章节 / 卷 / 图鉴 / 线索的扫描、新建、正文读写、改名、删除，ADR 0029） |
 | | `config` | host | `ctx.config`：`.nide/config.yml` |
 | | `preferences` | host | `ctx.preferences`：用户级偏好（语言 / 主题 / 密度 / 日志级别） |
 | | `i18n` | host | `ctx.i18n`：词条注册表 + 解析（**容器**，不含语言） |

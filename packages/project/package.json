@@ -2,7 +2,7 @@
   "name": "@nide/project",
   "private": true,
   "type": "module",
-  "description": "项目模型：project.yaml 配置、当前项目与最近列表、新建与扫描；并提供工作台文件树视图",
+  "description": "项目模型与结构化内容：project.yaml 配置、当前/最近项目、章节/图鉴/线索的扫描与新建；并提供工作台文件树视图",
   "exports": {
     ".": "./src/index.ts",
     "./*": "./src/*"

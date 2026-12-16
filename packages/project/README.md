@@ -1,6 +1,6 @@
 # packages/project
 
-**项目模型。** `ctx.project`：项目配置（`.nide/project.yaml`）、当前项目、最近列表（ADR 0022）。
+**项目模型与项目结构化内容。** `ctx.project`：项目配置（`.nide/project.yaml`）、当前项目、最近列表（ADR 0022）；章节 / 卷 / 图鉴 / 线索的扫描、新建与正文读写（ADR 0029：不再拆 `document` / `content` 包，结构化内容由本包直接拥有）。
 
 ## 负责什么
 

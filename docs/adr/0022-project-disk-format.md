@@ -2,11 +2,11 @@
 
 - 状态：已采纳
 - 日期：2026-11-28
+- 修订：ADR 0029（2026-12-16）——项目结构化内容归 `project`，不再拆 `document` / `content`；本 ADR 中把读取分给这两个包的表述作废。
 
 ## 背景
 
-`project` 是**项目模型的所有者**：它管项目结构、配置、当前项目与最近列表。其它能力
-（`document` / `content` / `git`）从 `ctx.project` 拿分区路径，而不是自己拼。
+`project` 是**项目模型与项目结构化内容的所有者**（ADR 0029）：它管项目配置、当前项目、最近列表，也管章节 / 卷 / 图鉴 / 线索的扫描、新建、正文读写、改名与删除。其它能力（如 `git`）需要时从 `ctx.project` 拿分区路径，而不是自己拼。
 
 DESIGN 之前没写"一个小说项目在磁盘上长什么样"。这份 ADR 把它定下来。
 
@@ -75,7 +75,7 @@ writing_style: WRITING-STYLE.md
   sort: 1
   ```
 
-  正文里**不放 frontmatter**：元数据全在 `.yaml` 里，`document` 只读 `.md`。
+  正文里**不放 frontmatter**：元数据全在 `.yaml` 里，`project` 读正文只读 `.md`。
 
 ### `compendium/`：图鉴，可嵌套
 
@@ -132,7 +132,7 @@ related:
 - `project` 依赖 `core`（格式类型 + 名字规则）、`host`（`ctx.host`）、`fs`、`yaml`。
 - **依赖规则要改**：能力包可以依赖库（`core` / `host` / `fs` / `yaml` / `ui` / `sdk`），
   能力包之间仍然禁止互相 import。
-- `document` 只读 `.md`（元数据在 `.yaml`），`content` 从 `ctx.project` 拿章节根与卷结构。
+- `project` 自己读写这些内容：正文只碰 `.md`（元数据在 `.yaml`），章节根与卷结构从自己的配置解析；不再拆 `document` / `content` 包（ADR 0029）。
 
 ## 何时重看
 
