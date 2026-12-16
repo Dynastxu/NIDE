@@ -1,4 +1,3 @@
-import fs from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 import {
@@ -38,16 +37,6 @@ import type { HostMessage } from '../host/index.ts'
 
 /** 开发态：electron-vite 会注入渲染进程的 dev server 地址。 */
 const isDev = !app.isPackaged
-
-// 排障：main 侧写仓库根的 main-debug.log（终端 stdio 不可靠）
-const debugFile = path.join(process.cwd(), 'main-debug.log')
-const debug = (line: string): void => {
-  try {
-    fs.appendFileSync(debugFile, `${new Date().toISOString()} ${line}\n`, 'utf8')
-  } catch {
-    // 排障日志失败不影响运行
-  }
-}
 
 /**
  * 按描述符建一扇窗。
@@ -261,7 +250,6 @@ app.whenReady().then(() => {
   })
 
   const host = forkHost()
-  debug(`fork host pid=${String(host.pid)}`)
 
   // 一条直连通道：port1 给 host，port2 给启动窗口的渲染进程
   const { port1, port2 } = new MessageChannelMain()
@@ -277,7 +265,6 @@ app.whenReady().then(() => {
     }
 
     if (message.type === 'ready') {
-      debug(`host ready plan=${message.plan.kind}`)
       if (message.plan.kind === 'fatal') {
         createWindow(
           host,
@@ -312,7 +299,6 @@ app.whenReady().then(() => {
 
   // 渲染进程请求"再开一扇窗"：问 host 要计划，再照着描述符建
   ipcMain.on(WINDOW_CHANNELS.open, (_event, request: WindowOpenRequest) => {
-    debug(`open window request=${request.id}`)
     void openWindow(host, request).catch((error: unknown) => {
       console.error('[nide] 开窗失败：', error)
       // 开窗失败不能静默：给用户一扇错误窗口，说明是哪一步坏了
@@ -325,7 +311,6 @@ app.whenReady().then(() => {
   })
 
   host.on('exit', (code) => {
-    debug(`host exit code=${String(code)}`)
     if (code !== 0) createWindow(host, ERROR_WINDOW_DESCRIPTOR, `host 进程退出（code ${code}）`)
   })
 

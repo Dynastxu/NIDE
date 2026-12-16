@@ -77,7 +77,6 @@ ipcRenderer.on(HOST_PORT_CHANNEL, (event) => {
   if (!received) return
 
   port = received
-  console.log('[preload] port received')
   received.onmessage = (message) => {
     const frame = message.data
     if (!isRpcResponse(frame)) return
@@ -132,7 +131,6 @@ function waitForPort(): Promise<BridgePort> {
 async function invoke<T>(namespace: string, method: string, ...args: unknown[]): Promise<T> {
   const target = await waitForPort()
   const id = `r${++sequence}`
-  console.log('[preload] invoke', namespace, method, args)
 
   return new Promise<T>((resolve, reject) => {
     pending.set(id, { resolve: resolve as (value: unknown) => void, reject })

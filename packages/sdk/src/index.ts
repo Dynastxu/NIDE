@@ -79,22 +79,32 @@ function bridge(): HostBridge | undefined {
 }
 
 /**
+ * 宿主 API 的唯一门面对象。
+ *
+ * 方法每次调用都重新读全局桥，所以 host 重启后不用重新取门面；
+ * 对象本身始终是同一个——`useEffect(..., [host])` 不会每次渲染都重跑
+ * （每次返回新对象会让依赖它的 effect 陷入"调用 → setState → 再调用"的死循环）。
+ */
+const hostApi: HostApi = {
+  available: () => bridge()?.available() ?? false,
+  invoke: <T>(namespace: string, method: string, ...args: unknown[]): Promise<T> => {
+    const current = bridge()
+    if (!current) return Promise.reject(new Error('host bridge is not available'))
+    return current.invoke<T>(namespace, method, ...args)
+  }
+}
+
+/**
  * 取宿主 API 门面。
  *
  * **不是 React Hook**：可以在任何地方调用（组件里、事件回调里、模块顶层）。
- * 每次调用都读一次全局桥，所以 host 重启后不需要重新获取。
+ * 每次调用都读一次全局桥，所以 host 重启后不需要重新获取；
+ * 返回的门面是同一个稳定对象，可以安全地放进 React 依赖数组。
  *
  * @returns 门面对象；桥不存在时 `available()` 为 `false`，`invoke` 会 reject
  */
 export function useHost(): HostApi {
-  return {
-    available: () => bridge()?.available() ?? false,
-    invoke: <T>(namespace: string, method: string, ...args: unknown[]): Promise<T> => {
-      const current = bridge()
-      if (!current) return Promise.reject(new Error('host bridge is not available'))
-      return current.invoke<T>(namespace, method, ...args)
-    }
-  }
+  return hostApi
 }
 
 /**

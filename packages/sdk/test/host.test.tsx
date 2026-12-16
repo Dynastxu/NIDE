@@ -48,6 +48,11 @@ describe('useHost', () => {
     expect(calls).toEqual([['project', 'list', 1, 'two']])
   })
 
+  it('返回同一个稳定的门面对象（可安全放进 React 依赖数组）', () => {
+    fakeWindow()
+    expect(useHost()).toBe(useHost())
+  })
+
   it('每次调用都重新读全局桥（host 重启后不用重新取门面）', async () => {
     const api = useHost()
 
