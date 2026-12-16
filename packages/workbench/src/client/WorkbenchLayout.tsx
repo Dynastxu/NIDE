@@ -232,16 +232,25 @@ export const WorkbenchLayout = defineTemplate<WorkbenchLayoutProps, [typeof WORK
   }
 )
 
-/** 侧边按钮条：上 / 中 / 下三组按钮，组间有分割线，最后一组被推到条底部。 */
+/**
+ * 侧边按钮条：上 / 中 / 下三组按钮，最后一组被推到条底部。
+ *
+ * 分割线画在上组与中组之间，且**只有这两组都有按钮时才画**（左右两侧同规则）——
+ * 某组没有视图时不该留下一条悬空的线。
+ */
 function Stripe(props: {
   side: 'left' | 'right'
   buttons: readonly StripeButton[]
   onOpen: (zone: ZoneId, viewId: string) => void
 }): React.ReactElement {
+  const sideButtons = props.buttons.filter((button) => button.side === props.side)
+  const has = (anchor: StripeButton['anchor']): boolean =>
+    sideButtons.some((button) => button.anchor === anchor)
+
   const group = (anchor: StripeButton['anchor']): ReactNode => (
     <div className="flex w-full flex-col items-center gap-1" data-anchor={anchor}>
-      {props.buttons
-        .filter((button) => button.side === props.side && button.anchor === anchor)
+      {sideButtons
+        .filter((button) => button.anchor === anchor)
         .map((button) => (
           <button
             key={`${button.zone}:${button.viewId}`}
@@ -279,7 +288,7 @@ function Stripe(props: {
       }`}
     >
       {group('top')}
-      {divider()}
+      {has('top') && has('middle') ? divider() : null}
       {group('middle')}
       {/* 剩余空间把最后一组推到按钮条底部；底栏这组不画分割线 */}
       <div className="min-h-0 flex-1" />

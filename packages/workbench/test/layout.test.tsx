@@ -141,12 +141,12 @@ const slots = {
   bottomRight: <Pane />
 }
 
-const render = (value: typeof slots): string =>
+const render = (value: typeof slots, list: readonly StripeButton[] = buttons): string =>
   renderToStaticMarkup(
     <I18nProvider i18n={i18n}>
       <WorkbenchLayout
         zones={zones}
-        stripeButtons={buttons}
+        stripeButtons={list}
         onOpen={() => {}}
         status={<span>就绪</span>}
         slots={value}
@@ -173,6 +173,20 @@ describe('WorkbenchLayout', () => {
     expect(html).toContain('data-anchor="bottom"')
     // 每条按钮条只有上/中之间一条分割线（共 2 条）；底栏那组不画
     expect(html.match(/data-slot="stripe-divider"/g)).toHaveLength(2)
+  })
+
+  it('某侧缺了中组按钮就不画分割线（只剩上组也一样）', () => {
+    const onlyTopAndBottom = buttons.filter((button) => button.anchor !== 'middle')
+    const html = render(slots, onlyTopAndBottom)
+    expect(html).not.toContain('data-slot="stripe-divider"')
+  })
+
+  it('右侧缺中组时只去掉右侧的分割线（左侧仍有）', () => {
+    const leftFullRightWithoutMiddle = buttons.filter(
+      (button) => button.side === 'left' || button.anchor !== 'middle'
+    )
+    const html = render(slots, leftFullRightWithoutMiddle)
+    expect(html.match(/data-slot="stripe-divider"/g)).toHaveLength(1)
   })
 
   it('展开的按钮有高亮（secondary），未开的用 ghost', () => {
