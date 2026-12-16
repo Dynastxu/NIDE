@@ -1,0 +1,25 @@
+{
+  "name": "@nide/editor",
+  "private": true,
+  "type": "module",
+  "description": "文本编辑器：vendored Monaco（本地打包、无 CDN）的可复用编辑器模板",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*"
+  },
+  "nide": {
+    "client": {
+      "entry": "./src/client/index.ts",
+      "windowTypes": []
+    }
+  },
+  "dependencies": {
+    "@nide/i18n": "workspace:*",
+    "@nide/ui-contracts": "workspace:*",
+    "monaco-editor": "^0.57.0",
+    "react": "^19.3.1"
+  },
+  "devDependencies": {
+    "@nide/i18n-zh-cn": "workspace:*"
+  }
+}

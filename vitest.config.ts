@@ -24,6 +24,7 @@ const PACKAGES: ReadonlyArray<readonly [name: string, dir: string]> = [
   ['fs', 'fs'],
   ['yaml', 'yaml'],
   ['project', 'project'],
+  ['editor', 'editor'],
   ['windows', 'windows'],
   ['welcome', 'welcome'],
   ['settings', 'settings'],

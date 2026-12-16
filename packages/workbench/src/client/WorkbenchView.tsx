@@ -3,6 +3,7 @@ import { FolderTree, GitBranch, Info, Lightbulb, ListTree, Search } from 'lucide
 import { useT } from '@nide/i18n'
 import { ToolWindow, ToolWindowTitle } from '@nide/ui'
 import { ProjectExplorer } from '@nide/project/client'
+import { MonacoEditor } from '@nide/editor/client'
 import { StatusLabel, WorkbenchLayout, type StripeButton, type ZoneId } from './WorkbenchLayout.tsx'
 
 /** 一个区域视图的按钮定义。 */
@@ -145,7 +146,7 @@ export function WorkbenchView(): ReactElement {
       onOpen={open}
       status={<StatusLabel text={t('workbench.ready')} />}
       slots={{
-        editor: null,
+        editor: <MonacoEditor language="markdown" />,
         leftTop: zoneView('leftTop'),
         leftBottom: zoneView('leftBottom'),
         rightTop: zoneView('rightTop'),

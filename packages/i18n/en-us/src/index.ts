@@ -39,6 +39,9 @@ export const messages: Readonly<Record<string, string>> = {
   'welcome.plugins.emptyDescription':
     'Plugin management is not built yet (M4): install location, enablement, contributions.',
 
+  'editor.loading': 'Loading editor…',
+  'editor.loadFailed': 'Failed to load the editor',
+
   'project.explorer.chapters': 'Chapters',
   'project.explorer.compendiums': 'Compendium',
   'project.explorer.clues': 'Clues',

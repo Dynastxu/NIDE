@@ -40,6 +40,10 @@ export const messages: Readonly<Record<string, string>> = {
   'welcome.plugins.emptyTitle': '还没有可用插件',
   'welcome.plugins.emptyDescription': '插件管理还没做（M4）：装在哪、启停了哪些、各自贡献了什么。',
 
+  /* 编辑器 */
+  'editor.loading': '正在加载编辑器…',
+  'editor.loadFailed': '编辑器加载失败',
+
   /* 项目文件树 */
   'project.explorer.chapters': '章节',
   'project.explorer.compendiums': '图鉴',
