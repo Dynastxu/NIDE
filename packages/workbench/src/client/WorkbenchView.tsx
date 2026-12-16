@@ -5,8 +5,23 @@ import { ToolWindow, ToolWindowTitle } from '@nide/ui'
 import { ProjectExplorer } from '@nide/project/client'
 import { StatusLabel, WorkbenchLayout, type StripeButton, type ZoneId } from './WorkbenchLayout.tsx'
 
-/** 六个区，每区两个视图（先用来验证"一个区多个按钮"。 */
-const VIEWS: Record<ZoneId, readonly { id: string; labelKey: string; icon: React.ReactNode }[]> = {
+/** 一个区域视图的按钮定义。 */
+export interface ViewDefinition {
+  /** 视图 id（同一区域内唯一） */
+  id: string
+  /** 按钮/标题文案的词条 key */
+  labelKey: string
+  /** 按钮图标 */
+  icon: React.ReactNode
+}
+
+/**
+ * 占位/示例视图（六个区各两个）。
+ *
+ * **只留作以后调试用，运行时不执行**：不注册按钮、不渲染内容、不参与默认布局。
+ * 要临时启用某个示例，把它加回下面的 `VIEWS` 即可。
+ */
+export const DEBUG_SAMPLE_VIEWS: Record<ZoneId, readonly ViewDefinition[]> = {
   leftTop: [
     { id: 'explorer', labelKey: 'workbench.explorer', icon: <FolderTree /> },
     { id: 'structure', labelKey: 'workbench.structure', icon: <ListTree /> }
@@ -33,23 +48,28 @@ const VIEWS: Record<ZoneId, readonly { id: string; labelKey: string; icon: React
   ]
 }
 
-/** 每个区的默认视图（第一个）。 */
-const DEFAULT_ACTIVE: Readonly<Record<ZoneId, string>> = {
-  leftTop: 'explorer',
-  leftBottom: 'git',
-  rightTop: 'notifications',
-  rightBottom: 'clues',
-  bottomLeft: 'terminal',
-  bottomRight: 'assistant'
+/**
+ * 真正启用的视图：只放已实现的。
+ *
+ * 现在只有左上的文件树；其他区域留空（没有按钮、不显示内容），
+ * 等对应能力包实现了再往里加。
+ */
+const VIEWS: Partial<Record<ZoneId, readonly ViewDefinition[]>> = {
+  leftTop: [{ id: 'explorer', labelKey: 'workbench.explorer', icon: <FolderTree /> }]
 }
 
-/** 默认展开：左上、右上、底部左。 */
+/** 每个区当前激活的视图（没有视图的区不需要）。 */
+const DEFAULT_ACTIVE: Readonly<Partial<Record<ZoneId, string>>> = {
+  leftTop: 'explorer'
+}
+
+/** 默认展开：只有实现了视图的左上区。 */
 const INITIAL_ZONES: Readonly<Record<ZoneId, boolean>> = {
   leftTop: true,
   leftBottom: false,
-  rightTop: true,
+  rightTop: false,
   rightBottom: false,
-  bottomLeft: true,
+  bottomLeft: false,
   bottomRight: false
 }
 
@@ -57,12 +77,12 @@ const INITIAL_ZONES: Readonly<Record<ZoneId, boolean>> = {
  * 工作台窗口的界面。
  *
  * 布局状态（哪些区展开、每个区当前是哪个视图、各尺寸）属于窗口，放在这里；
- * `WorkbenchLayout` 只接收结果并摆放。七视图的内容由其他能力包贡献，现在用占位顶上。
+ * `WorkbenchLayout` 只接收结果并摆放。七视图的内容由其他能力包贡献。
  */
 export function WorkbenchView(): ReactElement {
   const t = useT()
   const [zones, setZones] = useState<Record<ZoneId, boolean>>({ ...INITIAL_ZONES })
-  const [active, setActive] = useState<Record<ZoneId, string>>({ ...DEFAULT_ACTIVE })
+  const [active, setActive] = useState<Partial<Record<ZoneId, string>>>({ ...DEFAULT_ACTIVE })
 
   /** 点按钮：同一按钮再点收起；否则打开该区并切到这个视图。 */
   const open = (zone: ZoneId, viewId: string): void => {
@@ -74,9 +94,9 @@ export function WorkbenchView(): ReactElement {
   }
 
   const stripeButtons: readonly StripeButton[] = (
-    Object.entries(VIEWS) as [ZoneId, (typeof VIEWS)[ZoneId]][]
+    Object.entries(VIEWS) as [ZoneId, readonly ViewDefinition[] | undefined][]
   ).flatMap(([zone, views]) =>
-    views.map((view) => ({
+    (views ?? []).map((view) => ({
       zone,
       viewId: view.id,
       side:
@@ -94,9 +114,13 @@ export function WorkbenchView(): ReactElement {
 
   /**
    * 每个区域视图都套 ToolWindow（标题栏 + 内容）；中间主视图是例外，直接放内容。
+   * 没有启用视图的区域返回 `null`：不渲染工具窗，也不显示空标题栏。
    */
-  const zoneView = (zone: ZoneId): React.ReactElement<unknown, typeof ToolWindow> => {
-    const view = VIEWS[zone].find((item) => item.id === active[zone]) ?? VIEWS[zone][0]!
+  const zoneView = (zone: ZoneId): ReactElement<unknown, typeof ToolWindow> | null => {
+    const views = VIEWS[zone]
+    if (!views || views.length === 0) return null
+
+    const view = views.find((item) => item.id === active[zone]) ?? views[0]!
     const label = t(view.labelKey)
     const content = zone === 'leftTop' && view.id === 'explorer' ? <ProjectExplorer /> : null
 
