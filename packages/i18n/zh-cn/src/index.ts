@@ -44,6 +44,8 @@ export const messages: Readonly<Record<string, string>> = {
   'project.explorer.chapters': '章节',
   'project.explorer.compendiums': '图鉴',
   'project.explorer.clues': '线索',
+  'project.explorer.newChapter': '新建章节',
+  'project.explorer.createFailed': '新建章节失败（{reason}）：{detail}',
   'project.explorer.emptyTitle': '还没有打开项目',
   'project.explorer.emptyDescription': '从欢迎页新建或打开一个项目，这里会显示章节、图鉴与线索。',
   'project.explorer.loading': '正在读取项目…',

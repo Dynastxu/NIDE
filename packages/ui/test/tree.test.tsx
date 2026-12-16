@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { Tree, type TreeNode } from '@nide/ui'
+import { Tree, TreeMenu, type TreeNode } from '@nide/ui'
 
 const items: readonly TreeNode[] = [
   {
@@ -41,5 +41,33 @@ describe('Tree', () => {
   it('选中项带高亮类', () => {
     const html = renderToStaticMarkup(<Tree items={items} expanded={[]} selected="b" />)
     expect(html).toContain('bg-accent')
+  })
+})
+
+describe('TreeMenu', () => {
+  it('渲染菜单项与文字，点关闭由 Tree 负责', () => {
+    const html = renderToStaticMarkup(
+      <TreeMenu
+        items={[{ id: 'new-chapter', label: '新建章节', onSelect: () => {} }]}
+        at={{ x: 10, y: 20 }}
+        onClose={() => {}}
+      />
+    )
+    expect(html).toContain('role="menu"')
+    expect(html).toContain('role="menuitem"')
+    expect(html).toContain('新建章节')
+    expect(html).toContain('left:10px')
+  })
+
+  it('菜单未打开时树里不渲染 menuitem', () => {
+    const html = renderToStaticMarkup(
+      <Tree
+        items={items}
+        expanded={[]}
+        menuItems={() => [{ id: 'new-chapter', label: '新建章节', onSelect: () => {} }]}
+      />
+    )
+    expect(html).not.toContain('role="menuitem"')
+    expect(html).toContain('data-slot="tree"')
   })
 })

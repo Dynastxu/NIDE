@@ -1,9 +1,9 @@
-import { useEffect, useState, type ReactElement } from 'react'
-import { BookOpen, FileText, Folder, Lightbulb } from 'lucide-react'
+import { useCallback, useEffect, useState, type ReactElement } from 'react'
+import { BookOpen, FilePlus, FileText, Folder, Lightbulb } from 'lucide-react'
 import { useHost } from '@nide/sdk'
 import { defineTemplate } from '@nide/ui-contracts'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@nide/ui/components/ui/empty'
-import { Tree, type TreeNode } from '@nide/ui'
+import { Tree, type TreeMenuItem, type TreeNode } from '@nide/ui'
 import { useT } from '@nide/i18n'
 
 /**
@@ -87,8 +87,9 @@ export const ProjectExplorer = defineTemplate({ name: 'ProjectExplorer' }, (): R
   ])
   const [selected, setSelected] = useState<string | null>(null)
 
-  useEffect(() => {
-    host
+  /** 重新扫描当前项目（新建章节之后也靠它刷新树）。 */
+  const reload = useCallback((): void => {
+    void host
       .invoke<ProjectScan | null>('project', 'scan')
       .then((result) => {
         setScan(result)
@@ -99,6 +100,63 @@ export const ProjectExplorer = defineTemplate({ name: 'ProjectExplorer' }, (): R
         setScan(null)
       })
   }, [host])
+
+  useEffect(() => {
+    reload()
+  }, [reload])
+
+  /** 在章节根目录新建一章（空的 .md + 同名 .yaml），成功后重扫并选中它。 */
+  const createChapter = useCallback((): void => {
+    void (async () => {
+      try {
+        const result = await host.invoke<{
+          ok: boolean
+          reason?: string
+          detail?: string
+          chapter?: { id: string }
+        }>('project', 'createChapter')
+        if (!result.ok) {
+          setError(
+            t('project.explorer.createFailed', {
+              reason: result.reason ?? 'unknown',
+              detail: result.detail ?? ''
+            })
+          )
+          return
+        }
+        setExpanded((current) =>
+          current.includes('section:chapters') ? current : [...current, 'section:chapters']
+        )
+        if (result.chapter) setSelected(`chapter:${result.chapter.id}`)
+        reload()
+      } catch (reason) {
+        setError(reason instanceof Error ? reason.message : String(reason))
+      }
+    })()
+  }, [host, reload, t])
+
+  /**
+   * 右键菜单：章节一侧（章节分组、章节节点、空白处）给"新建章节"；
+   * 图鉴 / 线索还没有新建能力，返回空数组不弹菜单。
+   */
+  const menuItems = (node: TreeNode | null): readonly TreeMenuItem[] => {
+    const id = node?.id ?? ''
+    const inChapters =
+      node === null ||
+      id === 'section:chapters' ||
+      id.startsWith('chapter:') ||
+      id.startsWith('dir:')
+    if (!inChapters) return []
+
+    return [
+      {
+        id: 'new-chapter',
+        label: t('project.explorer.newChapter'),
+        icon: <FilePlus />,
+        onSelect: createChapter
+      }
+    ]
+  }
 
   if (error) {
     return (
@@ -162,6 +220,7 @@ export const ProjectExplorer = defineTemplate({ name: 'ProjectExplorer' }, (): R
         )
       }}
       onSelect={setSelected}
+      menuItems={menuItems}
     />
   )
 })

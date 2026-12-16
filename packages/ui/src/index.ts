@@ -6,7 +6,15 @@
  */
 export { Button, type ButtonProps } from './kit/Button.tsx'
 export { Input, type InputProps } from './kit/Input.tsx'
-export { Tree, type TreeNode, type TreeProps } from './kit/Tree.tsx'
+export {
+  Tree,
+  TreeMenu,
+  type TreeNode,
+  type TreeProps,
+  type TreeMenuItem,
+  type TreeMenuProps,
+  type TreeMenuPoint
+} from './kit/Tree.tsx'
 export {
   ToolWindow,
   ToolWindowTitle,

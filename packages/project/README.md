@@ -6,12 +6,14 @@
 
 | 做 | 不做 |
 | --- | --- |
-| 读 `project.yaml`：五个键、默认值、未知键/绝对路径/`..` 都拒绝 | 不读章节内容 |
-| `open(path)`：校验路径 → 是目录 → 有配置 → YAML 合法 → 配置合法 | 不读章节内容 |
-| `close()`：清当前，最近列表保留 | 不建目录、不写项目文件 |
-| `projects.json`：最近列表（去重、置顶、上限 20）+ 当前项目 | 不解析 frontmatter |
-| 事件：`project/opened`、`project/closed` | 不碰窗口 |
-| RPC：`project.list` / `current` / `config` / `open` / `close` | |
+| 读 `project.yaml`：五个键、默认值、未知键/绝对路径/`..` 都拒绝 | 不读章节正文内容 |
+| `open(path)`：校验路径 → 是目录 → 有配置 → YAML 合法 → 配置合法 | 不解析 frontmatter |
+| `create(root)`：建 `.nide/project.yaml`、`.nide/.gitignore`、`chapter/` `compendium/` `clue/`，然后打开它 | 不改已有项目（`exists`） |
+| `close()`：清当前，最近列表保留 | 不碰窗口 |
+| `createChapter()`：章节根下新建空 `.md` + 同名 `.yaml`；默认"未命名章节"，重名递增后缀；写失败清掉半对文件 | 不改已有文件、不重新扫描 |
+| `projects.json`：最近列表（去重、置顶、上限 20）+ 当前项目 | |
+| 事件：`project/opened`、`project/closed` | |
+| RPC：`project.list` / `current` / `config` / `open` / `close` / `scan` / `create` / `createChapter` | |
 
 | `scan()`：章节树（卷 `chapter.yaml`、每章 `.md` + 同级 `.yaml`）、图鉴字段、线索与引用校验 | 不渲染、不写盘 |
 
@@ -21,8 +23,9 @@
 | --- | --- |
 | `src/domain/config.ts` | 配置契约：默认值、`parseProjectConfig`、`serializeProjectConfig`、`resolveProjectPaths`（纯函数） |
 | `src/domain/store.ts` | `projects.json`：容错解析、去重、置顶、上限 |
-| `src/service.ts` | `ProjectService`：open / close / current / list / config；不碰 Cordis |
+| `src/service.ts` | `ProjectService`：open / close / current / list / config / create / scan / createChapter；不碰 Cordis |
 | `src/host/index.ts` | 插件：`declare module 'cordis'` + `provide('project')` + RPC |
+| `src/client/ProjectExplorer.tsx` | 工作台文件树视图（用 `@nide/ui` 的 `Tree`）；右键菜单的"新建章节"调 `project.createChapter` |
 
 ## 边界
 

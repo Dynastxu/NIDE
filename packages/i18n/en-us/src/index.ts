@@ -42,6 +42,8 @@ export const messages: Readonly<Record<string, string>> = {
   'project.explorer.chapters': 'Chapters',
   'project.explorer.compendiums': 'Compendium',
   'project.explorer.clues': 'Clues',
+  'project.explorer.newChapter': 'New chapter',
+  'project.explorer.createFailed': 'Could not create chapter ({reason}): {detail}',
   'project.explorer.emptyTitle': 'No project open',
   'project.explorer.emptyDescription':
     'Create or open a project from the welcome window to see chapters, compendium, and clues.',

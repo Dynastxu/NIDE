@@ -15,6 +15,18 @@ import { scanProject, type ProjectScan } from './domain/structure.ts'
 /** `project.yaml` 在项目里的位置。 */
 export const PROJECT_FILE = path.join('.nide', 'project.yaml')
 
+/** 同一毫秒内连续新建多章时，用递增序号保证 id 不同。 */
+let chapterIdSequence = 0
+
+/** 新建一章的结果。 */
+export type ChapterCreateResult =
+  | {
+      ok: true
+      /** 新章：显示名、元数据 id、正文与元数据文件的绝对路径 */
+      chapter: { name: string; id: string; file: string; metaFile: string }
+    }
+  | { ok: false; reason: 'no-project' | 'write-failed'; detail?: string }
+
 /** 新建项目的结果。 */
 export type ProjectCreateResult =
   | ProjectOpenResult
@@ -202,6 +214,57 @@ export class ProjectService {
   scan(): ProjectScan | null {
     if (!this.#current) return null
     return scanProject(this.#current.record.path, this.#current.config)
+  }
+
+  /**
+   * 在章节根目录下新建一章：空的 `.md` + 同名 `.yaml`（ADR 0022）。
+   *
+   * 名字默认"未命名章节"，与已有章节文件重名时递增后缀；id 用时间戳保证全项目不撞。
+   * 写盘但不重新扫描，调用方再 `scan()` 即可看到新章。没有打开项目或写盘失败时
+   * 不抛错，返回 `{ ok: false }`，并清掉写了一半的文件，不留半对。
+   *
+   * @returns 新章的名字、id 与两个文件的绝对路径
+   */
+  createChapter(): ChapterCreateResult {
+    if (!this.#current) return { ok: false, reason: 'no-project' }
+
+    const { record, config } = this.#current
+    const dir = path.join(record.path, config.chapter)
+
+    let name = '未命名章节'
+    let index = 2
+    while (
+      fs.existsSync(path.join(dir, `${name}.md`)) ||
+      fs.existsSync(path.join(dir, `${name}.yaml`))
+    ) {
+      name = `未命名章节 ${index}`
+      index += 1
+    }
+
+    const id = `C-${Date.now().toString(36)}${(chapterIdSequence++).toString(36)}`
+    const file = path.join(dir, `${name}.md`)
+    const metaFile = path.join(dir, `${name}.yaml`)
+
+    try {
+      fs.mkdirSync(dir, { recursive: true })
+      fs.writeFileSync(file, '', 'utf8')
+      fs.writeFileSync(metaFile, stringifyYaml({ name, id }), 'utf8')
+    } catch (error) {
+      // 留下半对（只有 .md 或只有 .yaml）会被扫描当成坏章，写失败就清干净
+      try {
+        fs.rmSync(file, { force: true })
+        fs.rmSync(metaFile, { force: true })
+      } catch {
+        // 清理失败也没别的办法，报原始错误
+      }
+      return {
+        ok: false,
+        reason: 'write-failed',
+        detail: error instanceof Error ? error.message : String(error)
+      }
+    }
+
+    return { ok: true, chapter: { name, id, file, metaFile } }
   }
 
   /**

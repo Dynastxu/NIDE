@@ -60,3 +60,46 @@ describe('ProjectService.create', () => {
     expect(svc.scan()).toMatchObject({ chapters: [], compendiums: [], clues: [] })
   })
 })
+
+describe('ProjectService.createChapter', () => {
+  it('新建一章：空的 .md + 同名 .yaml，扫描能认出它', () => {
+    const root = path.join(tempDir(), 'book')
+    const svc = service()
+    svc.create(root)
+
+    const result = svc.createChapter()
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+
+    expect(path.basename(result.chapter.file)).toBe('未命名章节.md')
+    expect(fs.readFileSync(result.chapter.file, 'utf8')).toBe('')
+    const meta = fs.readFileSync(result.chapter.metaFile, 'utf8')
+    expect(meta).toContain('name: 未命名章节')
+    expect(meta).toContain('id: ' + result.chapter.id)
+
+    const scan = svc.scan()
+    expect(scan?.errors).toEqual([])
+    expect(scan?.chapters).toHaveLength(1)
+    expect(scan?.chapters[0]).toMatchObject({ kind: 'chapter', name: '未命名章节' })
+  })
+
+  it('重名时递增后缀，id 不重复', () => {
+    const svc = service()
+    svc.create(path.join(tempDir(), 'book'))
+
+    const first = svc.createChapter()
+    const second = svc.createChapter()
+    expect(first.ok && second.ok).toBe(true)
+    if (!first.ok || !second.ok) return
+
+    expect(first.chapter.name).toBe('未命名章节')
+    expect(second.chapter.name).toBe('未命名章节 2')
+    expect(first.chapter.id).not.toBe(second.chapter.id)
+    expect(svc.scan()?.chapters).toHaveLength(2)
+  })
+
+  it('没有打开项目时返回 no-project', () => {
+    const result = service().createChapter()
+    expect(result).toEqual({ ok: false, reason: 'no-project' })
+  })
+})
