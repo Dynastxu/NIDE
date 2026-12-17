@@ -27,7 +27,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "pnpm run typecheck && pnpm run lint && pnpm run lint:imports && pnpm run lint:docs && pnpm run format:check && pnpm run test",
-    "postinstall": "node node_modules/electron/install.js"
+    "postinstall": "node node_modules/electron/install.js && node scripts/ensure-monaco.mts",
+    "ensure:monaco": "node scripts/ensure-monaco.mts"
   },
   "devDependencies": {
     "@radix-ui/react-slot": "^1.5.3",

@@ -143,8 +143,5 @@ dist
 .pnpm-local/
 .tmp/
 .idea/
-# vendored 上游包里的构建产物目录（out / dist）也要进仓库
-!vendor/**/out/
-!vendor/**/out/**
-!vendor/**/dist/
-!vendor/**/dist/**
+# vendor/monaco/esm 是从上游源码本地构建的产物，不进版本库（scripts/ensure-monaco.mts 生成）
+vendor/monaco/esm/

@@ -30,11 +30,14 @@
 - **vendored**：**`vendor/monaco` 是上游 `microsoft/monaco-editor` 的 git subtree**，基于 tag
   **`v0.58.0`**（commit `a310cd1`，squash 接入），完整上游源码树保留在库里，便于 `git subtree pull`
   跟踪更新。上游 git 树不提交 `esm/` 构建产物，所以本地用上游构建脚本（`npm ci --ignore-scripts` →
-  `npm run build-lsp` → `npm run build-monaco-editor`）从这棵源码树生成 `esm/`，把
-  `out/monaco-editor/esm` 提交到 `vendor/monaco/esm/`（`min/`、`dev/` 不提交）。本地只把
-  `vendor/monaco/package.json` 的 `name` 改成 **`@nide/monaco`**（其余上游 manifest 原样）；
-  `pnpm-workspace.yaml` 不包含 `vendor/*`，`@nide/editor` 用 **`link:../../vendor/monaco`** 依赖它
-  （pnpm 不安装被链接包的上游构建 devDependencies），不再装 npm 上的 `monaco-editor`。
+  `npm run build-lsp` → `npm run build-monaco-editor`）从这棵源码树生成 `esm/` 到
+  `vendor/monaco/esm/`。**`esm/` 是本地构建产物，不进 git**（`.gitignore` 忽略）；根脚本
+  `scripts/ensure-monaco.mts` 负责生成：`pnpm install` 的 `postinstall` 自动调用，也可手动
+  `pnpm ensure:monaco`，它按 `esm/.nide-build.json` 版本戳在缺失或上游版本变化时重建
+  （`min/`、`dev/`、`out/` 都不进 git）。本地只把 `vendor/monaco/package.json` 的 `name` 改成
+  **`@nide/monaco`**（其余上游 manifest 原样）；`pnpm-workspace.yaml` 不包含 `vendor/*`，
+  `@nide/editor` 用 **`link:../../vendor/monaco`** 依赖它（pnpm 不安装被链接包的上游构建
+  devDependencies），不再装 npm 上的 `monaco-editor`。
   更新步骤见 `vendor/README.md`。由 electron-vite 打进 `out/renderer`。
   **不用 `@monaco-editor/loader`、不用 `@monaco-editor/react`、运行时无 CDN**。
 - worker 走 Vite 的 `?worker` 本地导入：`MonacoEnvironment.getWorker` 返回

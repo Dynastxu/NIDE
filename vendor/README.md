@@ -19,20 +19,24 @@
 
 ### 本地改动只有两处
 
-1. **`vendor/monaco/esm/` 是从这棵源码树构建出来的**（上游 git 树不提交构建产物）。
-   用上游自己的构建脚本：
+1. **`vendor/monaco/esm/` 是本地构建产物，不进 git**（上游 git 树不提交构建产物；
+   `.gitignore` 忽略整个 `vendor/monaco/esm/`）。它由根脚本 **`scripts/ensure-monaco.mts`** 用上游
+   自己的构建脚本从这棵源码树生成：
+
    - `npm ci --ignore-scripts`（上游 47 个构建 devDependencies）；
    - `npm run build-lsp`（monaco-lsp-client）；
-   - `npm run build-monaco-editor`（rollup 构建 ESM + AMD/min/dev，产物在 `out/monaco-editor/`）；
-   - 把 `out/monaco-editor/esm/` 拷到 `vendor/monaco/esm/` 并提交（`git add -f`，原因见下）。
-   **提交的只有 `esm/`**；`min/`、`dev/` 与整个 `out/` 不提交（应用只用 ESM + Vite）。
-   `esm/` 里同时有 Monaco 各语言 NLS 文本与外部包（`@vscode/l10n`、`monaco-lsp-client`）的构建输出，
-   这正是编辑器运行时需要的。
-2. **`package.json` 只把 `name` 改成 `@nide/monaco`**，其余保持上游原样（`private: true` 等）。
-   上游的 `scripts` / `devDependencies` 留着，源码构建命令可直接重跑。
+   - `npm run build-monaco-editor`（rollup 构建 ESM + AMD/min/dev，输出 `out/monaco-editor/`）；
+   - 把 `out/monaco-editor/esm/` 拷到 `vendor/monaco/esm/`，并写版本戳 `esm/.nide-build.json`
+     （`version` / `vscodeRef`，有它才能在升级后自动重建）。
+   - **`pnpm install` 的 `postinstall` 会自动调用它**；也可以手动 `pnpm ensure:monaco`。每次都会
+     比较版本戳与 `vendor/monaco/package.json`：一致就跳过；缺失或版本变了才重新构建（需要网络取
+     上游构建依赖，首次约几分钟）。`out/`、`min/`、`dev/`、`node_modules/` 都不提交，`esm/`
+     里只有编辑器运行时需要的 ESM 与各语言 NLS 文本 / 外部包构建输出。
+2. **`package.json` 只把 `name` 改成 `@nide/monaco`**，其余保持上游原样（`private: true`、
+   `scripts` / `devDependencies` 等）。保留上游 manifest 是为了源码构建命令能直接重跑。
    - `@nide/editor` 依赖写的是 **`"link:../../vendor/monaco"`**；`pnpm-workspace.yaml` **不含**
      `vendor/*`。这样 pnpm 只把 `vendor/monaco` 软链成依赖，不会把它当工作区包安装上游 47 个
-     构建依赖或跑 `postinstall`。需要构建时在 `vendor/monaco` 里单独用 `npm`。
+     构建依赖或跑 `postinstall`。需要构建时在 `vendor/monaco` 里单独用 `npm`（由上面的根脚本做）。
 
 ### 怎么更新到新的上游 tag
 
@@ -40,28 +44,20 @@
 # 1. 从上游拉新 tag 的子树（package.json 大概率冲突：只保留 name 改成 @nide/monaco，其余用上游）
 git subtree pull --prefix=vendor/monaco https://github.com/microsoft/monaco-editor.git vX.Y.Z --squash
 
-# 2. 在这棵源码树里重新构建 esm/
-cd vendor\monaco
-npm ci --ignore-scripts
-npm run build-lsp
-npm run build-monaco-editor
-Remove-Item esm -Recurse -Force
-Copy-Item out\monaco-editor\esm esm -Recurse
-cd ..\..
-
-# 3. 提交构建产物（上游 .gitignore 有 **/out/，esm/external 下几个 out 目录会被忽略，必须 -f）
-git add -f vendor/monaco/esm
-
-# 4. 验证
+# 2. 重新生成不进 git 的 esm/（版本戳与 package.json 不一致时会自动重建）
 pnpm install
+# 或只重建：pnpm ensure:monaco
+
+# 3. 验证
 pnpm typecheck
 pnpm vitest run packages/editor
 pnpm build
 ```
 
-- 为什么用 `git add -f`：上游 `.gitignore` 的 `**/out/` 会把 `esm/external/monaco-lsp-client/out`、
-  `esm/external/@vscode/l10n/...` 等构建输出也忽略掉；不强制 add，提交的 `esm/` 会不完整。
-- 构建在 `vendor/monaco` 里会生成被忽略的 `node_modules/` 与 `out/`；不提交，可随时删。
+- 不要 `git add vendor/monaco/esm`：构建产物不提交；只提交上游 subtree 的变化与本地那行
+  `package.json` 的 `name`（如冲突）。
+- 构建在 `vendor/monaco` 里生成被忽略的 `node_modules/`、`out/` 与 `esm/`，可随时删；删掉后
+  `pnpm ensure:monaco` 会重建。
 - 上游根 `package.json` 的 npm 发布版本另带运行时 `dependencies`（`marked` / `dompurify` /
   `@vscode/diff`）。本应用目前只 import `editor/editor.api` + Markdown 语言注册，不依赖它们；
   以后要用到相关功能时按官方 npm 包的 `dependencies` 补。
