@@ -23,6 +23,18 @@ export interface MonacoEditorProps {
 type EditorPhase = 'loading' | 'ready' | 'failed'
 
 /**
+ * 预加载 Monaco 运行时 chunk（不创建编辑器实例）。
+ *
+ * 工作台空闲时或打开文件时提前调用，与 `editor.read` 并行；动态 import 由浏览器缓存，
+ * 重复调用不会重复下载。预加载失败不抛出：真正挂载 `MonacoEditor` 时会再次加载并显示错误。
+ */
+export function preloadMonaco(): void {
+  void import('./monaco-runtime.ts').catch(() => {
+    // 预加载失败不打扰用户；挂载编辑器时还会再 import 一次并展示错误状态
+  })
+}
+
+/**
  * Monaco 文本编辑器模板（ADR 0030）。
  *
  * - 模块顶层不 import monaco；挂载后才动态加载 `monaco-runtime.ts`（独立 chunk），

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactElement } from 'rea
 import { defineTemplate } from '@nide/ui-contracts'
 import { useHost } from '@nide/sdk'
 import { useT } from '@nide/i18n'
-import { MonacoEditor } from './MonacoEditor.tsx'
+import { MonacoEditor, preloadMonaco } from './MonacoEditor.tsx'
 
 /** `EditorFileView` 模板的属性。 */
 export interface EditorFileViewProps {
@@ -71,6 +71,11 @@ export const EditorFileView = defineTemplate<EditorFileViewProps>(
     useEffect(() => {
       onDirtyChangeRef.current?.(dirty)
     }, [dirty, props.path])
+
+    // 与 editor.read 并行：正文还没回来就先加载 Monaco 运行时 chunk，避免两个等待串行
+    useEffect(() => {
+      preloadMonaco()
+    }, [props.path])
 
     useEffect(() => {
       let cancelled = false

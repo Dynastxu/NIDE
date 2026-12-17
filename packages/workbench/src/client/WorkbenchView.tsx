@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from 'react'
+import { useEffect, useState, type ReactElement } from 'react'
 import {
   Circle,
   FileText,
@@ -22,7 +22,7 @@ import {
   DialogTitle
 } from '@nide/ui/components/ui/dialog'
 import { ProjectExplorer, type ExplorerFile } from '@nide/project/client'
-import { EditorFileView } from '@nide/editor/client'
+import { EditorFileView, preloadMonaco } from '@nide/editor/client'
 import { StatusLabel, WorkbenchLayout, type StripeButton, type ZoneId } from './WorkbenchLayout.tsx'
 
 /** 中间主区一个文件都没打开时的空状态。 */
@@ -124,6 +124,24 @@ export function WorkbenchView(): ReactElement {
   const [dirtyFiles, setDirtyFiles] = useState<Readonly<Record<string, boolean>>>({})
   /** 点了未保存标签的关闭按钮后，等待用户确认的那个文件。 */
   const [pendingClose, setPendingClose] = useState<ExplorerFile | null>(null)
+
+  // 工作台空闲时预加载 Monaco 运行时（不创建编辑器），让第一次双击文件不用等 chunk；
+  // 最迟 2 秒后执行，避免一直不空闲时拖到用户打开文件之后。浏览器不支持时退回 500ms 定时。
+  useEffect(() => {
+    const preload = (): void => {
+      preloadMonaco()
+    }
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(preload, { timeout: 2000 })
+      return () => {
+        window.cancelIdleCallback(id)
+      }
+    }
+    const timer = window.setTimeout(preload, 500)
+    return () => {
+      window.clearTimeout(timer)
+    }
+  }, [])
 
   /** 记下一个文件的未保存状态。 */
   const setFileDirty = (path: string, dirty: boolean): void => {

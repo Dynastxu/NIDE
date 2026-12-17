@@ -46,6 +46,7 @@
 | 文件编辑 | ✅ `@nide/editor` 的 `EditorFileView`：挂载读文件、`Ctrl/Cmd+S` 保存；没有编辑器状态条 / 保存按钮 |
 | 未保存状态 | ✅ 由 `EditorFileView` 的 `onDirtyChange` 上报；工作台把该标签的关闭 icon 从默认 × 换成实心圆点。关闭行为由工作台提供：已保存直接关，未保存弹窗确认（取消 / 不保存并关闭），关闭后选相邻标签 |
 | 文件树右键 | ✅ "项目"面板：章节分组行 → 新建章节；章节行 → 重命名 / 删除；空白处不弹菜单。重命名 / 删除成功后通知工作台更新或关闭对应标签 |
+| 编辑器预加载 | ✅ 工作台空闲时（`requestIdleCallback`，最迟 2 秒）调 `@nide/editor/client` 的 `preloadMonaco()` 预加载 Monaco 运行时 chunk（不创建编辑器），让第一次打开文件不用等；打开文件时 `EditorFileView` 也会与 `editor.read` 并行预加载 |
 
 ## 边界
 

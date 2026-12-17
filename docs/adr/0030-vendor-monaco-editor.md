@@ -45,9 +45,16 @@
 - 模板 `MonacoEditor`（`defineTemplate`）属性：`value` / `language` / `readOnly` /
   `onChange` / `onSave` / `label`；自己管容器、创建/销毁编辑器、受控同步，不泄漏 monaco 类型到
   调用方（对外只暴露模板与 props 类型）。
-- **Monaco 只在编辑器挂载时动态 import**（`import('./monaco-runtime.ts')`）：它单独成
-  chunk，欢迎 / 设置 / 错误窗口不下载它。这和旧实现"Monaco 只在主窗口加载"是同一条
-  事实；只有 `@nide/editor` 自己 import `@nide/monaco`，别处不许直接依赖它。
+- **Monaco 动态 import，不在任何模块顶层静态加载**（`import('./monaco-runtime.ts')`）：它单独成
+  chunk，欢迎 / 设置 / 错误窗口不下载它。触发点有三处、都在工作台/编辑器内：工作台空闲时
+  调 `preloadMonaco()` 预加载（`requestIdleCallback`，最迟 2 秒；不创建编辑器实例）；打开文件时
+  `EditorFileView` 与 `editor.read` 并行预加载；`MonacoEditor` 挂载时真正 `import` 创建编辑器。
+  预加载失败不抛错。只有 `@nide/editor` 自己 import `@nide/monaco`，别处不许直接依赖它。
+- **开发模式预打包**：`@nide/monaco` 是 `link:` 链接包，Vite 默认不预打包，首次打开会逐个请求
+  Monaco 的 600+ 个 ESM 源模块（实测 626 个请求 / 36.7MB 含 sourcemap）。`electron.vite.config.ts`
+  里用 alias 把 `@nide/monaco/*` 指到 vendor 的 ESM 产物（等同其 `exports`），并
+  `optimizeDeps.include` 只预打包 `editor/editor.api` 与 Markdown 注册；完整 `editor.main` 与
+  其它语言仍不预打包、不加载。生产构建仍是一个懒加载的 `monaco-runtime` chunk。
 - 主题先用 Monaco 内建 `vs-dark`（当前应用只有深色）。主题切换 / 语义 token 映射之后
   再做；Monaco 各语言 NLS 的按需切换这轮不做（界面只有内建 `en` 文案）。
 - 工作台中间主区用 `@nide/ui` 的 `TabView` 标签页展示打开的文件：双击左侧文件以新标签
