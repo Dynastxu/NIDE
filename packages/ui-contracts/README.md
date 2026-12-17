@@ -12,6 +12,9 @@
 | `src/renderer/` | `<Slot>` / `<SlotProvider>`（把插槽接到 React 上） |
 | `src/window-views/` | 窗口视图注册表（窗口 id → 界面组件） |
 | `src/registries/title-bar-actions.ts` | 标题栏动作注册表 |
+| `src/registries/title-bar-views.ts` | 标题栏视图贡献注册表（left / center / right，priority 越大越靠左） |
+| `src/menus/` | 顶栏与右键菜单共用的贡献模型、分组 / priority 排序、`menus` 注册表与 `useMenu` / `useTopLevelMenus` |
+| `src/shortcuts/` | 快捷键注册表（冲突检测、`Mod` 按平台展开、输入控件保护）与 `shortcutRegistry` |
 
 ## 和 `@nide/ui` 的关系
 
