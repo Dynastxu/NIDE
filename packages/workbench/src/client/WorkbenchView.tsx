@@ -12,6 +12,15 @@ import {
 import { useT } from '@nide/i18n'
 import { defineTemplate } from '@nide/ui-contracts'
 import { TabView, ToolWindow, ToolWindowTitle, type TabItem } from '@nide/ui'
+import { Button } from '@nide/ui/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle
+} from '@nide/ui/components/ui/dialog'
 import { ProjectExplorer, type ExplorerFile } from '@nide/project/client'
 import { EditorFileView } from '@nide/editor/client'
 import { StatusLabel, WorkbenchLayout, type StripeButton, type ZoneId } from './WorkbenchLayout.tsx'
@@ -291,41 +300,35 @@ export function WorkbenchView(): ReactElement {
           bottomRight: zoneView('bottomRight')
         }}
       />
-      {pendingClose ? (
-        <div className="bg-background/80 fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="unsaved-close-title"
-            className="bg-background text-foreground border-border w-full max-w-sm rounded-lg border p-4 shadow-lg"
-          >
-            <h2 id="unsaved-close-title" className="text-sm font-medium">
-              {t('workbench.editor.unsavedTitle')}
-            </h2>
-            <p className="text-muted-foreground mt-2 text-xs">
-              {t('workbench.editor.unsavedDescription', { name: pendingClose.name })}
-            </p>
-            <div className="mt-4 flex justify-end gap-2">
-              <button
-                type="button"
-                className="border-border hover:bg-accent rounded-md border px-3 py-1 text-xs"
-                onClick={() => {
-                  setPendingClose(null)
-                }}
-              >
-                {t('workbench.editor.cancel')}
-              </button>
-              <button
-                type="button"
-                className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-md px-3 py-1 text-xs"
-                onClick={discardAndClose}
-              >
-                {t('workbench.editor.discardAndClose')}
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
+      <Dialog
+        open={pendingClose !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingClose(null)
+        }}
+      >
+        <DialogContent showCloseButton>
+          <DialogHeader>
+            <DialogTitle>{t('workbench.editor.unsavedTitle')}</DialogTitle>
+            <DialogDescription>
+              {t('workbench.editor.unsavedDescription', { name: pendingClose?.name ?? '' })}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setPendingClose(null)
+              }}
+            >
+              {t('workbench.editor.cancel')}
+            </Button>
+            <Button size="sm" onClick={discardAndClose}>
+              {t('workbench.editor.discardAndClose')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   )
 }

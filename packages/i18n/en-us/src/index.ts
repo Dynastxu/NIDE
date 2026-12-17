@@ -16,6 +16,7 @@ export const messages: Readonly<Record<string, string>> = {
   'ui.sidebar.workspace': 'Local workspace',
   'ui.sidebar.footer': 'Local mode · data stays on this machine',
   'ui.waiting': 'Waiting for content',
+  'ui.dialog.close': 'Close',
   'ui.tab.tabs': 'Tabs',
   'ui.tab.close': 'Close tab',
   'ui.toolwindow.more': 'More',
@@ -59,6 +60,8 @@ export const messages: Readonly<Record<string, string>> = {
   'project.explorer.renameChapter': 'Rename',
   'project.explorer.deleteChapter': 'Delete',
   'project.explorer.renameTitle': 'Rename chapter',
+  'project.explorer.renameDescription':
+    'Enter a new chapter name. The .md and matching .yaml are renamed together.',
   'project.explorer.renamePlaceholder': 'Enter a new chapter name',
   'project.explorer.renameConfirm': 'Rename',
   'project.explorer.deleteTitle': 'Delete chapter',

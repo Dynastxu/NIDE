@@ -2,6 +2,16 @@ import { useCallback, useEffect, useState, type ReactElement } from 'react'
 import { BookOpen, FilePlus, FileText, Folder, Lightbulb, Pencil, Trash2 } from 'lucide-react'
 import { useHost } from '@nide/sdk'
 import { defineTemplate } from '@nide/ui-contracts'
+import { Button } from '@nide/ui/components/ui/button'
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle
+} from '@nide/ui/components/ui/dialog'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@nide/ui/components/ui/empty'
 import { Input, Tree, type TreeMenuItem, type TreeNode } from '@nide/ui'
 import { useT } from '@nide/i18n'
@@ -404,96 +414,80 @@ export const ProjectExplorer = defineTemplate<ProjectExplorerProps>(
           menuItems={menuItems}
         />
 
-        {renameTarget ? (
-          <div className="bg-background/80 fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+        <Dialog
+          open={renameTarget !== null}
+          onOpenChange={(open) => {
+            if (!open) {
+              setRenameTarget(null)
+              setActionError(null)
+            }
+          }}
+        >
+          <DialogContent showCloseButton>
             <form
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="explorer-rename-title"
-              className="bg-background text-foreground border-border w-full max-w-sm rounded-lg border p-4 shadow-lg"
+              className="grid gap-4"
               onSubmit={(event) => {
                 event.preventDefault()
                 confirmRename()
               }}
             >
-              <h2 id="explorer-rename-title" className="text-sm font-medium">
-                {t('project.explorer.renameTitle')}
-              </h2>
-              <div className="mt-3">
-                <Input
-                  value={renameValue}
-                  onChange={setRenameValue}
-                  placeholder={t('project.explorer.renamePlaceholder')}
-                />
-              </div>
+              <DialogHeader>
+                <DialogTitle>{t('project.explorer.renameTitle')}</DialogTitle>
+                <DialogDescription>{t('project.explorer.renameDescription')}</DialogDescription>
+              </DialogHeader>
+              <Input
+                value={renameValue}
+                onChange={setRenameValue}
+                placeholder={t('project.explorer.renamePlaceholder')}
+              />
               {actionError ? (
-                <p role="alert" className="text-destructive mt-2 text-xs">
+                <p role="alert" className="text-destructive text-xs">
                   {actionError}
                 </p>
               ) : null}
-              <div className="mt-4 flex justify-end gap-2">
-                <button
-                  type="button"
-                  className="border-border hover:bg-accent rounded-md border px-3 py-1 text-xs"
-                  onClick={() => {
-                    setRenameTarget(null)
-                    setActionError(null)
-                  }}
-                >
+              <DialogFooter>
+                <DialogClose render={<Button variant="outline" size="sm" />}>
                   {t('project.explorer.cancel')}
-                </button>
-                <button
-                  type="submit"
-                  className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-md px-3 py-1 text-xs"
-                >
+                </DialogClose>
+                <Button type="submit" size="sm">
                   {t('project.explorer.renameConfirm')}
-                </button>
-              </div>
+                </Button>
+              </DialogFooter>
             </form>
-          </div>
-        ) : null}
+          </DialogContent>
+        </Dialog>
 
-        {deleteTarget ? (
-          <div className="bg-background/80 fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="explorer-delete-title"
-              className="bg-background text-foreground border-border w-full max-w-sm rounded-lg border p-4 shadow-lg"
-            >
-              <h2 id="explorer-delete-title" className="text-sm font-medium">
-                {t('project.explorer.deleteTitle')}
-              </h2>
-              <p className="text-muted-foreground mt-2 text-xs">
-                {t('project.explorer.deleteDescription', { name: deleteTarget.name })}
+        <Dialog
+          open={deleteTarget !== null}
+          onOpenChange={(open) => {
+            if (!open) {
+              setDeleteTarget(null)
+              setActionError(null)
+            }
+          }}
+        >
+          <DialogContent showCloseButton>
+            <DialogHeader>
+              <DialogTitle>{t('project.explorer.deleteTitle')}</DialogTitle>
+              <DialogDescription>
+                {t('project.explorer.deleteDescription', { name: deleteTarget?.name ?? '' })}
+              </DialogDescription>
+            </DialogHeader>
+            {actionError ? (
+              <p role="alert" className="text-destructive text-xs">
+                {actionError}
               </p>
-              {actionError ? (
-                <p role="alert" className="text-destructive mt-2 text-xs">
-                  {actionError}
-                </p>
-              ) : null}
-              <div className="mt-4 flex justify-end gap-2">
-                <button
-                  type="button"
-                  className="border-border hover:bg-accent rounded-md border px-3 py-1 text-xs"
-                  onClick={() => {
-                    setDeleteTarget(null)
-                    setActionError(null)
-                  }}
-                >
-                  {t('project.explorer.cancel')}
-                </button>
-                <button
-                  type="button"
-                  className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-md px-3 py-1 text-xs"
-                  onClick={confirmDelete}
-                >
-                  {t('project.explorer.deleteConfirm')}
-                </button>
-              </div>
-            </div>
-          </div>
-        ) : null}
+            ) : null}
+            <DialogFooter>
+              <DialogClose render={<Button variant="outline" size="sm" />}>
+                {t('project.explorer.cancel')}
+              </DialogClose>
+              <Button variant="destructive" size="sm" onClick={confirmDelete}>
+                {t('project.explorer.deleteConfirm')}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </>
     )
   }
