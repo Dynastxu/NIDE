@@ -130,9 +130,14 @@ export default defineConfig({
     // 注意 3：关闭内置的 React Scan plugin。0.10.2 会无条件注册 React Scan（autoStart），
     // 其 shadow DOM 工具栏的 Tailwind 指令没有被编译，布局高度会变成 1677 万像素，
     // 把整个窗口撑出横向 / 纵向滚动条（窗口底部出现白色区域）。我们只用组件树面板。
+    // 注意 4：插件打开编辑器时固定拼 VS Code 风格的 `-g "file:line:column"`，但 WebStorm
+    // 只认 `--line/--column`，所以 launchEditor 指向适配脚本 scripts/open-in-webstorm.mjs。
     plugins: [
       reactDevToolsReact19Shim,
-      reactDevToolsPlus({ scan: { enabled: false, showToolbar: false } }),
+      reactDevToolsPlus({
+        scan: { enabled: false, showToolbar: false },
+        launchEditor: `node "${fromRoot('scripts', 'open-in-webstorm.mjs')}"`
+      }),
       react(),
       tailwindcss()
     ],
