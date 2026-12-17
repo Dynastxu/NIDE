@@ -63,6 +63,7 @@ export const messages: Readonly<Record<string, string>> = {
   'project.explorer.renameChapter': '重命名',
   'project.explorer.deleteChapter': '删除',
   'project.explorer.renameTitle': '重命名章节',
+  'project.explorer.renameLabel': '章节名',
   'project.explorer.renameDescription': '输入新的章节名；正文 .md 与同名 .yaml 会一起改名。',
   'project.explorer.renamePlaceholder': '输入新的章节名',
   'project.explorer.renameConfirm': '重命名',

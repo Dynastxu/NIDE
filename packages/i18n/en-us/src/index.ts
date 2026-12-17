@@ -60,6 +60,7 @@ export const messages: Readonly<Record<string, string>> = {
   'project.explorer.renameChapter': 'Rename',
   'project.explorer.deleteChapter': 'Delete',
   'project.explorer.renameTitle': 'Rename chapter',
+  'project.explorer.renameLabel': 'Chapter name',
   'project.explorer.renameDescription':
     'Enter a new chapter name. The .md and matching .yaml are renamed together.',
   'project.explorer.renamePlaceholder': 'Enter a new chapter name',

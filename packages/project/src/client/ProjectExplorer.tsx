@@ -13,7 +13,9 @@ import {
   DialogTitle
 } from '@nide/ui/components/ui/dialog'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@nide/ui/components/ui/empty'
-import { Input, Tree, type TreeMenuItem, type TreeNode } from '@nide/ui'
+import { Input } from '@nide/ui/components/ui/input'
+import { Label } from '@nide/ui/components/ui/label'
+import { Tree, type TreeMenuItem, type TreeNode } from '@nide/ui'
 import { useT } from '@nide/i18n'
 
 /**
@@ -435,11 +437,18 @@ export const ProjectExplorer = defineTemplate<ProjectExplorerProps>(
                 <DialogTitle>{t('project.explorer.renameTitle')}</DialogTitle>
                 <DialogDescription>{t('project.explorer.renameDescription')}</DialogDescription>
               </DialogHeader>
-              <Input
-                value={renameValue}
-                onChange={setRenameValue}
-                placeholder={t('project.explorer.renamePlaceholder')}
-              />
+              <div className="grid gap-2">
+                <Label htmlFor="explorer-rename-input">{t('project.explorer.renameLabel')}</Label>
+                <Input
+                  id="explorer-rename-input"
+                  value={renameValue}
+                  onChange={(event) => {
+                    setRenameValue(event.currentTarget.value)
+                  }}
+                  placeholder={t('project.explorer.renamePlaceholder')}
+                  autoComplete="off"
+                />
+              </div>
               {actionError ? (
                 <p role="alert" className="text-destructive text-xs">
                   {actionError}
