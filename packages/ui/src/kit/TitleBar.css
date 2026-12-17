@@ -54,6 +54,21 @@
   -webkit-app-region: no-drag;
 }
 
+.nide-titlebar__leading {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  height: 100%;
+}
+
+.nide-titlebar__views {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
 .nide-titlebar__controls {
   display: flex;
   gap: 0;

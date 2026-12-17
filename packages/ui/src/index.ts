@@ -12,7 +12,6 @@ export {
   TreeMenu,
   type TreeNode,
   type TreeProps,
-  type TreeMenuItem,
   type TreeMenuProps,
   type TreeMenuPoint
 } from './kit/Tree.tsx'
@@ -28,8 +27,15 @@ export { SidebarNav, type SidebarNavItem, type SidebarNavProps } from './kit/Sid
 export {
   TitleBar,
   TitleBarLabel,
+  TitleBarLeading,
+  TitleBarMenuButton,
+  TitleBarSettingsButton,
   WindowControls,
   type TitleBarLabelProps,
+  type TitleBarLeadingProps,
+  type TitleBarMenuButtonProps,
   type TitleBarProps,
+  type TitleBarSettingsButtonProps,
   type WindowControlsProps
 } from './kit/TitleBar.tsx'
+export { AppMenubar, type AppMenubarProps } from './kit/AppMenubar.tsx'

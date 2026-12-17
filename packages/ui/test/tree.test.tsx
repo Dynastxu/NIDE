@@ -1,6 +1,11 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import { I18nProvider, createI18n } from '@nide/i18n'
+import { messages as zhMessages } from '@nide/i18n-zh-cn'
 import { Tree, TreeMenu, type TreeNode } from '@nide/ui'
+
+const i18n = createI18n({ locale: 'zh-CN' })
+i18n.register('zh-CN', zhMessages)
 
 const items: readonly TreeNode[] = [
   {
@@ -13,6 +18,9 @@ const items: readonly TreeNode[] = [
   },
   { id: 'b', label: 'leaf-b' }
 ]
+
+const withI18n = (node: React.ReactNode): string =>
+  renderToStaticMarkup(<I18nProvider i18n={i18n}>{node}</I18nProvider>)
 
 describe('Tree', () => {
   it('展开的节点渲染子节点，收起的不渲染', () => {
@@ -45,10 +53,33 @@ describe('Tree', () => {
 })
 
 describe('TreeMenu', () => {
-  it('渲染菜单项与文字，点关闭由 Tree 负责', () => {
-    const html = renderToStaticMarkup(
+  it('渲染菜单项、分组分割线、图标与快捷键', () => {
+    const html = withI18n(
       <TreeMenu
-        items={[{ id: 'new-chapter', label: '新建章节', onSelect: () => {} }]}
+        items={[
+          {
+            id: 'new-chapter',
+            label: '新建章节',
+            group: 'create',
+            priority: 20,
+            shortcut: 'Mod+N',
+            action: () => {}
+          },
+          {
+            id: 'rename',
+            label: '重命名',
+            group: 'edit',
+            priority: 10,
+            action: () => {}
+          },
+          {
+            id: 'move',
+            label: '移动',
+            group: 'edit',
+            priority: 5,
+            submenu: [{ id: 'move-top', label: '移到最前', action: () => {} }]
+          }
+        ]}
         at={{ x: 10, y: 20 }}
         onClose={() => {}}
       />
@@ -56,15 +87,21 @@ describe('TreeMenu', () => {
     expect(html).toContain('role="menu"')
     expect(html).toContain('role="menuitem"')
     expect(html).toContain('新建章节')
+    expect(html).toContain('Ctrl+N')
+    expect(html).toContain('aria-haspopup="menu"')
+    // 不同组之间一条分割线；同组的 rename/move 之间没有
+    expect(html.match(/data-slot="tree-menu-separator"/g)?.length).toBe(1)
     expect(html).toContain('left:10px')
+    expect(html.indexOf('新建章节')).toBeLessThan(html.indexOf('重命名'))
+    expect(html.indexOf('重命名')).toBeLessThan(html.indexOf('移动'))
   })
 
   it('菜单未打开时树里不渲染 menuitem', () => {
-    const html = renderToStaticMarkup(
+    const html = withI18n(
       <Tree
         items={items}
         expanded={[]}
-        menuItems={() => [{ id: 'new-chapter', label: '新建章节', onSelect: () => {} }]}
+        menuItems={() => [{ id: 'new-chapter', label: '新建章节', action: () => {} }]}
       />
     )
     expect(html).not.toContain('role="menuitem"')

@@ -1,5 +1,12 @@
-import { TITLE_BAR_INTERFACE, defineTemplate, type Slots } from '@nide/ui-contracts'
+import { Menu, Settings } from 'lucide-react'
+import {
+  TITLE_BAR_INTERFACE,
+  defineTemplate,
+  type Slots,
+  type TemplateComponent
+} from '@nide/ui-contracts'
 import { useT } from '@nide/i18n'
+import { AppMenubar } from './AppMenubar.tsx'
 import './TitleBar.css'
 
 /**
@@ -41,6 +48,100 @@ export interface TitleBarLabelProps {
 export const TitleBarLabel = defineTemplate<TitleBarLabelProps>(
   { name: 'TitleBarLabel' },
   (props) => <span className="nide-titlebar__label">{props.text}</span>
+)
+
+/** 标题栏左侧菜单按钮的属性。 */
+export interface TitleBarMenuButtonProps {
+  /** 菜单视图是否展开 */
+  open: boolean
+  /** 点击切换菜单视图 / 普通视图 */
+  onToggle: () => void
+}
+
+/**
+ * 标题栏最左的"菜单"按钮：点击后左区域从项目视图切换成菜单栏（ADR 0034）。
+ */
+export const TitleBarMenuButton = defineTemplate<TitleBarMenuButtonProps>(
+  { name: 'TitleBarMenuButton' },
+  (props) => {
+    const t = useT()
+    const label = t('ui.titlebar.menu')
+    return (
+      <button
+        type="button"
+        aria-label={label}
+        title={label}
+        aria-expanded={props.open}
+        className="cn-button cn-button-variant-ghost cn-button-size-icon-sm nide-titlebar__no-drag flex shrink-0 items-center justify-center"
+        onClick={props.onToggle}
+      >
+        <Menu className="size-4" />
+      </button>
+    )
+  }
+)
+
+/** 标题栏默认设置按钮的属性。 */
+export interface TitleBarSettingsButtonProps {
+  /** 点击打开设置窗口 */
+  onClick: () => void
+}
+
+/**
+ * 标题栏右侧的默认设置按钮（每个窗口都有，位于窗口控制按钮左边）。
+ */
+export const TitleBarSettingsButton = defineTemplate<TitleBarSettingsButtonProps>(
+  { name: 'TitleBarSettingsButton' },
+  (props) => {
+    const t = useT()
+    const label = t('ui.window.settings')
+    return (
+      <button
+        type="button"
+        aria-label={label}
+        title={label}
+        className="cn-button cn-button-variant-ghost cn-button-size-icon-sm nide-titlebar__no-drag flex shrink-0 items-center justify-center"
+        onClick={props.onClick}
+      >
+        <Settings className="size-3.5" />
+      </button>
+    )
+  }
+)
+
+/** 标题栏左侧组合区的属性。 */
+export interface TitleBarLeadingProps {
+  /** 菜单视图是否展开 */
+  menuOpen: boolean
+  /** 点击菜单按钮 */
+  onToggleMenu: () => void
+  /** 菜单项执行完动作后收起菜单视图 */
+  onMenuAction: () => void
+  /** 菜单收起时显示的左区域贡献视图（按注册表优先级排好） */
+  views: readonly TemplateComponent[]
+}
+
+/**
+ * 标题栏左侧：菜单按钮 +（菜单视图 ? 菜单栏 : 各包贡献的左区域视图）。
+ *
+ * 壳只负责把注册表里的视图与开关状态传进来，具体布局与菜单栏属于默认 UI 实现。
+ */
+export const TitleBarLeading = defineTemplate<TitleBarLeadingProps>(
+  { name: 'TitleBarLeading' },
+  (props) => (
+    <div className="nide-titlebar__leading nide-titlebar__no-drag">
+      <TitleBarMenuButton open={props.menuOpen} onToggle={props.onToggleMenu} />
+      {props.menuOpen ? (
+        <AppMenubar onAction={props.onMenuAction} />
+      ) : (
+        <div className="nide-titlebar__views">
+          {props.views.map((View, index) => (
+            <View key={index} />
+          ))}
+        </div>
+      )}
+    </div>
+  )
 )
 
 /** 窗口按钮的属性。 */
