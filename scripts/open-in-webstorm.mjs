@@ -10,7 +10,7 @@
  * 可用 `WEBSTORM_PATH` 指定 webstorm64.exe 路径；设 `NIDE_OPEN_EDITOR_DRY_RUN=1` 只打印命令。
  */
 import { spawn } from 'node:child_process'
-import { existsSync, readFileSync, statSync } from 'node:fs'
+import { appendFileSync, existsSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
@@ -132,6 +132,13 @@ const cliArgs = []
 if (line !== undefined) cliArgs.push('--line', String(line))
 if (column !== undefined && line !== undefined) cliArgs.push('--column', String(column))
 cliArgs.push(file)
+
+if (process.env.NIDE_OPEN_EDITOR_LOG) {
+  appendFileSync(
+    process.env.NIDE_OPEN_EDITOR_LOG,
+    `${JSON.stringify({ raw: target, command: cli, args: cliArgs })}\n`
+  )
+}
 
 if (process.env.NIDE_OPEN_EDITOR_DRY_RUN === '1') {
   console.log(JSON.stringify({ command: cli, args: cliArgs }))

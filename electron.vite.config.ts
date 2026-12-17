@@ -1,5 +1,7 @@
+import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
+import type { ViteDevServer } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'electron-vite'
@@ -81,6 +83,53 @@ const reactDevToolsReact19Shim = {
   }
 }
 
+/**
+ * 在 react-devtools-plus 自己的 `/__open-in-editor` 中间件之前接住请求。
+ *
+ * 插件 0.10.2 的 middleware 用 `editorPath.split(':')` 拆 `file:line:column`，Windows 的
+ * `C:\...\main.tsx:76:4` 会被拆成 file = `C`、line = NaN、column = NaN，最后在 WebStorm
+ * 里打开一个叫 `NaN` 的文件。这里保留原始 file 参数（行号/列号是末尾两个数字部分），
+ * 交给 scripts/open-in-webstorm.mjs 正确解析并调用 WebStorm CLI。
+ */
+const openInWebStorm = {
+  name: 'nide:open-in-webstorm',
+  enforce: 'pre' as const,
+  configureServer(server: ViteDevServer): void {
+    server.middlewares.use((req, res, next) => {
+      const url = new URL(req.url ?? '/', 'http://localhost')
+      if (url.pathname !== '/__open-in-editor') {
+        next()
+        return
+      }
+      const file = url.searchParams.get('file')
+      if (!file) {
+        res.statusCode = 400
+        res.setHeader('Content-Type', 'text/plain')
+        res.end('Missing file parameter')
+        return
+      }
+      const child = spawn(
+        process.execPath,
+        [fromRoot('scripts', 'open-in-webstorm.mjs'), '-g', file],
+        {
+          stdio: 'ignore',
+          windowsHide: true
+        }
+      )
+      child.once('error', () => {
+        res.statusCode = 500
+        res.setHeader('Content-Type', 'text/plain')
+        res.end('Failed to open editor')
+      })
+      child.once('exit', (code) => {
+        res.statusCode = code === 0 ? 200 : 500
+        res.setHeader('Content-Type', 'text/plain')
+        res.end(code === 0 ? 'OK' : 'Failed to open editor')
+      })
+    })
+  }
+}
+
 export default defineConfig({
   main: {
     resolve: { alias },
@@ -133,6 +182,7 @@ export default defineConfig({
     // 注意 4：插件打开编辑器时固定拼 VS Code 风格的 `-g "file:line:column"`，但 WebStorm
     // 只认 `--line/--column`，所以 launchEditor 指向适配脚本 scripts/open-in-webstorm.mjs。
     plugins: [
+      openInWebStorm,
       reactDevToolsReact19Shim,
       reactDevToolsPlus({
         scan: { enabled: false, showToolbar: false },
