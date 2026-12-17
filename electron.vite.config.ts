@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'electron-vite'
-import { reactClickToComponent } from 'vite-plugin-react-click-to-component'
+import { reactDevToolsPlus } from 'react-devtools-plus/vite'
 
 /**
  * electron-vite 配置：main / preload / renderer 三个构建目标。
@@ -103,8 +103,13 @@ export default defineConfig({
         '@nide/monaco/languages/definitions/markdown/register'
       ]
     },
-    // 第二个插件只在 dev server 生效：Option + 右键打开组件源码（生产构建不会注入）
-    plugins: [react(), tailwindcss(), reactClickToComponent()],
+    // react-devtools-plus 只在 dev server 生效（生产构建不注入）：
+    // Alt+Shift+D 开关应用内 React 组件树面板，Alt+Shift+R 切换 overlay 可见性；
+    // 同时提供 dev 下点击组件跳源码的能力。替代原来的 vite-plugin-react-click-to-component。
+    // 注意：它的 react-tracer 用 Babel 7 在根目录解析 preset-react / preset-typescript；
+    // pnpm 严格依赖下必须在根 devDependencies 显式装这两个 7.x preset，否则插桩会报
+    // Cannot find module（装成 8.x 则会因 allowDeclareFields 被移除而报错）。
+    plugins: [reactDevToolsPlus(), react(), tailwindcss()],
     build: {
       outDir: fromRoot('out/renderer'),
       rollupOptions: { input: fromRoot('apps/desktop/src/renderer/index.html') }
