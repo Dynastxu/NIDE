@@ -56,6 +56,18 @@ export const messages: Readonly<Record<string, string>> = {
   'project.explorer.clues': 'Clues',
   'project.explorer.newChapter': 'New chapter',
   'project.explorer.createFailed': 'Could not create chapter ({reason}): {detail}',
+  'project.explorer.renameChapter': 'Rename',
+  'project.explorer.deleteChapter': 'Delete',
+  'project.explorer.renameTitle': 'Rename chapter',
+  'project.explorer.renamePlaceholder': 'Enter a new chapter name',
+  'project.explorer.renameConfirm': 'Rename',
+  'project.explorer.deleteTitle': 'Delete chapter',
+  'project.explorer.deleteDescription':
+    'Delete “{name}”? Both the text and the matching YAML will be deleted.',
+  'project.explorer.deleteConfirm': 'Delete',
+  'project.explorer.cancel': 'Cancel',
+  'project.explorer.renameFailed': 'Rename failed ({reason}): {detail}',
+  'project.explorer.deleteFailed': 'Delete failed ({reason}): {detail}',
   'project.explorer.emptyTitle': 'No project open',
   'project.explorer.emptyDescription':
     'Create or open a project from the welcome window to see chapters, compendium, and clues.',
@@ -68,7 +80,7 @@ export const messages: Readonly<Record<string, string>> = {
   'settings.other.title': 'More',
   'settings.other.empty': 'Appearance, editor, and AI provider settings are not built yet (M1).',
 
-  'workbench.explorer': 'Explorer',
+  'workbench.explorer': 'Project',
   'workbench.editor': 'Editor',
   'workbench.outline': 'Outline',
   'workbench.clues': 'Clues',

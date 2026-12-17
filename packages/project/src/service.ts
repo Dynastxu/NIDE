@@ -4,7 +4,12 @@ import { projectNameFromPath } from '@nide/core/domain/project.ts'
 import { parseYaml, stringifyYaml } from '@nide/yaml'
 import { DEFAULT_PROJECT_CONFIG, parseProjectConfig, type ProjectConfig } from './domain/config.ts'
 import { RecentProjectsStore, type ProjectRecord } from './domain/store.ts'
-import { scanProject, type ProjectScan } from './domain/structure.ts'
+import {
+  scanProject,
+  type ChapterLeaf,
+  type ChapterNode,
+  type ProjectScan
+} from './domain/structure.ts'
 
 /**
  * 项目服务：当前项目 + 最近列表 + 配置读取（ADR 0022）。
@@ -26,6 +31,58 @@ export type ChapterCreateResult =
       chapter: { name: string; id: string; file: string; metaFile: string }
     }
   | { ok: false; reason: 'no-project' | 'write-failed'; detail?: string }
+
+/** 重命名一章的结果。 */
+export type ChapterRenameResult =
+  | { ok: true; chapter: { name: string; id: string; file: string; metaFile: string } }
+  | {
+      ok: false
+      reason: 'no-project' | 'not-found' | 'invalid-name' | 'name-taken' | 'write-failed'
+      detail?: string
+    }
+
+/** 删除一章的结果。 */
+export type ChapterDeleteResult =
+  | { ok: true; deleted: { id: string; name: string; file: string; metaFile: string } }
+  | { ok: false; reason: 'no-project' | 'not-found' | 'write-failed'; detail?: string }
+
+/**
+ * 在章节树里按章节 id 找正文叶子（卷 / 分组不算）。
+ *
+ * @param nodes - 章节树
+ * @param id - 章节的 id（不是树节点 id）
+ * @returns 找到的章；没有时为 `null`
+ */
+function findChapterLeaf(nodes: readonly ChapterNode[], id: string): ChapterLeaf | null {
+  for (const node of nodes) {
+    if (node.kind === 'chapter') {
+      if (node.id === id) return node
+      continue
+    }
+    const found = findChapterLeaf(node.children, id)
+    if (found) return found
+  }
+  return null
+}
+
+/**
+ * 校验章节的新名字。
+ *
+ * 规则：去首尾空白后不能为空；不能是 `.` / `..`；不能带路径分隔符或 Windows 非法文件名
+ * 字符（`<>:"/\|?*` 与控制字符）；不能以点或空格结尾；不能叫 `chapter`（与卷的
+ * `chapter.yaml` 元数据重名）。
+ *
+ * @param input - 用户输入的名字
+ * @returns 规整后的名字；非法时为 `null`
+ */
+function normalizeChapterName(input: string): string | null {
+  const name = input.trim()
+  if (name === '' || name === '.' || name === '..') return null
+  if (/[<>:"\\/|?*\u0000-\u001f]/u.test(name)) return null
+  if (name.toLowerCase() === 'chapter') return null
+  if (/[. ]$/u.test(name)) return null
+  return name
+}
 
 /** 新建项目的结果。 */
 export type ProjectCreateResult =
@@ -265,6 +322,131 @@ export class ProjectService {
     }
 
     return { ok: true, chapter: { name, id, file, metaFile } }
+  }
+
+  /**
+   * 重命名一章：把 `.md` 与同名 `.yaml` 一起改名，并更新 `.yaml` 里的 `name`（ADR 0022）。
+   *
+   * 新名字按 {@link normalizeChapterName} 校验；同目录已有同名 `.md` 或 `.yaml` 时拒绝
+   * （`name-taken`）。名字没变时不写盘直接成功。写盘失败会尽量把文件改回去，不抛错。
+   *
+   * @param id - 章节 id（`chapter.yaml` / 同名 `.yaml` 里的 id，不是树节点 id）
+   * @param newName - 新显示名，同时作为 `.md` / `.yaml` 的文件名（不含扩展名）
+   * @returns 结果；失败时 `{ ok:false, reason, detail? }`
+   */
+  renameChapter(id: string, newName: string): ChapterRenameResult {
+    if (!this.#current) return { ok: false, reason: 'no-project' }
+    const scan = this.scan()
+    if (!scan) return { ok: false, reason: 'no-project' }
+
+    const chapter = findChapterLeaf(scan.chapters, id)
+    if (!chapter) return { ok: false, reason: 'not-found' }
+
+    const name = normalizeChapterName(newName)
+    if (!name) return { ok: false, reason: 'invalid-name' }
+
+    if (name === chapter.name) {
+      return {
+        ok: true,
+        chapter: { name, id: chapter.id, file: chapter.file, metaFile: chapter.metaFile }
+      }
+    }
+
+    const dir = path.dirname(chapter.file)
+    const file = path.join(dir, `${name}.md`)
+    const metaFile = path.join(dir, `${name}.yaml`)
+    if (fs.existsSync(file) || fs.existsSync(metaFile)) {
+      return { ok: false, reason: 'name-taken' }
+    }
+
+    let updatedYaml: string
+    try {
+      const text = fs.readFileSync(chapter.metaFile, 'utf8')
+      const parsed = parseYaml(text, chapter.metaFile)
+      if (
+        !parsed.ok ||
+        typeof parsed.value !== 'object' ||
+        parsed.value === null ||
+        Array.isArray(parsed.value)
+      ) {
+        return {
+          ok: false,
+          reason: 'write-failed',
+          detail: parsed.ok ? '章节元数据不是「键: 值」映射' : parsed.error.message
+        }
+      }
+      // 保留 id / sort 等键，只改显示的 name
+      updatedYaml = stringifyYaml({ ...(parsed.value as Record<string, unknown>), name })
+    } catch (error) {
+      return {
+        ok: false,
+        reason: 'write-failed',
+        detail: error instanceof Error ? error.message : String(error)
+      }
+    }
+
+    let movedBody = false
+    let movedMeta = false
+    try {
+      fs.renameSync(chapter.file, file)
+      movedBody = true
+      fs.renameSync(chapter.metaFile, metaFile)
+      movedMeta = true
+      fs.writeFileSync(metaFile, updatedYaml, 'utf8')
+    } catch (error) {
+      // 尽量改回原名，不留半改状态
+      try {
+        if (movedMeta) fs.renameSync(metaFile, chapter.metaFile)
+        if (movedBody) fs.renameSync(file, chapter.file)
+      } catch {
+        // 回滚失败：至少把原始错误交给调用方
+      }
+      return {
+        ok: false,
+        reason: 'write-failed',
+        detail: error instanceof Error ? error.message : String(error)
+      }
+    }
+
+    return { ok: true, chapter: { name, id: chapter.id, file, metaFile } }
+  }
+
+  /**
+   * 删除一章：删掉正文 `.md` 与同名 `.yaml`。
+   *
+   * 不删目录；没有打开项目、找不到章节或删盘失败都返回 `{ ok:false, reason }`，不抛错。
+   *
+   * @param id - 章节 id
+   * @returns 结果；成功时带被删章节的 id / 名字 / 两个文件路径
+   */
+  deleteChapter(id: string): ChapterDeleteResult {
+    if (!this.#current) return { ok: false, reason: 'no-project' }
+    const scan = this.scan()
+    if (!scan) return { ok: false, reason: 'no-project' }
+
+    const chapter = findChapterLeaf(scan.chapters, id)
+    if (!chapter) return { ok: false, reason: 'not-found' }
+
+    try {
+      fs.rmSync(chapter.file, { force: true })
+      fs.rmSync(chapter.metaFile, { force: true })
+    } catch (error) {
+      return {
+        ok: false,
+        reason: 'write-failed',
+        detail: error instanceof Error ? error.message : String(error)
+      }
+    }
+
+    return {
+      ok: true,
+      deleted: {
+        id: chapter.id,
+        name: chapter.name,
+        file: chapter.file,
+        metaFile: chapter.metaFile
+      }
+    }
   }
 
   /**

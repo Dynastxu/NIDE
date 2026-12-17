@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState, type ReactElement } from 'react'
-import { BookOpen, FilePlus, FileText, Folder, Lightbulb } from 'lucide-react'
+import { BookOpen, FilePlus, FileText, Folder, Lightbulb, Pencil, Trash2 } from 'lucide-react'
 import { useHost } from '@nide/sdk'
 import { defineTemplate } from '@nide/ui-contracts'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@nide/ui/components/ui/empty'
-import { Tree, type TreeMenuItem, type TreeNode } from '@nide/ui'
+import { Input, Tree, type TreeMenuItem, type TreeNode } from '@nide/ui'
 import { useT } from '@nide/i18n'
 
 /**
@@ -97,13 +97,18 @@ export interface ExplorerFile {
 export interface ProjectExplorerProps {
   /** 双击一个可打开的文件（章节正文 / 线索 YAML）时调用 */
   onOpenFile?: (file: ExplorerFile) => void
+  /** 章节重命名成功后调用：`oldPath` 是旧正文路径，`file` 是改好的新路径与名字（工作台据此更新打开着的标签） */
+  onFileRenamed?: (oldPath: string, file: ExplorerFile) => void
+  /** 章节删除成功后调用：`path` 是被删的正文路径（工作台据此关闭对应标签） */
+  onFileDeleted?: (path: string) => void
 }
 
 /**
  * 项目文件树（工作台视图）。
  *
  * 没有打开项目时显示空状态；有项目时按"章节 / 图鉴 / 线索"三组展示。
- * 右键章节侧给"新建章节"；双击章节正文 / 线索文件调 `onOpenFile`（只报路径，
+ * 右键菜单是上下文相关的：只有"章节"分组行有"新建章节"；章节行有"重命名 / 删除"；
+ * 空白处和其它节点不弹菜单。双击章节正文 / 线索文件调 `onOpenFile`（只报路径，
  * 读文件由编辑器的 RPC 做，本包不碰文件读写）。
  */
 export const ProjectExplorer = defineTemplate<ProjectExplorerProps>(
@@ -119,6 +124,22 @@ export const ProjectExplorer = defineTemplate<ProjectExplorerProps>(
       'section:clues'
     ])
     const [selected, setSelected] = useState<string | null>(null)
+    /** 正在重命名的章节（null 表示没开弹窗）。 */
+    const [renameTarget, setRenameTarget] = useState<{
+      id: string
+      file: string
+      name: string
+    } | null>(null)
+    /** 重命名输入框的值。 */
+    const [renameValue, setRenameValue] = useState('')
+    /** 等待确认删除的章节。 */
+    const [deleteTarget, setDeleteTarget] = useState<{
+      id: string
+      file: string
+      name: string
+    } | null>(null)
+    /** 重命名 / 删除弹窗里的错误文字。 */
+    const [actionError, setActionError] = useState<string | null>(null)
 
     /** 重新扫描当前项目（新建章节之后也靠它刷新树）。 */
     const reload = useCallback((): void => {
@@ -168,27 +189,133 @@ export const ProjectExplorer = defineTemplate<ProjectExplorerProps>(
       })()
     }, [host, reload, t])
 
+    /** 打开重命名弹窗（带出当前名字）。 */
+    const startRename = (chapter: { id: string; file: string; name: string }): void => {
+      setActionError(null)
+      setRenameValue(chapter.name)
+      setRenameTarget(chapter)
+    }
+
+    /** 提交重命名：成功后通知工作台更新打开着的标签，并重扫。 */
+    const confirmRename = (): void => {
+      if (!renameTarget) return
+      void (async () => {
+        try {
+          const result = await host.invoke<{
+            ok: boolean
+            reason?: string
+            detail?: string
+            chapter?: { id: string; name: string; file: string }
+          }>('project', 'renameChapter', renameTarget.id, renameValue)
+          if (!result.ok || !result.chapter) {
+            setActionError(
+              t('project.explorer.renameFailed', {
+                reason: result.reason ?? 'unknown',
+                detail: result.detail ?? ''
+              })
+            )
+            return
+          }
+          const renamed = {
+            id: result.chapter.id,
+            name: result.chapter.name,
+            file: result.chapter.file
+          }
+          setRenameTarget(null)
+          setActionError(null)
+          setSelected(`chapter:${renamed.id}`)
+          props.onFileRenamed?.(renameTarget.file, {
+            path: renamed.file,
+            name: renamed.name,
+            language: 'markdown'
+          })
+          reload()
+        } catch (reason) {
+          setActionError(reason instanceof Error ? reason.message : String(reason))
+        }
+      })()
+    }
+
+    /** 提交删除：成功后通知工作台关闭对应标签，并重扫。 */
+    const confirmDelete = (): void => {
+      if (!deleteTarget) return
+      void (async () => {
+        try {
+          const result = await host.invoke<{
+            ok: boolean
+            reason?: string
+            detail?: string
+          }>('project', 'deleteChapter', deleteTarget.id)
+          if (!result.ok) {
+            setActionError(
+              t('project.explorer.deleteFailed', {
+                reason: result.reason ?? 'unknown',
+                detail: result.detail ?? ''
+              })
+            )
+            return
+          }
+          const wasSelected = selected === `chapter:${deleteTarget.id}`
+          setDeleteTarget(null)
+          setActionError(null)
+          if (wasSelected) setSelected(null)
+          props.onFileDeleted?.(deleteTarget.file)
+          reload()
+        } catch (reason) {
+          setActionError(reason instanceof Error ? reason.message : String(reason))
+        }
+      })()
+    }
+
     /**
-     * 右键菜单：章节一侧（章节分组、章节节点、空白处）给"新建章节"；
-     * 图鉴 / 线索还没有新建能力，返回空数组不弹菜单。
+     * 上下文相关的右键菜单：
+     * - "章节"分组行 → 新建章节；
+     * - 章节行 → 重命名 / 删除；
+     * - 空白处（node 为 null）与其它节点 → 不弹菜单。
      */
     const menuItems = (node: TreeNode | null): readonly TreeMenuItem[] => {
-      const id = node?.id ?? ''
-      const inChapters =
-        node === null ||
-        id === 'section:chapters' ||
-        id.startsWith('chapter:') ||
-        id.startsWith('dir:')
-      if (!inChapters) return []
+      if (node === null) return []
 
-      return [
-        {
-          id: 'new-chapter',
-          label: t('project.explorer.newChapter'),
-          icon: <FilePlus />,
-          onSelect: createChapter
-        }
-      ]
+      if (node.id === 'section:chapters') {
+        return [
+          {
+            id: 'new-chapter',
+            label: t('project.explorer.newChapter'),
+            icon: <FilePlus />,
+            onSelect: createChapter
+          }
+        ]
+      }
+
+      if (node.id.startsWith('chapter:')) {
+        if (!scan || scan === 'loading') return []
+        const chapter = findChapterFile(scan.chapters, node.id)
+        if (!chapter) return []
+        const { id, file, name } = chapter
+        if (!id || !file || !name) return []
+        const target = { id, file, name }
+        return [
+          {
+            id: 'rename-chapter',
+            label: t('project.explorer.renameChapter'),
+            icon: <Pencil />,
+            onSelect: () => {
+              startRename(target)
+            }
+          },
+          {
+            id: 'delete-chapter',
+            label: t('project.explorer.deleteChapter'),
+            icon: <Trash2 />,
+            onSelect: () => {
+              setActionError(null)
+              setDeleteTarget(target)
+            }
+          }
+        ]
+      }
+
+      return []
     }
 
     if (error) {
@@ -262,19 +389,112 @@ export const ProjectExplorer = defineTemplate<ProjectExplorerProps>(
     }
 
     return (
-      <Tree
-        items={items}
-        expanded={expanded}
-        selected={selected}
-        onToggle={(id) => {
-          setExpanded((current) =>
-            current.includes(id) ? current.filter((item) => item !== id) : [...current, id]
-          )
-        }}
-        onSelect={setSelected}
-        onActivate={activate}
-        menuItems={menuItems}
-      />
+      <>
+        <Tree
+          items={items}
+          expanded={expanded}
+          selected={selected}
+          onToggle={(id) => {
+            setExpanded((current) =>
+              current.includes(id) ? current.filter((item) => item !== id) : [...current, id]
+            )
+          }}
+          onSelect={setSelected}
+          onActivate={activate}
+          menuItems={menuItems}
+        />
+
+        {renameTarget ? (
+          <div className="bg-background/80 fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+            <form
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="explorer-rename-title"
+              className="bg-background text-foreground border-border w-full max-w-sm rounded-lg border p-4 shadow-lg"
+              onSubmit={(event) => {
+                event.preventDefault()
+                confirmRename()
+              }}
+            >
+              <h2 id="explorer-rename-title" className="text-sm font-medium">
+                {t('project.explorer.renameTitle')}
+              </h2>
+              <div className="mt-3">
+                <Input
+                  value={renameValue}
+                  onChange={setRenameValue}
+                  placeholder={t('project.explorer.renamePlaceholder')}
+                />
+              </div>
+              {actionError ? (
+                <p role="alert" className="text-destructive mt-2 text-xs">
+                  {actionError}
+                </p>
+              ) : null}
+              <div className="mt-4 flex justify-end gap-2">
+                <button
+                  type="button"
+                  className="border-border hover:bg-accent rounded-md border px-3 py-1 text-xs"
+                  onClick={() => {
+                    setRenameTarget(null)
+                    setActionError(null)
+                  }}
+                >
+                  {t('project.explorer.cancel')}
+                </button>
+                <button
+                  type="submit"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-md px-3 py-1 text-xs"
+                >
+                  {t('project.explorer.renameConfirm')}
+                </button>
+              </div>
+            </form>
+          </div>
+        ) : null}
+
+        {deleteTarget ? (
+          <div className="bg-background/80 fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="explorer-delete-title"
+              className="bg-background text-foreground border-border w-full max-w-sm rounded-lg border p-4 shadow-lg"
+            >
+              <h2 id="explorer-delete-title" className="text-sm font-medium">
+                {t('project.explorer.deleteTitle')}
+              </h2>
+              <p className="text-muted-foreground mt-2 text-xs">
+                {t('project.explorer.deleteDescription', { name: deleteTarget.name })}
+              </p>
+              {actionError ? (
+                <p role="alert" className="text-destructive mt-2 text-xs">
+                  {actionError}
+                </p>
+              ) : null}
+              <div className="mt-4 flex justify-end gap-2">
+                <button
+                  type="button"
+                  className="border-border hover:bg-accent rounded-md border px-3 py-1 text-xs"
+                  onClick={() => {
+                    setDeleteTarget(null)
+                    setActionError(null)
+                  }}
+                >
+                  {t('project.explorer.cancel')}
+                </button>
+                <button
+                  type="button"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-md px-3 py-1 text-xs"
+                  onClick={confirmDelete}
+                >
+                  {t('project.explorer.deleteConfirm')}
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : null}
+      </>
     )
   }
 )

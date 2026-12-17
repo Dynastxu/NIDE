@@ -11,9 +11,11 @@
 | `create(root)`：建 `.nide/project.yaml`、`.nide/.gitignore`、`chapter/` `compendium/` `clue/`，然后打开它 | 不改已有项目（`exists`） |
 | `close()`：清当前，最近列表保留 | 不碰窗口 |
 | `createChapter()`：章节根下新建空 `.md` + 同名 `.yaml`；默认"未命名章节"，重名递增后缀；写失败清掉半对文件 | 不改已有文件、不重新扫描 |
+| `renameChapter(id, newName)`：`.md` 与同名 `.yaml` 一起改名并更新 yaml 里的 `name`；校验空名 / 路径分隔符 / Windows 非法字符 / 保留名 `chapter` / 重名；写失败尽量回滚 | 不改 id、不重新扫描 |
+| `deleteChapter(id)`：删掉这一章的 `.md` 与同名 `.yaml` | 不删目录、不碰已打开标签 |
 | `projects.json`：最近列表（去重、置顶、上限 20）+ 当前项目 | |
 | 事件：`project/opened`、`project/closed` | |
-| RPC：`project.list` / `current` / `config` / `open` / `close` / `scan` / `create` / `createChapter` | |
+| RPC：`project.list` / `current` / `config` / `open` / `close` / `scan` / `create` / `createChapter` / `renameChapter` / `deleteChapter` | |
 
 | `scan()`：章节树（卷 `chapter.yaml`、每章 `.md` + 同级 `.yaml`）、图鉴字段、线索与引用校验 | 不渲染、不写盘 |
 
@@ -23,9 +25,9 @@
 | --- | --- |
 | `src/domain/config.ts` | 配置契约：默认值、`parseProjectConfig`、`serializeProjectConfig`、`resolveProjectPaths`（纯函数） |
 | `src/domain/store.ts` | `projects.json`：容错解析、去重、置顶、上限 |
-| `src/service.ts` | `ProjectService`：open / close / current / list / config / create / scan / createChapter；不碰 Cordis |
+| `src/service.ts` | `ProjectService`：open / close / current / list / config / create / scan / createChapter / renameChapter / deleteChapter；不碰 Cordis |
 | `src/host/index.ts` | 插件：`declare module 'cordis'` + `provide('project')` + RPC |
-| `src/client/ProjectExplorer.tsx` | 工作台文件树视图（用 `@nide/ui` 的 `Tree`）；右键菜单的"新建章节"调 `project.createChapter` |
+| `src/client/ProjectExplorer.tsx` | 工作台文件树视图（用 `@nide/ui` 的 `Tree`）；右键菜单上下文相关："章节"分组行 → 新建章节；章节行 → 重命名 / 删除（弹窗输入 / 确认，成功后通过回调让工作台更新标签并重扫） |
 
 ## 边界
 

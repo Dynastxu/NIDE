@@ -166,6 +166,20 @@ export function WorkbenchView(): ReactElement {
     setPendingClose(null)
   }
 
+  /** 章节在文件树里重命名后：把打开着的标签改成新路径 / 新标题，并清理旧路径的脏标记。 */
+  const handleFileRenamed = (oldPath: string, file: ExplorerFile): void => {
+    setOpenedFiles((current) =>
+      current.map((item) => (item.path === oldPath ? { ...item, ...file } : item))
+    )
+    setActiveFile((current) => (current === oldPath ? file.path : current))
+    setDirtyFiles((current) => {
+      if (current[oldPath] === undefined) return current
+      const rest = { ...current }
+      delete rest[oldPath]
+      return rest
+    })
+  }
+
   /** 点按钮：同一按钮再点收起；否则打开该区并切到这个视图。 */
   const open = (zone: ZoneId, viewId: string): void => {
     setZones((current) => {
@@ -206,7 +220,11 @@ export function WorkbenchView(): ReactElement {
     const label = t(view.labelKey)
     const content =
       zone === 'leftTop' && view.id === 'explorer' ? (
-        <ProjectExplorer onOpenFile={openFile} />
+        <ProjectExplorer
+          onOpenFile={openFile}
+          onFileRenamed={handleFileRenamed}
+          onFileDeleted={closeFileNow}
+        />
       ) : null
 
     return (

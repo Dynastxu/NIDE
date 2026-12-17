@@ -53,6 +53,12 @@ export const projectPlugin = {
       config: () => service.config(),
       scan: () => service.scan(),
       createChapter: () => service.createChapter(),
+      renameChapter: (id: unknown, name: unknown) =>
+        service.renameChapter(
+          typeof id === 'string' ? id : '',
+          typeof name === 'string' ? name : ''
+        ),
+      deleteChapter: (id: unknown) => service.deleteChapter(typeof id === 'string' ? id : ''),
       open: (root: unknown) => service.open(typeof root === 'string' ? root : ''),
       create: (root: unknown) => service.create(typeof root === 'string' ? root : ''),
       close: () => {
