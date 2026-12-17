@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactElement } from 'react'
 import {
+  BookOpen,
   Circle,
   FileText,
   FolderTree,
@@ -21,7 +22,7 @@ import {
   DialogHeader,
   DialogTitle
 } from '@nide/ui/components/ui/dialog'
-import { ProjectExplorer, type ExplorerFile } from '@nide/project/client'
+import { CompendiumEntryView, ProjectExplorer, type ExplorerFile } from '@nide/project/client'
 import { EditorFileView, preloadMonaco } from '@nide/editor/client'
 import { StatusLabel, WorkbenchLayout, type StripeButton, type ZoneId } from './WorkbenchLayout.tsx'
 
@@ -37,6 +38,32 @@ const EditorEmpty = defineTemplate({ name: 'EditorEmpty' }, () => {
     </div>
   )
 })
+
+/** 主视图打开的一个文本文件标签。 */
+interface FileTab {
+  kind: 'file'
+  /** 标签 id（`file:<绝对路径>`） */
+  id: string
+  /** 标签标题 */
+  title: string
+  file: ExplorerFile
+}
+
+/** 主视图打开的一个图鉴条目标签（内容由 project 的 `CompendiumEntryView` 渲染）。 */
+interface CompendiumEntryTab {
+  kind: 'compendium-entry'
+  /** 标签 id（已有条目 `compendium-entry:<file>`；新建草稿 `compendium-new:<bookDir>[:seq]`） */
+  id: string
+  /** 标签标题（新建时是"新建条目"，保存后换成条目的显示名） */
+  title: string
+  bookDir: string
+  bookName: string
+  /** 条目的 YAML 文件绝对路径；新建未保存时没有 */
+  entryFile?: string
+}
+
+/** 中间主区的一个标签。 */
+type WorkbenchTab = FileTab | CompendiumEntryTab
 
 /** 一个区域视图的按钮定义。 */
 export interface ViewDefinition {
@@ -116,14 +143,16 @@ export function WorkbenchView(): ReactElement {
   const t = useT()
   const [zones, setZones] = useState<Record<ZoneId, boolean>>({ ...INITIAL_ZONES })
   const [active, setActive] = useState<Partial<Record<ZoneId, string>>>({ ...DEFAULT_ACTIVE })
-  /** 中间主区打开的文件（按打开顺序排的标签页）。 */
-  const [openedFiles, setOpenedFiles] = useState<readonly ExplorerFile[]>([])
-  /** 当前选中的标签 id（文件路径）；没有打开文件时为 null。 */
-  const [activeFile, setActiveFile] = useState<string | null>(null)
-  /** 各文件是否有未保存更改（由 EditorFileView 的 onDirtyChange 上报）。 */
-  const [dirtyFiles, setDirtyFiles] = useState<Readonly<Record<string, boolean>>>({})
-  /** 点了未保存标签的关闭按钮后，等待用户确认的那个文件。 */
-  const [pendingClose, setPendingClose] = useState<ExplorerFile | null>(null)
+  /** 中间主区打开的标签（文件或图鉴条目，按打开顺序排）。 */
+  const [tabs, setTabs] = useState<readonly WorkbenchTab[]>([])
+  /** 当前选中的标签 id；没有打开标签时为 null。 */
+  const [activeTabId, setActiveTabId] = useState<string | null>(null)
+  /** 各标签是否有未保存更改（由 EditorFileView / CompendiumEntryView 的 onDirtyChange 上报）。 */
+  const [dirtyTabs, setDirtyTabs] = useState<Readonly<Record<string, boolean>>>({})
+  /** 点了未保存标签的关闭按钮后，等待用户确认的那个标签。 */
+  const [pendingClose, setPendingClose] = useState<WorkbenchTab | null>(null)
+  /** 图鉴条目在主视图保存 / 删除后递增，让左侧文件树重新扫描。 */
+  const [explorerRefresh, setExplorerRefresh] = useState(0)
 
   // 工作台空闲时预加载 Monaco 运行时（不创建编辑器），让第一次双击文件不用等 chunk；
   // 最迟 2 秒后执行，避免一直不空闲时拖到用户打开文件之后。浏览器不支持时退回 500ms 定时。
@@ -143,33 +172,92 @@ export function WorkbenchView(): ReactElement {
     }
   }, [])
 
-  /** 记下一个文件的未保存状态。 */
-  const setFileDirty = (path: string, dirty: boolean): void => {
-    setDirtyFiles((current) => (current[path] === dirty ? current : { ...current, [path]: dirty }))
+  /** 记下一个标签的未保存状态。 */
+  const setTabDirty = (tabId: string, dirty: boolean): void => {
+    setDirtyTabs((current) => (current[tabId] === dirty ? current : { ...current, [tabId]: dirty }))
   }
 
   /** 双击树里的文件：已经打开就切过去，否则新增一个标签并选中。 */
   const openFile = (file: ExplorerFile): void => {
-    setOpenedFiles((current) =>
-      current.some((item) => item.path === file.path) ? current : [...current, file]
+    const id = `file:${file.path}`
+    setTabs((current) =>
+      current.some((tab) => tab.id === id)
+        ? current
+        : [...current, { kind: 'file', id, title: file.name, file }]
     )
-    setActiveFile(file.path)
+    setActiveTabId(id)
+  }
+
+  /**
+   * 打开图鉴条目的主视图标签（编辑已有条目，或新建草稿）。
+   *
+   * 已有条目若已经在某个标签里打开（包括"新建条目"保存后还是草稿标签），直接切过去，
+   * 避免同一份 YAML 被两个视图同时编辑。
+   */
+  const openCompendiumEntry = (target: {
+    bookDir: string
+    bookName: string
+    entryFile?: string
+    title: string
+  }): void => {
+    let existingId: string | null = null
+    if (target.entryFile !== undefined) {
+      existingId =
+        tabs.find((tab) => tab.kind === 'compendium-entry' && tab.entryFile === target.entryFile)
+          ?.id ?? null
+    } else {
+      existingId =
+        tabs.find(
+          (tab) =>
+            tab.kind === 'compendium-entry' &&
+            tab.bookDir === target.bookDir &&
+            tab.entryFile === undefined
+        )?.id ?? null
+    }
+
+    let id =
+      existingId ??
+      (target.entryFile !== undefined
+        ? `compendium-entry:${target.entryFile}`
+        : `compendium-new:${target.bookDir}`)
+    if (
+      existingId === null &&
+      target.entryFile === undefined &&
+      tabs.some((tab) => tab.id === id)
+    ) {
+      // 同名的"新建条目"草稿保存后已经变成正式条目；再新建一份时换一个草稿 id
+      id = `${id}:${Date.now()}`
+    }
+    if (existingId === null) {
+      const tab: CompendiumEntryTab = {
+        kind: 'compendium-entry',
+        id,
+        title: target.title,
+        bookDir: target.bookDir,
+        bookName: target.bookName,
+        ...(target.entryFile !== undefined ? { entryFile: target.entryFile } : {})
+      }
+      setTabs((current) =>
+        current.some((item) => item.id === tab.id) ? current : [...current, tab]
+      )
+    }
+    setActiveTabId(id)
   }
 
   /** 真正关闭标签页；关的是当前标签就选右边一个，没有就选左边一个。 */
-  const closeFileNow = (path: string): void => {
-    const index = openedFiles.findIndex((item) => item.path === path)
+  const closeTabNow = (tabId: string): void => {
+    const index = tabs.findIndex((tab) => tab.id === tabId)
     if (index < 0) return
-    const next = openedFiles.filter((item) => item.path !== path)
-    setOpenedFiles(next)
-    setDirtyFiles((current) => {
-      if (current[path] === undefined) return current
+    const next = tabs.filter((tab) => tab.id !== tabId)
+    setTabs(next)
+    setDirtyTabs((current) => {
+      if (current[tabId] === undefined) return current
       const rest = { ...current }
-      delete rest[path]
+      delete rest[tabId]
       return rest
     })
-    if (activeFile === path) {
-      setActiveFile(next[index]?.path ?? next[index - 1]?.path ?? null)
+    if (activeTabId === tabId) {
+      setActiveTabId(next[index]?.id ?? next[index - 1]?.id ?? null)
     }
   }
 
@@ -178,33 +266,65 @@ export function WorkbenchView(): ReactElement {
    *
    * 关闭行为由标签视图的提供者（这里是工作台）决定，`TabView` 只负责把点击交出来。
    */
-  const closeFile = (path: string): void => {
-    if (dirtyFiles[path]) {
-      setPendingClose(openedFiles.find((item) => item.path === path) ?? null)
+  const closeTab = (tabId: string): void => {
+    if (dirtyTabs[tabId]) {
+      setPendingClose(tabs.find((tab) => tab.id === tabId) ?? null)
       return
     }
-    closeFileNow(path)
+    closeTabNow(tabId)
   }
 
   /** 用户确认放弃未保存更改：关闭那个标签并收起弹窗。 */
   const discardAndClose = (): void => {
     if (!pendingClose) return
-    closeFileNow(pendingClose.path)
+    closeTabNow(pendingClose.id)
     setPendingClose(null)
+  }
+
+  /** 章节在文件树里删除后：找到对应的文件标签并关闭。 */
+  const handleFileDeleted = (path: string): void => {
+    const tab = tabs.find((item) => item.kind === 'file' && item.file.path === path)
+    if (tab) closeTabNow(tab.id)
   }
 
   /** 章节在文件树里重命名后：把打开着的标签改成新路径 / 新标题，并清理旧路径的脏标记。 */
   const handleFileRenamed = (oldPath: string, file: ExplorerFile): void => {
-    setOpenedFiles((current) =>
-      current.map((item) => (item.path === oldPath ? { ...item, ...file } : item))
+    const oldId = `file:${oldPath}`
+    const newId = `file:${file.path}`
+    setTabs((current) =>
+      current.map((tab) =>
+        tab.kind === 'file' && tab.file.path === oldPath
+          ? { ...tab, id: newId, title: file.name, file: { ...tab.file, ...file } }
+          : tab
+      )
     )
-    setActiveFile((current) => (current === oldPath ? file.path : current))
-    setDirtyFiles((current) => {
-      if (current[oldPath] === undefined) return current
+    setActiveTabId((current) => (current === oldId ? newId : current))
+    setDirtyTabs((current) => {
+      if (current[oldId] === undefined) return current
       const rest = { ...current }
-      delete rest[oldPath]
+      delete rest[oldId]
       return rest
     })
+  }
+
+  /** 图鉴条目在主视图保存成功：更新标签标题 / 文件，让文件树重扫。 */
+  const handleCompendiumSaved = (tabId: string, saved: { file: string; label: string }): void => {
+    setTabs((current) =>
+      current.map((tab) =>
+        tab.kind === 'compendium-entry' && tab.id === tabId
+          ? { ...tab, title: saved.label, entryFile: saved.file }
+          : tab
+      )
+    )
+    setDirtyTabs((current) => (current[tabId] ? { ...current, [tabId]: false } : current))
+    setExplorerRefresh((current) => current + 1)
+  }
+
+  /** 图鉴条目在文件树里删除后：关闭对应的主视图标签。 */
+  const handleCompendiumDeleted = (file: string): void => {
+    const tab = tabs.find((item) => item.kind === 'compendium-entry' && item.entryFile === file)
+    if (tab) closeTabNow(tab.id)
+    setExplorerRefresh((current) => current + 1)
   }
 
   /** 点按钮：同一按钮再点收起；否则打开该区并切到这个视图。 */
@@ -250,7 +370,10 @@ export function WorkbenchView(): ReactElement {
         <ProjectExplorer
           onOpenFile={openFile}
           onFileRenamed={handleFileRenamed}
-          onFileDeleted={closeFileNow}
+          onFileDeleted={handleFileDeleted}
+          onOpenCompendiumEntry={openCompendiumEntry}
+          onCompendiumEntryDeleted={handleCompendiumDeleted}
+          refreshToken={explorerRefresh}
         />
       ) : null
 
@@ -269,26 +392,39 @@ export function WorkbenchView(): ReactElement {
   }
 
   /**
-   * 每个打开的文件是一个标签页：icon、标题、内容（编辑器视图）。
+   * 每个打开的文件 / 图鉴条目是一个标签页：icon、标题、内容。
    *
-   * 是否已保存通过更换关闭 icon 表示：已保存用 TabView 默认的 ×，有未保存更改时换成实心圆点；
-   * 关闭时由 `closeFile` 决定直接关闭还是弹窗确认。
+   * 文件用 `@nide/editor` 的 Monaco 外壳；图鉴条目用 `@nide/project` 提供的主视图
+   * `CompendiumEntryView`。是否已保存通过更换关闭 icon 表示：已保存用 TabView 默认的 ×，
+   * 有未保存更改时换成实心圆点；关闭时由 `closeTab` 决定直接关闭还是弹窗确认。
    */
-  const tabItems: readonly TabItem[] = openedFiles.map((file) => ({
-    id: file.path,
-    title: file.name,
-    icon: <FileText />,
-    ...(dirtyFiles[file.path] ? { closeIcon: <Circle className="size-2.5 fill-current" /> } : {}),
-    content: (
-      <EditorFileView
-        path={file.path}
-        label={file.name}
-        language={file.language}
-        onDirtyChange={(dirty) => {
-          setFileDirty(file.path, dirty)
-        }}
-      />
-    )
+  const tabItems: readonly TabItem[] = tabs.map((tab) => ({
+    id: tab.id,
+    title: tab.title,
+    icon: tab.kind === 'file' ? <FileText /> : <BookOpen />,
+    ...(dirtyTabs[tab.id] ? { closeIcon: <Circle className="size-2.5 fill-current" /> } : {}),
+    content:
+      tab.kind === 'file' ? (
+        <EditorFileView
+          path={tab.file.path}
+          label={tab.file.name}
+          language={tab.file.language}
+          onDirtyChange={(dirty) => {
+            setTabDirty(tab.id, dirty)
+          }}
+        />
+      ) : (
+        <CompendiumEntryView
+          bookDir={tab.bookDir}
+          {...(tab.entryFile !== undefined ? { entryFile: tab.entryFile } : {})}
+          onDirtyChange={(dirty) => {
+            setTabDirty(tab.id, dirty)
+          }}
+          onSaved={(saved) => {
+            handleCompendiumSaved(tab.id, saved)
+          }}
+        />
+      )
   }))
 
   return (
@@ -303,9 +439,9 @@ export function WorkbenchView(): ReactElement {
             tabItems.length > 0 ? (
               <TabView
                 tabs={tabItems}
-                activeId={activeFile}
-                onSelect={setActiveFile}
-                onClose={closeFile}
+                activeId={activeTabId}
+                onSelect={setActiveTabId}
+                onClose={closeTab}
               />
             ) : (
               <EditorEmpty />
@@ -328,7 +464,7 @@ export function WorkbenchView(): ReactElement {
           <DialogHeader>
             <DialogTitle>{t('workbench.editor.unsavedTitle')}</DialogTitle>
             <DialogDescription>
-              {t('workbench.editor.unsavedDescription', { name: pendingClose?.name ?? '' })}
+              {t('workbench.editor.unsavedDescription', { name: pendingClose?.title ?? '' })}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

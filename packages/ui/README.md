@@ -16,7 +16,8 @@ shadcn 组件**不是模板**：要进插槽的控件由 `src/kit/` 包一层 `d
 
 | 目录 | 放什么 |
 | --- | --- |
-| `src/components/ui/` | shadcn base 组件源码（button / card / separator / scroll-area / sidebar / input / empty / dialog）；Dialog 用 Base UI 的 Dialog 原语 + `cn-dialog*` 样式 + `tw-animate-css` 的 data-open / data-closed 动画 |
+| `src/components/ui/` | shadcn base 组件源码（button / card / separator / scroll-area / sidebar / input / label / empty / dialog / popover / calendar）；Dialog 用 Base UI Dialog 原语，Popover 用 Base UI Popover 原语，Calendar 用 react-day-picker；`cn-dialog*` / `cn-popover*` / `cn-calendar*` 取自 base-nova + `tw-animate-css` 的 data-open / data-closed 动画 |
+| `src/kit/DatePicker.tsx` | 日期选择器模板（shadcn base date-picker 示例同款：描边 `Button` 触发器 + `PopoverContent` 里的 `Calendar`；值 `YYYY-MM-DD`、`min` / `max` 禁用越界日期、可清除；date-fns 按 locale 格式化） |
 | `src/kit/` | 模板：终态（Button / Input / TitleBar 的按钮 / Tree / TreeMenu / TabView）与组合（SidebarLayout / TitleBar / SidebarNav / ToolWindow） |
 | `src/lib/utils.ts` | `cn()`（clsx + tailwind-merge），与 shadcn 上游路径一致 |
 | `src/styles/cn.css` | base 风格的 `cn-*` 类（从 style-vega.css 摘出用到的部分） |
@@ -35,7 +36,7 @@ shadcn 组件**不是模板**：要进插槽的控件由 `src/kit/` 包一层 `d
 
 ## 边界
 
-- 依赖：`@nide/ui-contracts`、`@nide/core`、shadcn/Base UI/Tailwind 相关包。
+- 依赖：`@nide/ui-contracts`、`@nide/core`、`@nide/i18n`、shadcn/Base UI/Tailwind 相关包；日期控件另依赖 `react-day-picker`、`date-fns`。
 - **不许** import `host`、`apps`、`sdk`（sdk 依赖它，反向会成环）。
 - **不许**出现 `node:`、`electron`、`fs`、`path`。这是浏览器代码。
 - 不放业务：不读项目文件、不解析章节。数据从 `window.hostAPI` 来。

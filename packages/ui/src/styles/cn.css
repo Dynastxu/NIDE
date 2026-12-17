@@ -313,4 +313,37 @@
   .cn-label {
     @apply gap-2 text-sm leading-none font-medium group-data-[disabled=true]:opacity-50 peer-disabled:opacity-50;
   }
+  /* MARK: Calendar（base-nova，shadcn base date-picker） */
+  .cn-calendar {
+    @apply p-2 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(7)];
+  }
+
+  .cn-calendar-dropdown-root {
+    @apply has-focus:border-ring border-input has-focus:ring-ring/50 border has-focus:ring-3;
+  }
+
+  .cn-calendar-caption-label {
+    @apply h-6 pr-1 pl-1.5;
+  }
+
+  /* MARK: Popover（base-nova） */
+  .cn-popover-content {
+    @apply bg-popover text-popover-foreground data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 ring-foreground/10 flex flex-col gap-2.5 rounded-lg p-2.5 text-sm shadow-md ring-1 duration-100;
+  }
+
+  .cn-popover-content-logical {
+    @apply data-[side=inline-start]:slide-in-from-right-2 data-[side=inline-end]:slide-in-from-left-2;
+  }
+
+  .cn-popover-header {
+    @apply flex flex-col gap-0.5 text-sm;
+  }
+
+  .cn-popover-title {
+    @apply font-medium;
+  }
+
+  .cn-popover-description {
+    @apply text-muted-foreground;
+  }
 }

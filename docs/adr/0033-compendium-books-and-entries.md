@@ -84,14 +84,25 @@ id: p-001
 - `ProjectService`：`createCompendium(name, fields)`、`updateCompendiumFields(dir, fields)`、
   `createCompendiumEntry(dir, values)`、`updateCompendiumEntry(file, values)`、
   `deleteCompendiumEntry(file)`；RPC 同名挂在 `project` 命名空间。
-- 界面在 `project` client（工作台"项目"面板）：
-  - 右键"图鉴"分组行 → 新建图鉴本：填名称 + 字段表（默认 `id` + 名称；可加 / 删字段、选类型、
-    填范围）；
-  - 右键图鉴本行 → 新建条目 / 编辑字段；右键条目行 → 编辑条目 / 删除条目；
-  - 双击图鉴本打开字段表，双击条目打开条目表单；弹窗用 `@nide/ui` 的 shadcn base
-    Dialog / Input / Label / Button；错误（重复 id、范围不符等）留在弹窗里显示。
+- 界面在 `project` client（工作台"项目"面板 + 主视图）：
+  - 右键"图鉴"分组行 → 新建图鉴本：弹窗填名称 + 字段表（默认 `id` + 名称；可加 / 删字段、
+    选类型、填范围）；右键图鉴本行 → 新建条目 / 编辑字段，双击图鉴本打开字段表。字段表弹窗
+    用 `@nide/ui` 的 shadcn base Dialog / Input / Label / Button；
+  - **条目编辑在主视图**：`@nide/project/client` 提供 `CompendiumEntryView` 模板，由
+    `@nide/workbench` 的中间 `TabView` 作为标签内容渲染。右键条目 → 编辑条目 / 删除条目
+    （删除仍先弹确认），右键图鉴本 → 新建条目，双击条目都会打开 / 切到这个主视图标签：
+    新建条目开"新建条目"草稿标签（保存后标题换成条目显示名、标签记住新文件）；已有条目
+    同一个 YAML 只开一个标签；文件标签与条目标签共用同一套未保存关闭确认（`onDirtyChange`
+    → 关闭 icon 变实心圆点 / 未保存关闭弹窗）。主视图挂载时调 `project.scan` 取所属图鉴本
+    字段表与条目值；保存按钮或 `Ctrl/Cmd+S` 调 `createCompendiumEntry` / `updateCompendiumEntry`，
+    保存成功通知工作台更新标签并让左侧树重新扫描；错误（重复 id、范围不符等）显示在表单里。
+  - **日期字段**：主视图用 `@nide/ui` 的 `DatePicker` 模板，参考 shadcn
+    `docs/components/base/date-picker`：`PopoverTrigger` 描边 `Button` 显示日期（date-fns
+    按 locale 格式化 `PPP`）+ `PopoverContent` 里的 `Calendar`（react-day-picker，base-nova
+    `cn-calendar*` / `cn-popover*` 样式）；值对外仍是 `YYYY-MM-DD` 字符串，字段的 `min` /
+    `max` 会禁用日历越界日期（服务仍二次校验）；已选时可清除。
 - 纯规则在 `packages/project/src/domain/compendium.ts`（不碰盘），扫描在
-  `structure.ts`，写盘在 `service.ts`。
+  `structure.ts`，写盘在 `service.ts`，主视图在 `client/CompendiumEntryView.tsx`。
 
 ## 选项与代价
 

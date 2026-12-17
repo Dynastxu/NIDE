@@ -32,8 +32,9 @@
 | `src/domain/compendium.ts` | 图鉴纯规则：字段预设类型、`min` / `max` 范围语义、`id` 必填、条目值类型校验、显示名 |
 | `src/service.ts` | `ProjectService`：open / close / current / list / config / create / scan / 章节 CRUD / 图鉴本与条目 CRUD；不碰 Cordis |
 | `src/host/index.ts` | 插件：`declare module 'cordis'` + `provide('project')` + RPC |
-| `src/client/ProjectExplorer.tsx` | 工作台文件树视图（用 `@nide/ui` 的 `Tree`）；右键菜单上下文相关："章节"分组 → 新建章节 / 章节行 → 重命名·删除；"图鉴"分组 → 新建图鉴本 / 图鉴本行 → 新建条目·编辑字段 / 条目行 → 编辑·删除（弹窗成功后重扫；章节变更通过回调让工作台更新标签） |
-| `src/client/CompendiumDialogs.tsx` | 图鉴本字段表 / 图鉴条目 / 删除条目确认三个 shadcn Dialog 表单；字段类型下拉、范围输入、按所属图鉴本字段渲染条目表单 |
+| `src/client/ProjectExplorer.tsx` | 工作台文件树视图（用 `@nide/ui` 的 `Tree`）；右键菜单上下文相关："章节"分组 → 新建章节 / 章节行 → 重命名·删除；"图鉴"分组 → 新建图鉴本 / 图鉴本行 → 新建条目·编辑字段 / 条目行 → 编辑·删除（条目编辑请求通过 `onOpenCompendiumEntry` 交给工作台在主视图打开；`refreshToken` 让树在保存后重扫） |
+| `src/client/CompendiumDialogs.tsx` | 图鉴本字段表（新建 / 编辑字段）与删除条目确认两个 shadcn Dialog；字段类型下拉、范围输入；错误留在弹窗 |
+| `src/client/CompendiumEntryView.tsx` | 图鉴条目编辑主视图（`CompendiumEntryView` 模板，工作台中间标签区渲染）：挂载 `project.scan` 取字段表 / 条目；按字段类型渲染 Input / 布尔下拉 / `@nide/ui` 的 `DatePicker`；保存（或 Ctrl/Cmd+S）调条目 RPC，`onDirtyChange` 上报未保存，`onSaved` 通知工作台更新标签与重扫树 |
 
 ## 边界
 

@@ -6,6 +6,7 @@
  */
 export { Button, type ButtonProps } from './kit/Button.tsx'
 export { Input, type InputProps } from './kit/Input.tsx'
+export { DatePicker, type DatePickerProps } from './kit/DatePicker.tsx'
 export {
   Tree,
   TreeMenu,

@@ -17,6 +17,8 @@ export const messages: Readonly<Record<string, string>> = {
   'ui.sidebar.footer': 'Local mode · data stays on this machine',
   'ui.waiting': 'Waiting for content',
   'ui.dialog.close': 'Close',
+  'ui.datePicker.placeholder': 'Pick a date',
+  'ui.datePicker.clear': 'Clear date',
   'ui.tab.tabs': 'Tabs',
   'ui.tab.close': 'Close tab',
   'ui.toolwindow.more': 'More',
@@ -129,6 +131,12 @@ export const messages: Readonly<Record<string, string>> = {
   'project.compendium.entry.deleteDescription':
     'Delete “{label}”? The entry YAML file will be removed.',
   'project.compendium.entry.deleteFailed': 'Delete failed ({reason}): {detail}',
+  'project.compendium.view.loading': 'Loading compendium…',
+  'project.compendium.view.noProject': 'No project is open',
+  'project.compendium.view.bookNotFound':
+    'Compendium not found (it may have been deleted or renamed)',
+  'project.compendium.view.entryNotFound': 'Entry not found (it may have been deleted)',
+  'project.compendium.view.saved': 'Saved',
   'project.explorer.emptyTitle': 'No project open',
   'project.explorer.emptyDescription':
     'Create or open a project from the welcome window to see chapters, compendium, and clues.',

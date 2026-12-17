@@ -17,11 +17,7 @@ import { Input } from '@nide/ui/components/ui/input'
 import { Label } from '@nide/ui/components/ui/label'
 import { Tree, type TreeMenuItem, type TreeNode } from '@nide/ui'
 import { useT } from '@nide/i18n'
-import {
-  CompendiumBookDialog,
-  CompendiumEntryDeleteDialog,
-  CompendiumEntryDialog
-} from './CompendiumDialogs.tsx'
+import { CompendiumBookDialog, CompendiumEntryDeleteDialog } from './CompendiumDialogs.tsx'
 import type { ScanCompendium, ScanCompendiumEntry } from './compendium-types.ts'
 
 /**
@@ -155,6 +151,17 @@ export interface ProjectExplorerProps {
   onFileRenamed?: (oldPath: string, file: ExplorerFile) => void
   /** 章节删除成功后调用：`path` 是被删的正文路径（工作台据此关闭对应标签） */
   onFileDeleted?: (path: string) => void
+  /** 请求在工作台主视图打开图鉴条目编辑视图（`entryFile` 为空表示新建；`title` 是标签标题） */
+  onOpenCompendiumEntry?: (target: {
+    bookDir: string
+    bookName: string
+    entryFile?: string
+    title: string
+  }) => void
+  /** 图鉴条目删除成功后调用：`file` 是被删的条目 YAML（工作台据此关闭对应标签） */
+  onCompendiumEntryDeleted?: (file: string) => void
+  /** 外部刷新令牌；图鉴条目在主视图保存后递增，让文件树重新扫描 */
+  refreshToken?: number
 }
 
 /**
@@ -196,13 +203,18 @@ export const ProjectExplorer = defineTemplate<ProjectExplorerProps>(
     const [actionError, setActionError] = useState<string | null>(null)
     /** 新建 / 编辑图鉴本字段表的对话框；`book` 为空表示新建。 */
     const [bookDialog, setBookDialog] = useState<{ book?: ScanCompendium } | null>(null)
-    /** 新建 / 编辑图鉴条目的对话框；`entry` 为空表示新建。 */
-    const [entryDialog, setEntryDialog] = useState<{
-      book: ScanCompendium
-      entry?: ScanCompendiumEntry
-    } | null>(null)
     /** 等待确认删除的图鉴条目。 */
     const [entryDeleteTarget, setEntryDeleteTarget] = useState<ScanCompendiumEntry | null>(null)
+
+    /** 请求工作台在中间主视图打开某本图鉴的条目编辑视图。 */
+    const openCompendiumEntry = (book: ScanCompendium, entry?: ScanCompendiumEntry): void => {
+      props.onOpenCompendiumEntry?.({
+        bookDir: book.dir,
+        bookName: book.name,
+        ...(entry ? { entryFile: entry.file } : {}),
+        title: entry ? entry.label : t('project.compendium.entry.titleCreate')
+      })
+    }
 
     /** 重新扫描当前项目（新建章节之后也靠它刷新树）。 */
     const reload = useCallback((): void => {
@@ -220,7 +232,7 @@ export const ProjectExplorer = defineTemplate<ProjectExplorerProps>(
 
     useEffect(() => {
       reload()
-    }, [reload])
+    }, [reload, props.refreshToken])
 
     /** 在章节根目录新建一章（空的 .md + 同名 .yaml），成功后重扫并选中它。 */
     const createChapter = useCallback((): void => {
@@ -363,7 +375,7 @@ export const ProjectExplorer = defineTemplate<ProjectExplorerProps>(
             label: t('project.explorer.editEntry'),
             icon: <Pencil />,
             onSelect: () => {
-              setEntryDialog({ book: found.book, entry: found.entry })
+              openCompendiumEntry(found.book, found.entry)
             }
           },
           {
@@ -387,7 +399,7 @@ export const ProjectExplorer = defineTemplate<ProjectExplorerProps>(
             label: t('project.explorer.newEntry'),
             icon: <FilePlus />,
             onSelect: () => {
-              setEntryDialog({ book })
+              openCompendiumEntry(book)
             }
           },
           {
@@ -498,7 +510,7 @@ export const ProjectExplorer = defineTemplate<ProjectExplorerProps>(
     const activate = (id: string): void => {
       if (id.startsWith('compendium-entry:')) {
         const found = findCompendiumEntry(scan.compendiums, id)
-        if (found) setEntryDialog({ book: found.book, entry: found.entry })
+        if (found) openCompendiumEntry(found.book, found.entry)
         return
       }
       if (id.startsWith('compendium:')) {
@@ -633,20 +645,6 @@ export const ProjectExplorer = defineTemplate<ProjectExplorerProps>(
           />
         ) : null}
 
-        {entryDialog ? (
-          <CompendiumEntryDialog
-            book={entryDialog.book}
-            {...(entryDialog.entry ? { entry: entryDialog.entry } : {})}
-            onClose={() => {
-              setEntryDialog(null)
-            }}
-            onSaved={() => {
-              setEntryDialog(null)
-              reload()
-            }}
-          />
-        ) : null}
-
         {entryDeleteTarget ? (
           <CompendiumEntryDeleteDialog
             entry={entryDeleteTarget}
@@ -654,6 +652,7 @@ export const ProjectExplorer = defineTemplate<ProjectExplorerProps>(
               setEntryDeleteTarget(null)
             }}
             onSaved={() => {
+              props.onCompendiumEntryDeleted?.(entryDeleteTarget.file)
               setEntryDeleteTarget(null)
               reload()
             }}
