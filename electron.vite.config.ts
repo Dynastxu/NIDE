@@ -64,6 +64,23 @@ const alias = [
   }
 ]
 
+/**
+ * react-devtools-plus 0.10.2 的兼容补丁：它在自定义 Vite root（我们的 renderer root 是
+ * apps/desktop/src/renderer）下判断 `react-dom/client` 是否存在时只查
+ * `<root>/node_modules/react-dom/client.js`，查不到就把该虚拟模块换成
+ * `createRoot = undefined` 的假模块 → React 19 下 overlay 根本不挂载，页面底部只剩一个
+ * 空 div 加滚动条。这里用 pre 插件在它之前接住 `\0__react-devtools-react-dom-client-fallback__`，
+ * 重新导出真正的 react-dom/client。
+ */
+const reactDevToolsReact19Shim = {
+  name: 'nide:react-devtools-react19-client',
+  enforce: 'pre' as const,
+  load(id: string): string | null {
+    if (id !== '\0__react-devtools-react-dom-client-fallback__') return null
+    return "export { createRoot, hydrateRoot } from 'react-dom/client'"
+  }
+}
+
 export default defineConfig({
   main: {
     resolve: { alias },
@@ -106,10 +123,11 @@ export default defineConfig({
     // react-devtools-plus 只在 dev server 生效（生产构建不注入）：
     // Alt+Shift+D 开关应用内 React 组件树面板，Alt+Shift+R 切换 overlay 可见性；
     // 同时提供 dev 下点击组件跳源码的能力。替代原来的 vite-plugin-react-click-to-component。
-    // 注意：它的 react-tracer 用 Babel 7 在根目录解析 preset-react / preset-typescript；
+    // 注意 1：它的 react-tracer 用 Babel 7 在根目录解析 preset-react / preset-typescript；
     // pnpm 严格依赖下必须在根 devDependencies 显式装这两个 7.x preset，否则插桩会报
     // Cannot find module（装成 8.x 则会因 allowDeclareFields 被移除而报错）。
-    plugins: [reactDevToolsPlus(), react(), tailwindcss()],
+    // 注意 2：reactDevToolsReact19Shim 是 0.10.2 的 React 19 / 自定义 root 兼容补丁（见定义处）。
+    plugins: [reactDevToolsReact19Shim, reactDevToolsPlus(), react(), tailwindcss()],
     build: {
       outDir: fromRoot('out/renderer'),
       rollupOptions: { input: fromRoot('apps/desktop/src/renderer/index.html') }
