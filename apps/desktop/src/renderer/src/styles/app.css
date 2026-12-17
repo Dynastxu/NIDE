@@ -8,8 +8,10 @@
  * 3. **Tailwind**：`@theme inline` 把 shadcn 变量映射成工具类（`bg-background` …），
  *    `inline` 保证运行期换主题时工具类跟着变。
  *
- * `@source` 必须指到 `packages/ui` 与窗口包：Tailwind v4 只扫描 CSS 所在项目内的文件，
- * 不指过去，Button 的 `bg-primary`、图标的 `size-3` 都不会被生成。
+ * `@source` 必须指到 `packages/ui`、窗口包与所有带 Tailwind 类名的 client 能力包：Tailwind v4
+ * 只扫描 CSS 所在项目内的文件，不指过去，Button 的 `bg-primary`、图标的 `size-3` 都不会被生成
+ * （漏过 editor 的 `absolute inset-0`：Monaco 挂载容器高度 0，编辑器一片空白）。
+ * 新加带 Tailwind 类名的包时，在这里补一行。
  */
 
 @import 'tailwindcss';
@@ -20,6 +22,8 @@
 @source '../../../../../../packages/settings/src';
 @source '../../../../../../packages/windows/src';
 @source '../../../../../../packages/workbench/src';
+@source '../../../../../../packages/project/src';
+@source '../../../../../../packages/editor/src';
 
 @theme inline {
   --color-background: var(--background);
