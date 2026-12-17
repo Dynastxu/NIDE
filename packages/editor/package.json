@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "@nide/i18n": "workspace:*",
-    "@nide/monaco": "workspace:*",
+    "@nide/monaco": "link:../../vendor/monaco",
     "@nide/project": "workspace:*",
     "@nide/sdk": "workspace:*",
     "@nide/ui-contracts": "workspace:*",

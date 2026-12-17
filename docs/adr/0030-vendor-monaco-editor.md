@@ -27,9 +27,15 @@
 - 新增包 **`@nide/editor`**（目录 `packages/editor`，host + client）：client 提供
   `MonacoEditor`（纯外壳）与 `EditorFileView`（打开 / 编辑 / 保存一个文件）；host 提供
   `editor.read` / `editor.write`（ADR 0031）。
-- **vendored**：Monaco 0.57.0 的 ESM 发行物放在仓库根 **`vendor/monaco`**（与 `packages/`
-  同级），包名改为 **`@nide/monaco`**，由 pnpm 作为工作区包链接；`@nide/editor` 依赖
-  `@nide/monaco`，不再装 npm 上的 `monaco-editor`。由 electron-vite 打进 `out/renderer`。
+- **vendored**：**`vendor/monaco` 是上游 `microsoft/monaco-editor` 的 git subtree**，基于 tag
+  **`v0.58.0`**（commit `a310cd1`，squash 接入），完整上游源码树保留在库里，便于 `git subtree pull`
+  跟踪更新。上游 git 树不提交 `esm/` 构建产物，所以本地用上游构建脚本（`npm ci --ignore-scripts` →
+  `npm run build-lsp` → `npm run build-monaco-editor`）从这棵源码树生成 `esm/`，把
+  `out/monaco-editor/esm` 提交到 `vendor/monaco/esm/`（`min/`、`dev/` 不提交）。本地只把
+  `vendor/monaco/package.json` 的 `name` 改成 **`@nide/monaco`**（其余上游 manifest 原样）；
+  `pnpm-workspace.yaml` 不包含 `vendor/*`，`@nide/editor` 用 **`link:../../vendor/monaco`** 依赖它
+  （pnpm 不安装被链接包的上游构建 devDependencies），不再装 npm 上的 `monaco-editor`。
+  更新步骤见 `vendor/README.md`。由 electron-vite 打进 `out/renderer`。
   **不用 `@monaco-editor/loader`、不用 `@monaco-editor/react`、运行时无 CDN**。
 - worker 走 Vite 的 `?worker` 本地导入：`MonacoEnvironment.getWorker` 返回
   `new EditorWorker()`。没有远程 worker、没有外链资源。

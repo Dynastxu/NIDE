@@ -1,5 +1,5 @@
 {
-	"name": "monaco-editor",
+	"name": "@nide/monaco",
 	"version": "0.58.0",
 	"vscodeRef": "c132f72ae9f5ff80093e7d722c36f03755865b20",
 	"private": true,
