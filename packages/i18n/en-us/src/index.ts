@@ -76,6 +76,11 @@ export const messages: Readonly<Record<string, string>> = {
   'workbench.search': 'Search',
   'workbench.status': 'Status',
   'workbench.editor.empty': 'Double-click a file on the left to open a tab',
+  'workbench.editor.unsavedTitle': 'Unsaved changes',
+  'workbench.editor.unsavedDescription':
+    '“{name}” has unsaved changes. Closing it will discard them.',
+  'workbench.editor.cancel': 'Cancel',
+  'workbench.editor.discardAndClose': 'Close without saving',
   'workbench.ready': 'Ready',
   'workbench.structure': 'Structure',
   'workbench.changes': 'Changes',

@@ -29,9 +29,10 @@ ADR 0029 把"这些结构化文档的正文读写"也放进了 `project`。接�
   - 不解析项目结构、不校验是章节还是线索 YAML——那是 `project` 的事。
 - **client**：
   - `MonacoEditor`：纯外壳（不读文件），新增 `onSave`（Ctrl/Cmd+S 回调）。
-  - `EditorFileView`（`path` + 可选 `language` / `label`）：挂载后 `editor.read`，编辑时
-    维护脏标记，Ctrl/Cmd+S 或"保存"按钮 `editor.write`；底部状态条显示已保存 / 未保存 /
-    保存中 / 失败原因；不自己管标签页。
+  - `EditorFileView`（`path` + 可选 `language` / `label` / `onDirtyChange`）：挂载后 `editor.read`，
+    编辑时维护脏标记，`Ctrl/Cmd+S` 调 `editor.write`；不渲染状态条或保存按钮，保存失败在编辑器
+    右上角内联提示；未保存状态通过 `onDirtyChange` 上报，工作台据此更换标签页的关闭 icon，
+    并在关闭前决定是否弹窗确认。不自己管标签页。
 - `project` 回到结构职责：`scan`、`create`、`createChapter`（骨架写入是结构的一部分）；
   **不再**提供通用正文读写，未来也不加。ADR 0029 中"正文读写归 project"的表述由本 ADR
   取代，其余结论不变。
@@ -52,7 +53,8 @@ ADR 0029 把"这些结构化文档的正文读写"也放进了 `project`。接�
 
 - `@nide/editor` 现在依赖 `host` / `project` / `sdk` / `i18n` 等，但只多了一个插件与
   一个 RPC 命名空间；`project` 少了一块通用 IO。
-- 标签页状态在工作台窗口内存里：重启后不恢复、没有"未保存关闭确认"、没有跨窗口同步。
+- 标签页状态在工作台窗口内存里：重启后不恢复、不跨窗口同步；已保存时点关闭直接关，
+  未保存时弹窗确认"取消 / 不保存并关闭"（还没有"保存并关闭"选项）。
   这些属于编辑会话，之后再接。
 
 ## 何时重看

@@ -10,10 +10,10 @@ ADR 0031）。不解析项目结构、不管标签页外壳。
 | --- | --- |
 | host：`editorPlugin` 注册 RPC `editor.read(path)` / `editor.write(path, text)`（仅当前项目根内 UTF-8 文本；越界/无项目/读写失败返回 `{ ok:false, reason }`） | ✅ |
 | client：`MonacoEditor`（`value` / `language` / `readOnly` / `onChange` / `onSave` / `label`） | ✅ |
-| client：`EditorFileView`（挂载读文件 → Monaco 编辑 → Ctrl/Cmd+S 或"保存"按钮写回；底部状态条：已保存 / 未保存 / 保存中 / 失败原因） | ✅ |
+| client：`EditorFileView`（挂载读文件 → Monaco 编辑 → `Ctrl/Cmd+S` 写回；不渲染状态条 / 保存按钮；通过 `onDirtyChange` 上报未保存状态；保存失败在右上角内联提示） | ✅ |
 | Monaco 本地 vendored：`@nide/monaco`（`vendor/monaco`，仅编辑器内核 + Markdown 高亮 + editor worker，动态 chunk） | ✅ |
 | 标签页外壳（`TabView`）在 `@nide/ui`，由 `WorkbenchView` 组合 | ✅ |
-| 主题跟随宿主 token、NLS 语言切换、JSON/TS 等语言 worker、冲突检测、关闭前未保存确认 | ⏸ |
+| 主题跟随宿主 token、NLS 语言切换、JSON/TS 等语言 worker、冲突检测 | ⏸（关闭前未保存确认在工作台：见 `packages/workbench`） |
 
 ## 边界
 
@@ -45,5 +45,6 @@ RPC（渲染进程）：`useHost().invoke('editor', 'read', path)` / `invoke('ed
   读写、相对路径、越界拒绝、无项目、非法输入。
 - `pnpm build`：`out/renderer/assets/` 只有 `monaco-runtime-*.js`（约 5MB）、
   `monaco-runtime-*.css`、`editor.worker-*.js`、`markdown-*.js`，由 `@nide/monaco` 本地打包。
-- `pnpm dev`：工作台左侧双击章节 → 中间出现标签页（icon + 标题 + ×）→ 编辑 → Ctrl+S / 保存 →
-  底部显示"已保存"，磁盘文件内容随之变化。
+- `pnpm dev`：工作台左侧双击章节 → 中间出现标签页（icon + 标题 + ×）→ 编辑（标签的关闭
+  icon 从 × 变成实心圆点表示未保存）→ `Ctrl+S` → 圆点变回 ×，磁盘文件内容随之变化；
+  保存失败时编辑器右上角出现错误提示。

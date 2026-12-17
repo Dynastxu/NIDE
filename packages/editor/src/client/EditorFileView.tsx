@@ -12,6 +12,13 @@ export interface EditorFileViewProps {
   language?: string
   /** 无障碍标签；不传用文件名 */
   label?: string
+  /**
+   * 未保存状态变化时回调。
+   *
+   * 加载完成 / 保存成功后为 `false`，用户编辑后为 `true`。工作台用它更换标签页的
+   * 关闭 icon，并在关闭前决定是否弹确认。
+   */
+  onDirtyChange?: (dirty: boolean) => void
 }
 
 /** `editor.read` 的返回。 */
@@ -41,8 +48,9 @@ function baseName(filePath: string): string {
  * 打开并编辑一个文本文件（ADR 0031）。
  *
  * - 挂载后调 `editor.read(path)` 取正文；失败显示原因，不自动重试；
- * - 编辑内容通过 `editor.write(path, text)` 保存：Ctrl/Cmd+S 或右下角"保存"按钮；
- * - 底部状态条显示"已保存 / 未保存 / 保存中"与保存失败原因；
+ * - 编辑内容通过 `editor.write(path, text)` 保存：`Ctrl/Cmd+S`；
+ * - **不渲染状态条 / 保存按钮**：未保存状态通过 `onDirtyChange` 交给调用方（工作台用标签页的
+ *   关闭 icon 表示，并在关闭前确认）；保存失败时在编辑器右上角显示内联错误提示；
  * - 不自己管标签页：由调用方（工作台的 `TabView`）负责显示与关闭。
  */
 export const EditorFileView = defineTemplate<EditorFileViewProps>(
@@ -54,10 +62,15 @@ export const EditorFileView = defineTemplate<EditorFileViewProps>(
     const [loadError, setLoadError] = useState<string | null>(null)
     const [saveError, setSaveError] = useState<string | null>(null)
     const [dirty, setDirty] = useState(false)
-    const [saving, setSaving] = useState(false)
     const textRef = useRef<string | null>(null)
     const savedRef = useRef('')
     const savingRef = useRef(false)
+    const onDirtyChangeRef = useRef(props.onDirtyChange)
+    onDirtyChangeRef.current = props.onDirtyChange
+
+    useEffect(() => {
+      onDirtyChangeRef.current?.(dirty)
+    }, [dirty, props.path])
 
     useEffect(() => {
       let cancelled = false
@@ -105,7 +118,6 @@ export const EditorFileView = defineTemplate<EditorFileViewProps>(
       if (value === null || savingRef.current) return
 
       savingRef.current = true
-      setSaving(true)
       setSaveError(null)
       void host
         .invoke<WriteResult>('editor', 'write', props.path, value)
@@ -132,7 +144,6 @@ export const EditorFileView = defineTemplate<EditorFileViewProps>(
         })
         .finally(() => {
           savingRef.current = false
-          setSaving(false)
         })
     }, [host, props.path, t])
 
@@ -174,8 +185,8 @@ export const EditorFileView = defineTemplate<EditorFileViewProps>(
     }
 
     return (
-      <div data-slot="editor-document" className="flex h-full min-h-0 min-w-0 flex-col">
-        <div className="min-h-0 min-w-0 flex-1">
+      <div data-slot="editor-document" className="relative h-full min-h-0 min-w-0">
+        <div className="h-full min-h-0 min-w-0">
           <MonacoEditor
             value={text}
             language={props.language ?? inferLanguage(props.path)}
@@ -184,26 +195,14 @@ export const EditorFileView = defineTemplate<EditorFileViewProps>(
             onSave={handleSaveShortcut}
           />
         </div>
-        <div className="bg-muted text-muted-foreground border-border flex h-7 shrink-0 items-center gap-2 border-t px-2 text-xs">
-          <span role="status">
-            {t(dirty ? 'editor.document.unsaved' : 'editor.document.saved')}
-          </span>
-          {saveError ? (
-            <span role="alert" className="text-destructive truncate">
-              {saveError}
-            </span>
-          ) : null}
-          <button
-            type="button"
-            className="text-foreground hover:bg-accent ml-auto rounded-sm px-2 py-0.5 text-xs disabled:opacity-50"
-            disabled={saving || !dirty}
-            onClick={() => {
-              save()
-            }}
+        {saveError ? (
+          <div
+            role="alert"
+            className="bg-background text-destructive border-border absolute top-2 right-2 max-w-md rounded-md border px-2 py-1 text-xs shadow-md"
           >
-            {t(saving ? 'editor.document.saving' : 'editor.document.save')}
-          </button>
-        </div>
+            {saveError}
+          </div>
+        ) : null}
       </div>
     )
   }

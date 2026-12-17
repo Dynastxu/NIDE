@@ -1,5 +1,14 @@
 import { useState, type ReactElement } from 'react'
-import { FileText, FolderTree, GitBranch, Info, Lightbulb, ListTree, Search } from 'lucide-react'
+import {
+  Circle,
+  FileText,
+  FolderTree,
+  GitBranch,
+  Info,
+  Lightbulb,
+  ListTree,
+  Search
+} from 'lucide-react'
 import { useT } from '@nide/i18n'
 import { defineTemplate } from '@nide/ui-contracts'
 import { TabView, ToolWindow, ToolWindowTitle, type TabItem } from '@nide/ui'
@@ -102,6 +111,15 @@ export function WorkbenchView(): ReactElement {
   const [openedFiles, setOpenedFiles] = useState<readonly ExplorerFile[]>([])
   /** 当前选中的标签 id（文件路径）；没有打开文件时为 null。 */
   const [activeFile, setActiveFile] = useState<string | null>(null)
+  /** 各文件是否有未保存更改（由 EditorFileView 的 onDirtyChange 上报）。 */
+  const [dirtyFiles, setDirtyFiles] = useState<Readonly<Record<string, boolean>>>({})
+  /** 点了未保存标签的关闭按钮后，等待用户确认的那个文件。 */
+  const [pendingClose, setPendingClose] = useState<ExplorerFile | null>(null)
+
+  /** 记下一个文件的未保存状态。 */
+  const setFileDirty = (path: string, dirty: boolean): void => {
+    setDirtyFiles((current) => (current[path] === dirty ? current : { ...current, [path]: dirty }))
+  }
 
   /** 双击树里的文件：已经打开就切过去，否则新增一个标签并选中。 */
   const openFile = (file: ExplorerFile): void => {
@@ -111,15 +129,41 @@ export function WorkbenchView(): ReactElement {
     setActiveFile(file.path)
   }
 
-  /** 关闭标签页；关的是当前标签就选右边一个，没有就选左边一个。 */
-  const closeFile = (path: string): void => {
+  /** 真正关闭标签页；关的是当前标签就选右边一个，没有就选左边一个。 */
+  const closeFileNow = (path: string): void => {
     const index = openedFiles.findIndex((item) => item.path === path)
     if (index < 0) return
     const next = openedFiles.filter((item) => item.path !== path)
     setOpenedFiles(next)
+    setDirtyFiles((current) => {
+      if (current[path] === undefined) return current
+      const rest = { ...current }
+      delete rest[path]
+      return rest
+    })
     if (activeFile === path) {
       setActiveFile(next[index]?.path ?? next[index - 1]?.path ?? null)
     }
+  }
+
+  /**
+   * 标签页关闭：已保存直接关；未保存弹窗确认，选择"不保存并关闭"才关。
+   *
+   * 关闭行为由标签视图的提供者（这里是工作台）决定，`TabView` 只负责把点击交出来。
+   */
+  const closeFile = (path: string): void => {
+    if (dirtyFiles[path]) {
+      setPendingClose(openedFiles.find((item) => item.path === path) ?? null)
+      return
+    }
+    closeFileNow(path)
+  }
+
+  /** 用户确认放弃未保存更改：关闭那个标签并收起弹窗。 */
+  const discardAndClose = (): void => {
+    if (!pendingClose) return
+    closeFileNow(pendingClose.path)
+    setPendingClose(null)
   }
 
   /** 点按钮：同一按钮再点收起；否则打开该区并切到这个视图。 */
@@ -179,39 +223,91 @@ export function WorkbenchView(): ReactElement {
     )
   }
 
-  /** 每个打开的文件是一个标签页：icon、标题、内容（编辑器视图）；关闭用默认 ×。 */
+  /**
+   * 每个打开的文件是一个标签页：icon、标题、内容（编辑器视图）。
+   *
+   * 是否已保存通过更换关闭 icon 表示：已保存用 TabView 默认的 ×，有未保存更改时换成实心圆点；
+   * 关闭时由 `closeFile` 决定直接关闭还是弹窗确认。
+   */
   const tabItems: readonly TabItem[] = openedFiles.map((file) => ({
     id: file.path,
     title: file.name,
     icon: <FileText />,
-    content: <EditorFileView path={file.path} label={file.name} language={file.language} />
+    ...(dirtyFiles[file.path] ? { closeIcon: <Circle className="size-2.5 fill-current" /> } : {}),
+    content: (
+      <EditorFileView
+        path={file.path}
+        label={file.name}
+        language={file.language}
+        onDirtyChange={(dirty) => {
+          setFileDirty(file.path, dirty)
+        }}
+      />
+    )
   }))
 
   return (
-    <WorkbenchLayout
-      zones={zones}
-      stripeButtons={stripeButtons}
-      onOpen={open}
-      status={<StatusLabel text={t('workbench.ready')} />}
-      slots={{
-        editor:
-          tabItems.length > 0 ? (
-            <TabView
-              tabs={tabItems}
-              activeId={activeFile}
-              onSelect={setActiveFile}
-              onClose={closeFile}
-            />
-          ) : (
-            <EditorEmpty />
-          ),
-        leftTop: zoneView('leftTop'),
-        leftBottom: zoneView('leftBottom'),
-        rightTop: zoneView('rightTop'),
-        rightBottom: zoneView('rightBottom'),
-        bottomLeft: zoneView('bottomLeft'),
-        bottomRight: zoneView('bottomRight')
-      }}
-    />
+    <>
+      <WorkbenchLayout
+        zones={zones}
+        stripeButtons={stripeButtons}
+        onOpen={open}
+        status={<StatusLabel text={t('workbench.ready')} />}
+        slots={{
+          editor:
+            tabItems.length > 0 ? (
+              <TabView
+                tabs={tabItems}
+                activeId={activeFile}
+                onSelect={setActiveFile}
+                onClose={closeFile}
+              />
+            ) : (
+              <EditorEmpty />
+            ),
+          leftTop: zoneView('leftTop'),
+          leftBottom: zoneView('leftBottom'),
+          rightTop: zoneView('rightTop'),
+          rightBottom: zoneView('rightBottom'),
+          bottomLeft: zoneView('bottomLeft'),
+          bottomRight: zoneView('bottomRight')
+        }}
+      />
+      {pendingClose ? (
+        <div className="bg-background/80 fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="unsaved-close-title"
+            className="bg-background text-foreground border-border w-full max-w-sm rounded-lg border p-4 shadow-lg"
+          >
+            <h2 id="unsaved-close-title" className="text-sm font-medium">
+              {t('workbench.editor.unsavedTitle')}
+            </h2>
+            <p className="text-muted-foreground mt-2 text-xs">
+              {t('workbench.editor.unsavedDescription', { name: pendingClose.name })}
+            </p>
+            <div className="mt-4 flex justify-end gap-2">
+              <button
+                type="button"
+                className="border-border hover:bg-accent rounded-md border px-3 py-1 text-xs"
+                onClick={() => {
+                  setPendingClose(null)
+                }}
+              >
+                {t('workbench.editor.cancel')}
+              </button>
+              <button
+                type="button"
+                className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-md px-3 py-1 text-xs"
+                onClick={discardAndClose}
+              >
+                {t('workbench.editor.discardAndClose')}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </>
   )
 }
