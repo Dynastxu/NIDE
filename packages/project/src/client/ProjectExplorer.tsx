@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type ReactElement } from 'react'
 import { BookOpen, FilePlus, FileText, Folder, Lightbulb, Pencil, Trash2 } from 'lucide-react'
 import { useHost } from '@nide/sdk'
-import { defineTemplate } from '@nide/ui-contracts'
+import { defineTemplate, type MenuItem } from '@nide/ui-contracts'
 import { Button } from '@nide/ui/components/ui/button'
 import {
   Dialog,
@@ -15,7 +15,7 @@ import {
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@nide/ui/components/ui/empty'
 import { Input } from '@nide/ui/components/ui/input'
 import { Label } from '@nide/ui/components/ui/label'
-import { Tree, type TreeMenuItem, type TreeNode } from '@nide/ui'
+import { Tree, type TreeNode } from '@nide/ui'
 import { useT } from '@nide/i18n'
 import { CompendiumBookDialog, CompendiumEntryDeleteDialog } from './CompendiumDialogs.tsx'
 import type { ScanCompendium, ScanCompendiumEntry } from './compendium-types.ts'
@@ -349,7 +349,7 @@ export const ProjectExplorer = defineTemplate<ProjectExplorerProps>(
      * - 图鉴条目行 → 编辑 / 删除；
      * - 空白处（node 为 null）与其它节点 → 不弹菜单。
      */
-    const menuItems = (node: TreeNode | null): readonly TreeMenuItem[] => {
+    const menuItems = (node: TreeNode | null): readonly MenuItem[] => {
       if (node === null) return []
 
       if (node.id === 'section:compendiums') {
@@ -357,8 +357,10 @@ export const ProjectExplorer = defineTemplate<ProjectExplorerProps>(
           {
             id: 'new-compendium',
             label: t('project.explorer.newCompendium'),
+            group: 'create',
+            priority: 20,
             icon: <BookOpen />,
-            onSelect: () => {
+            action: () => {
               setBookDialog({})
             }
           }
@@ -373,16 +375,20 @@ export const ProjectExplorer = defineTemplate<ProjectExplorerProps>(
           {
             id: 'edit-compendium-entry',
             label: t('project.explorer.editEntry'),
+            group: 'edit',
+            priority: 20,
             icon: <Pencil />,
-            onSelect: () => {
+            action: () => {
               openCompendiumEntry(found.book, found.entry)
             }
           },
           {
             id: 'delete-compendium-entry',
             label: t('project.explorer.deleteEntry'),
+            group: 'danger',
+            priority: 0,
             icon: <Trash2 />,
-            onSelect: () => {
+            action: () => {
               setEntryDeleteTarget(found.entry)
             }
           }
@@ -397,16 +403,20 @@ export const ProjectExplorer = defineTemplate<ProjectExplorerProps>(
           {
             id: 'new-compendium-entry',
             label: t('project.explorer.newEntry'),
+            group: 'create',
+            priority: 20,
             icon: <FilePlus />,
-            onSelect: () => {
+            action: () => {
               openCompendiumEntry(book)
             }
           },
           {
             id: 'edit-compendium-fields',
             label: t('project.explorer.editFields'),
+            group: 'edit',
+            priority: 10,
             icon: <Pencil />,
-            onSelect: () => {
+            action: () => {
               setBookDialog({ book })
             }
           }
@@ -418,8 +428,10 @@ export const ProjectExplorer = defineTemplate<ProjectExplorerProps>(
           {
             id: 'new-chapter',
             label: t('project.explorer.newChapter'),
+            group: 'create',
+            priority: 20,
             icon: <FilePlus />,
-            onSelect: createChapter
+            action: createChapter
           }
         ]
       }
@@ -435,16 +447,20 @@ export const ProjectExplorer = defineTemplate<ProjectExplorerProps>(
           {
             id: 'rename-chapter',
             label: t('project.explorer.renameChapter'),
+            group: 'edit',
+            priority: 20,
             icon: <Pencil />,
-            onSelect: () => {
+            action: () => {
               startRename(target)
             }
           },
           {
             id: 'delete-chapter',
             label: t('project.explorer.deleteChapter'),
+            group: 'danger',
+            priority: 0,
             icon: <Trash2 />,
-            onSelect: () => {
+            action: () => {
               setActionError(null)
               setDeleteTarget(target)
             }
@@ -549,6 +565,7 @@ export const ProjectExplorer = defineTemplate<ProjectExplorerProps>(
           onSelect={setSelected}
           onActivate={activate}
           menuItems={menuItems}
+          menuId="project.explorer"
         />
 
         <Dialog

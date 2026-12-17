@@ -23,6 +23,17 @@ export const messages: Readonly<Record<string, string>> = {
   'ui.tab.close': 'Close tab',
   'ui.toolwindow.more': 'More',
   'ui.toolwindow.close': 'Close tool window',
+  'ui.titlebar.menu': 'Menu',
+
+  /* Title bar menus */
+  'menu.project.title': 'Project',
+  'menu.project.open': 'Open Project…',
+  'menu.project.create': 'New Project…',
+  'menu.window.title': 'Window',
+  'menu.window.settings': 'Settings…',
+  'menu.window.minimize': 'Minimize',
+  'menu.window.toggleMaximize': 'Maximize / Restore',
+  'menu.window.close': 'Close Window',
 
   'welcome.projects.title': 'Projects',
   'welcome.projects.subtitle': 'Open a project to start writing.',
@@ -53,6 +64,14 @@ export const messages: Readonly<Record<string, string>> = {
   'editor.document.unsaved': 'Unsaved',
   'editor.document.saving': 'Saving…',
   'editor.document.save': 'Save',
+
+  'project.titlebar.noProject': 'Select project',
+  'project.titlebar.unopened': 'No project open',
+  'project.titlebar.current': 'Current project',
+  'project.titlebar.recent': 'Recent projects',
+  'project.titlebar.loading': 'Loading…',
+  'project.titlebar.emptyRecent': 'No recent projects',
+  'project.titlebar.openFailed': 'Failed to open project ({reason}): {detail}',
 
   'project.explorer.chapters': 'Chapters',
   'project.explorer.compendiums': 'Compendium',

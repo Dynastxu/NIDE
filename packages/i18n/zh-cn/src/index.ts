@@ -24,6 +24,17 @@ export const messages: Readonly<Record<string, string>> = {
   'ui.tab.close': '关闭标签页',
   'ui.toolwindow.more': '更多',
   'ui.toolwindow.close': '关闭工具窗',
+  'ui.titlebar.menu': '菜单',
+
+  /* 标题栏菜单 */
+  'menu.project.title': '项目',
+  'menu.project.open': '打开项目…',
+  'menu.project.create': '新建项目…',
+  'menu.window.title': '窗口',
+  'menu.window.settings': '设置…',
+  'menu.window.minimize': '最小化',
+  'menu.window.toggleMaximize': '最大化 / 还原',
+  'menu.window.close': '关闭窗口',
 
   /* 欢迎 */
   'welcome.projects.title': '项目',
@@ -55,6 +66,15 @@ export const messages: Readonly<Record<string, string>> = {
   'editor.document.unsaved': '未保存',
   'editor.document.saving': '保存中…',
   'editor.document.save': '保存',
+
+  /* 项目标题栏视图 */
+  'project.titlebar.noProject': '选择项目',
+  'project.titlebar.unopened': '未打开项目',
+  'project.titlebar.current': '当前项目',
+  'project.titlebar.recent': '最近的项目',
+  'project.titlebar.loading': '加载中…',
+  'project.titlebar.emptyRecent': '暂无最近项目',
+  'project.titlebar.openFailed': '打开项目失败（{reason}）：{detail}',
 
   /* 项目文件树 */
   'project.explorer.chapters': '章节',

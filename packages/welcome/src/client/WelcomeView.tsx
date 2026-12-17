@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useState, type ReactElement } from 'react'
 import { FolderOpen, Puzzle } from 'lucide-react'
 import { pickDirectory, useHost, windowControls } from '@nide/sdk'
-import { titleBarActions } from '@nide/ui-contracts'
 import { useT } from '@nide/i18n'
 import { SidebarLayout, SidebarNav, type SidebarNavItem } from '@nide/ui'
 import { PluginList, ProjectList, type WelcomeProject } from './WelcomeContent.tsx'
-import { SettingsAction } from './SettingsAction.tsx'
 import './welcome.css'
 
 /**
@@ -149,9 +147,6 @@ export function WelcomeView(): ReactElement {
   useEffect(() => {
     refresh()
   }, [refresh])
-
-  // 标题栏右侧的"设置"按钮：窗口挂载时注册，卸载时撤销
-  useEffect(() => titleBarActions.register(SettingsAction), [])
 
   return (
     <SidebarLayout

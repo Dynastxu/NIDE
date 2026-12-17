@@ -4,9 +4,22 @@ import { windowControls, type BootInfo } from '@nide/sdk'
 import { I18nProvider, createI18n } from '@nide/i18n'
 import { locale as enLocale, messages as enMessages } from '@nide/i18n-en-us'
 import { locale as zhLocale, messages as zhMessages } from '@nide/i18n-zh-cn'
-import { TitleBar, TitleBarLabel, WindowControls } from '@nide/ui'
-import { useTitleBarActions, useWindowView, windowViews } from '@nide/ui-contracts'
+import {
+  TitleBar,
+  TitleBarLabel,
+  TitleBarLeading,
+  TitleBarSettingsButton,
+  WindowControls
+} from '@nide/ui'
+import {
+  shortcutRegistry,
+  useTitleBarActions,
+  useTitleBarViews,
+  useWindowView,
+  windowViews
+} from '@nide/ui-contracts'
 import { BUILTIN_WINDOW_VIEWS } from './roster.ts'
+import { registerShellMenus } from './shell-menus.tsx'
 import './styles/app.css'
 
 /**
@@ -23,6 +36,9 @@ import './styles/app.css'
 for (const [windowId, view] of Object.entries(BUILTIN_WINDOW_VIEWS)) {
   windowViews.register(windowId, view)
 }
+
+// 壳自己的窗口菜单；项目菜单由 @nide/project 的 client 模块贡献。
+registerShellMenus()
 
 /**
  * 壳级失败提示：注册表里没有这扇窗的界面，或启动信息没注入。
@@ -61,7 +77,11 @@ function ShellFailure(props: { missing?: string; reason?: string | null }): Reac
  */
 function AppFrame(props: { children: React.ReactNode }): React.ReactElement {
   const [maximized, setMaximized] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   const actions = useTitleBarActions()
+  const leftViews = useTitleBarViews('left')
+  const centerViews = useTitleBarViews('center')
+  const rightViews = useTitleBarViews('right')
 
   useEffect(() => {
     const controls = windowControls()
@@ -70,17 +90,66 @@ function AppFrame(props: { children: React.ReactNode }): React.ReactElement {
     })
   }, [])
 
+  // 快捷键监听：每个窗口的渲染进程各装一个，只处理本窗口的注册表（按窗口隔离）。
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent): void => {
+      shortcutRegistry.handleKeyDown(event)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [])
+
+  // 菜单视图展开时按 Esc 收起（菜单下拉自己会先消费 Esc，不会到这里）。
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [menuOpen])
+
   const controls = windowControls()
+
+  const center =
+    centerViews.length > 0 ? (
+      centerViews.map((View, index) => <View key={`center-${index}`} />)
+    ) : (
+      <TitleBarLabel text="NIDE" />
+    )
 
   return (
     <div className="nide-app">
       <TitleBar
         slots={{
-          left: <TitleBarLabel text="NIDE" />,
-          center: null,
+          left: (
+            <TitleBarLeading
+              menuOpen={menuOpen}
+              onToggleMenu={() => {
+                setMenuOpen((current) => !current)
+              }}
+              onMenuAction={() => {
+                setMenuOpen(false)
+              }}
+              views={leftViews}
+            />
+          ),
+          center,
           right: [
-            // 窗口包注册的动作（比如欢迎页的"设置"），排在窗口按钮左边
-            ...actions.map((Action, index) => <Action key={index} />),
+            // 其他包贡献的右侧视图（按 priority 排，大的靠左）
+            ...rightViews.map((View, index) => <View key={`right-${index}`} />),
+            // 窗口包注册的动作（可选），排在默认设置按钮左边
+            ...actions.map((Action, index) => <Action key={`action-${index}`} />),
+            <TitleBarSettingsButton
+              key="settings"
+              onClick={() => {
+                controls.openWindow({ id: 'window-settings', projectPath: null })
+              }}
+            />,
             <WindowControls
               key="window-controls"
               maximized={maximized}
