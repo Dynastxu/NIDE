@@ -2,6 +2,15 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { parseYaml } from '@nide/yaml'
 import type { ProjectConfig } from './config.ts'
+import {
+  compendiumEntryLabel,
+  compendiumFieldNameProblem,
+  fieldRangeProblem,
+  scalarTypeOf,
+  validateCompendiumEntry,
+  type CompendiumEntry,
+  type CompendiumField
+} from './compendium.ts'
 
 /**
  * 扫描项目结构（ADR 0022 的 `chapter/`、`compendium/`、`clue/`）。
@@ -54,21 +63,16 @@ export interface ChapterGroup {
   children: ChapterNode[]
 }
 
-/** 图鉴类别节点。 */
+/** 图鉴本节点。 */
 export interface CompendiumNode {
   kind: 'compendium'
   /** 目录绝对路径 */
   dir: string
   name: string
   fields: CompendiumField[]
+  /** 本目录里的图鉴条目（不含 `compendium.yaml`） */
+  entries: CompendiumEntry[]
   children: CompendiumNode[]
-}
-
-/** 图鉴字段定义。 */
-export interface CompendiumField {
-  name: string
-  /** 原始类型表达式，例如 `int | '未知'` */
-  type: string
 }
 
 /** 线索。 */
@@ -118,9 +122,13 @@ export function scanProject(root: string, config: ProjectConfig): ProjectScan {
   const clues = scanClues(path.resolve(root, CLUE_DIR), errors)
   checkReferences(clues, chapterIds, errors)
 
+  // 图鉴条目的 id 在**全部图鉴本之间**唯一；和章节 id 是两套表
+  const compendiumIds = new Map<string, string>()
+  const compendiums = scanCompendiums(path.resolve(root, config.compendium), errors, compendiumIds)
+
   return {
     chapters,
-    compendiums: scanCompendiums(path.resolve(root, config.compendium), errors),
+    compendiums,
     clues,
     errors
   }
@@ -219,11 +227,19 @@ function scanChapters(dir: string, errors: ScanError[], ids: Map<string, string>
 /**
  * 递归扫描图鉴目录。
  *
+ * 带 `compendium.yaml` 的目录是一个图鉴本：读 `name` / `field[]`，再读同目录里的条目
+ * `.yaml`。没有 `compendium.yaml` 的目录只是容器，递归把子图鉴本冒泡上来。
+ *
  * @param dir - 目录绝对路径
  * @param errors - 错误收集器
- * @returns 图鉴类别节点
+ * @param ids - 全部图鉴条目的 id 表（跨图鉴本查重）
+ * @returns 图鉴本节点
  */
-function scanCompendiums(dir: string, errors: ScanError[]): CompendiumNode[] {
+function scanCompendiums(
+  dir: string,
+  errors: ScanError[],
+  ids: Map<string, string>
+): CompendiumNode[] {
   const entries = readDir(dir, errors)
   const nodes: CompendiumNode[] = []
 
@@ -237,12 +253,28 @@ function scanCompendiums(dir: string, errors: ScanError[]): CompendiumNode[] {
       const meta = readMapping(metaFile, errors, ['name', 'field'])
       const name = meta ? stringField(meta, 'name', metaFile, errors) : undefined
       const fields = meta ? parseFields(meta.field, metaFile, errors) : []
+      const idField = fields.find((field) => field.name === 'id')
+      const idProblem = !idField
+        ? '图鉴必须包含 id 字段（type: str）'
+        : idField.type !== 'str'
+          ? 'id 字段的类型必须是 str'
+          : null
+      if (idProblem) errors.push({ file: metaFile, message: idProblem })
       if (meta && name) {
-        nodes.push({ kind: 'compendium', dir: full, name, fields, children: [] })
+        const bookEntries =
+          idProblem === null ? scanCompendiumEntries(full, fields, ids, errors) : []
+        nodes.push({
+          kind: 'compendium',
+          dir: full,
+          name,
+          fields,
+          entries: bookEntries,
+          children: []
+        })
       }
     }
 
-    const children = scanCompendiums(full, errors)
+    const children = scanCompendiums(full, errors, ids)
     if (!fs.existsSync(metaFile) && children.length > 0) {
       nodes.push(...children)
     }
@@ -252,7 +284,54 @@ function scanCompendiums(dir: string, errors: ScanError[]): CompendiumNode[] {
 }
 
 /**
- * 解析图鉴字段列表。
+ * 扫描一个图鉴本目录里的条目 `.yaml`（`compendium.yaml` 除外）。
+ *
+ * @param dir - 图鉴本目录绝对路径
+ * @param fields - 该图鉴本的字段定义
+ * @param ids - 全局图鉴条目 id 表
+ * @param errors - 错误收集器
+ * @returns 合法条目
+ */
+function scanCompendiumEntries(
+  dir: string,
+  fields: readonly CompendiumField[],
+  ids: Map<string, string>,
+  errors: ScanError[]
+): CompendiumEntry[] {
+  const result: CompendiumEntry[] = []
+  for (const entry of readDir(dir, errors)) {
+    if (entry === 'compendium.yaml' || entry.startsWith('.')) continue
+    if (!/\.ya?ml$/i.test(entry)) continue
+    const file = path.join(dir, entry)
+    if (isDirectory(file)) continue
+
+    const meta = readMapping(file, errors, [], false)
+    if (!meta) continue
+    const validation = validateCompendiumEntry(fields, meta)
+    if (!validation.ok) {
+      errors.push({ file, message: validation.detail })
+      continue
+    }
+    const id = validation.values.id
+    if (typeof id !== 'string') continue
+    const existing = ids.get(id)
+    if (existing) {
+      errors.push({ file, message: `图鉴条目 id ${id} 重复（已在 ${existing} 声明）` })
+      continue
+    }
+    ids.set(id, file)
+    result.push({
+      file,
+      id,
+      values: validation.values,
+      label: compendiumEntryLabel(fields, validation.values)
+    })
+  }
+  return result
+}
+
+/**
+ * 解析图鉴字段列表（ADR 0033）。
  *
  * @param value - `field` 的原始值
  * @param file - 所属文件（错误信息用）
@@ -267,26 +346,53 @@ function parseFields(value: unknown, file: string, errors: ScanError[]): Compend
   }
 
   const fields: CompendiumField[] = []
+  const names: string[] = []
   for (const item of value) {
-    if (typeof item !== 'object' || item === null) {
-      errors.push({ file, message: 'field 的每一项必须是 { name, type }' })
+    if (typeof item !== 'object' || item === null || Array.isArray(item)) {
+      errors.push({ file, message: 'field 的每一项必须是 { name, type, min?, max? }' })
       continue
     }
     const record = item as Record<string, unknown>
-    if (typeof record.name !== 'string' || record.name === '') {
+    for (const key of Object.keys(record)) {
+      if (!['name', 'type', 'min', 'max'].includes(key)) {
+        errors.push({ file, message: `字段的未知键 ${key}` })
+      }
+    }
+    if (typeof record.name !== 'string' || record.name.trim() === '') {
       errors.push({ file, message: 'field[].name 必须是非空字符串' })
       continue
     }
-    if (typeof record.type !== 'string' || record.type === '') {
-      errors.push({ file, message: `字段 ${record.name} 缺少 type` })
+    const name = record.name.trim()
+    const nameProblem = compendiumFieldNameProblem(name, names)
+    if (nameProblem) {
+      errors.push({ file, message: nameProblem })
       continue
     }
-    const problem = typeExpressionProblem(record.type)
+    if (typeof record.type !== 'string' || record.type.trim() === '') {
+      errors.push({ file, message: `字段 ${name} 缺少 type` })
+      continue
+    }
+    const type = record.type.trim()
+    const problem = typeExpressionProblem(type)
     if (problem) {
-      errors.push({ file, message: `字段 ${record.name} 的 type：${problem}` })
+      errors.push({ file, message: `字段 ${name} 的 type：${problem}` })
       continue
     }
-    fields.push({ name: record.name, type: record.type })
+    const field: CompendiumField = { name, type }
+    if (record.min !== undefined) field.min = record.min as number | string
+    if (record.max !== undefined) field.max = record.max as number | string
+    if (scalarTypeOf(type) !== null) {
+      const rangeProblem = fieldRangeProblem(field)
+      if (rangeProblem) {
+        errors.push({ file, message: rangeProblem })
+        continue
+      }
+    } else if (record.min !== undefined || record.max !== undefined) {
+      errors.push({ file, message: `字段 ${name} 的类型 ${type} 不支持范围限制` })
+      continue
+    }
+    fields.push(field)
+    names.push(name)
   }
   return fields
 }
@@ -410,7 +516,8 @@ function checkReferences(
 function readMapping(
   file: string,
   errors: ScanError[],
-  allowed: readonly string[]
+  allowed: readonly string[],
+  checkUnknown = true
 ): Record<string, unknown> | undefined {
   let text: string
   try {
@@ -433,7 +540,7 @@ function readMapping(
 
   const record = parsed.value as Record<string, unknown>
   for (const key of Object.keys(record)) {
-    if (!allowed.includes(key)) errors.push({ file, message: `未知键 ${key}` })
+    if (checkUnknown && !allowed.includes(key)) errors.push({ file, message: `未知键 ${key}` })
   }
   return record
 }

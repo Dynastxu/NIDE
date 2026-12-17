@@ -53,6 +53,34 @@ export const projectPlugin = {
       config: () => service.config(),
       scan: () => service.scan(),
       createChapter: () => service.createChapter(),
+      createCompendium: (name: unknown, fields: unknown) =>
+        service.createCompendium(
+          typeof name === 'string' ? name : '',
+          Array.isArray(fields) ? (fields as Parameters<typeof service.createCompendium>[1]) : []
+        ),
+      updateCompendiumFields: (dir: unknown, fields: unknown) =>
+        service.updateCompendiumFields(
+          typeof dir === 'string' ? dir : '',
+          Array.isArray(fields)
+            ? (fields as Parameters<typeof service.updateCompendiumFields>[1])
+            : []
+        ),
+      createCompendiumEntry: (dir: unknown, values: unknown) =>
+        service.createCompendiumEntry(
+          typeof dir === 'string' ? dir : '',
+          typeof values === 'object' && values !== null && !Array.isArray(values)
+            ? (values as Record<string, unknown>)
+            : {}
+        ),
+      updateCompendiumEntry: (file: unknown, values: unknown) =>
+        service.updateCompendiumEntry(
+          typeof file === 'string' ? file : '',
+          typeof values === 'object' && values !== null && !Array.isArray(values)
+            ? (values as Record<string, unknown>)
+            : {}
+        ),
+      deleteCompendiumEntry: (file: unknown) =>
+        service.deleteCompendiumEntry(typeof file === 'string' ? file : ''),
       renameChapter: (id: unknown, name: unknown) =>
         service.renameChapter(
           typeof id === 'string' ? id : '',

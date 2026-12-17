@@ -13,11 +13,15 @@
 | `createChapter()`：章节根下新建空 `.md` + 同名 `.yaml`；默认"未命名章节"，重名递增后缀；写失败清掉半对文件 | 不改已有文件、不重新扫描 |
 | `renameChapter(id, newName)`：`.md` 与同名 `.yaml` 一起改名并更新 yaml 里的 `name`；校验空名 / 路径分隔符 / Windows 非法字符 / 保留名 `chapter` / 重名；写失败尽量回滚 | 不改 id、不重新扫描 |
 | `deleteChapter(id)`：删掉这一章的 `.md` 与同名 `.yaml` | 不删目录、不碰已打开标签 |
+| `createCompendium(name, fields)`：在 `compendium/` 下建图鉴本目录 + `compendium.yaml`；字段必须含 `id`（`str`），类型预设 `str` / `int` / `float` / `bool` / `date`，可带 `min` / `max` 范围（ADR 0033） | 不重命名 / 删除图鉴本 |
+| `updateCompendiumFields(dir, fields)`：只重写 `compendium.yaml` 的 `name` / `field[]`；旧条目值不迁移 | 不改目录名、不改旧条目 |
+| `createCompendiumEntry(dir, values)` / `updateCompendiumEntry(file, values)`：条目一个 `.yaml`（平铺 `id` + 字段值）；`id` 用户填写、非空字符串、全部图鉴本间唯一；校验类型与范围 | 不做类型转换；不级联更新引用 |
+| `deleteCompendiumEntry(file)`：删一个条目的 `.yaml` | 不删图鉴本 / 其它条目 |
 | `projects.json`：最近列表（去重、置顶、上限 20）+ 当前项目 | |
 | 事件：`project/opened`、`project/closed` | |
-| RPC：`project.list` / `current` / `config` / `open` / `close` / `scan` / `create` / `createChapter` / `renameChapter` / `deleteChapter` | |
+| RPC：`project.list` / `current` / `config` / `open` / `close` / `scan` / `create` / `createChapter` / `renameChapter` / `deleteChapter` / `createCompendium` / `updateCompendiumFields` / `createCompendiumEntry` / `updateCompendiumEntry` / `deleteCompendiumEntry` | |
 
-| `scan()`：章节树（卷 `chapter.yaml`、每章 `.md` + 同级 `.yaml`）、图鉴字段、线索与引用校验 | 不渲染、不写盘 |
+| `scan()`：章节树（卷 `chapter.yaml`、每章 `.md` + 同级 `.yaml`）、图鉴本（`compendium.yaml` 字段 + 同目录条目 `.yaml`，校验类型 / 范围 / 跨图鉴本 id 唯一）、线索与引用校验 | 不渲染、不写盘 |
 
 ## 结构
 
@@ -25,9 +29,11 @@
 | --- | --- |
 | `src/domain/config.ts` | 配置契约：默认值、`parseProjectConfig`、`serializeProjectConfig`、`resolveProjectPaths`（纯函数） |
 | `src/domain/store.ts` | `projects.json`：容错解析、去重、置顶、上限 |
-| `src/service.ts` | `ProjectService`：open / close / current / list / config / create / scan / createChapter / renameChapter / deleteChapter；不碰 Cordis |
+| `src/domain/compendium.ts` | 图鉴纯规则：字段预设类型、`min` / `max` 范围语义、`id` 必填、条目值类型校验、显示名 |
+| `src/service.ts` | `ProjectService`：open / close / current / list / config / create / scan / 章节 CRUD / 图鉴本与条目 CRUD；不碰 Cordis |
 | `src/host/index.ts` | 插件：`declare module 'cordis'` + `provide('project')` + RPC |
-| `src/client/ProjectExplorer.tsx` | 工作台文件树视图（用 `@nide/ui` 的 `Tree`）；右键菜单上下文相关："章节"分组行 → 新建章节；章节行 → 重命名 / 删除（弹窗输入 / 确认，成功后通过回调让工作台更新标签并重扫） |
+| `src/client/ProjectExplorer.tsx` | 工作台文件树视图（用 `@nide/ui` 的 `Tree`）；右键菜单上下文相关："章节"分组 → 新建章节 / 章节行 → 重命名·删除；"图鉴"分组 → 新建图鉴本 / 图鉴本行 → 新建条目·编辑字段 / 条目行 → 编辑·删除（弹窗成功后重扫；章节变更通过回调让工作台更新标签） |
+| `src/client/CompendiumDialogs.tsx` | 图鉴本字段表 / 图鉴条目 / 删除条目确认三个 shadcn Dialog 表单；字段类型下拉、范围输入、按所属图鉴本字段渲染条目表单 |
 
 ## 边界
 

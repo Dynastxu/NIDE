@@ -101,6 +101,8 @@ describe('scanProject · compendium', () => {
       [
         'name: 角色图鉴',
         'field:',
+        '  - name: id',
+        '    type: str',
         '  - name: 名称',
         '    type: str',
         '  - name: 年龄',
@@ -113,9 +115,11 @@ describe('scanProject · compendium', () => {
     expect(result.compendiums[0]).toMatchObject({
       name: '角色图鉴',
       fields: [
+        { name: 'id', type: 'str' },
         { name: '名称', type: 'str' },
         { name: '年龄', type: "int | '未知'" }
-      ]
+      ],
+      entries: []
     })
   })
 

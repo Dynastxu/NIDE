@@ -17,6 +17,12 @@ import { Input } from '@nide/ui/components/ui/input'
 import { Label } from '@nide/ui/components/ui/label'
 import { Tree, type TreeMenuItem, type TreeNode } from '@nide/ui'
 import { useT } from '@nide/i18n'
+import {
+  CompendiumBookDialog,
+  CompendiumEntryDeleteDialog,
+  CompendiumEntryDialog
+} from './CompendiumDialogs.tsx'
+import type { ScanCompendium, ScanCompendiumEntry } from './compendium-types.ts'
 
 /**
  * 工作台的文件树视图（project 的 client 半）。
@@ -32,14 +38,6 @@ interface ScanChapter {
   dir?: string
   file?: string
   children?: ScanChapter[]
-}
-
-/** 扫描结果里的图鉴节点。 */
-interface ScanCompendium {
-  kind: 'compendium'
-  dir: string
-  name: string
-  children: ScanCompendium[]
 }
 
 /** 扫描结果里的线索。 */
@@ -73,14 +71,58 @@ function chapterNodes(nodes: readonly ScanChapter[]): TreeNode[] {
   }))
 }
 
-/** 图鉴树 → 树节点。 */
+/** 图鉴树 → 树节点：图鉴本下先列条目，再列嵌套的子图鉴本。 */
 function compendiumNodes(nodes: readonly ScanCompendium[]): TreeNode[] {
   return nodes.map((node) => ({
     id: `compendium:${node.dir}`,
     label: node.name,
     icon: <BookOpen />,
-    children: compendiumNodes(node.children)
+    children: [
+      ...node.entries.map((entry) => ({
+        id: `compendium-entry:${entry.file}`,
+        label: entry.label,
+        icon: <FileText />
+      })),
+      ...compendiumNodes(node.children)
+    ]
   }))
+}
+
+/**
+ * 按树节点 id 在某本图鉴（或它的嵌套子图鉴）里找条目。
+ *
+ * @param nodes - 图鉴树
+ * @param treeId - `compendium-entry:<file>` 形式的树节点 id
+ * @returns 所属图鉴本与条目；找不到时为 `null`
+ */
+function findCompendiumEntry(
+  nodes: readonly ScanCompendium[],
+  treeId: string
+): { book: ScanCompendium; entry: ScanCompendiumEntry } | null {
+  for (const node of nodes) {
+    for (const entry of node.entries) {
+      if (`compendium-entry:${entry.file}` === treeId) return { book: node, entry }
+    }
+    const found = findCompendiumEntry(node.children, treeId)
+    if (found) return found
+  }
+  return null
+}
+
+/**
+ * 按 `compendium:<dir>` 树节点 id 递归找图鉴本。
+ *
+ * @param nodes - 图鉴树
+ * @param treeId - 树节点 id
+ * @returns 图鉴本；找不到时为 `null`
+ */
+function findCompendium(nodes: readonly ScanCompendium[], treeId: string): ScanCompendium | null {
+  for (const node of nodes) {
+    if (`compendium:${node.dir}` === treeId) return node
+    const found = findCompendium(node.children, treeId)
+    if (found) return found
+  }
+  return null
 }
 
 /** 在章节树里按树节点 id 找一个可打开的章节正文文件。 */
@@ -152,6 +194,15 @@ export const ProjectExplorer = defineTemplate<ProjectExplorerProps>(
     } | null>(null)
     /** 重命名 / 删除弹窗里的错误文字。 */
     const [actionError, setActionError] = useState<string | null>(null)
+    /** 新建 / 编辑图鉴本字段表的对话框；`book` 为空表示新建。 */
+    const [bookDialog, setBookDialog] = useState<{ book?: ScanCompendium } | null>(null)
+    /** 新建 / 编辑图鉴条目的对话框；`entry` 为空表示新建。 */
+    const [entryDialog, setEntryDialog] = useState<{
+      book: ScanCompendium
+      entry?: ScanCompendiumEntry
+    } | null>(null)
+    /** 等待确认删除的图鉴条目。 */
+    const [entryDeleteTarget, setEntryDeleteTarget] = useState<ScanCompendiumEntry | null>(null)
 
     /** 重新扫描当前项目（新建章节之后也靠它刷新树）。 */
     const reload = useCallback((): void => {
@@ -281,12 +332,74 @@ export const ProjectExplorer = defineTemplate<ProjectExplorerProps>(
 
     /**
      * 上下文相关的右键菜单：
-     * - "章节"分组行 → 新建章节；
-     * - 章节行 → 重命名 / 删除；
+     * - "章节"分组行 → 新建章节；章节行 → 重命名 / 删除；
+     * - "图鉴"分组行 → 新建图鉴本；图鉴本行 → 新建条目 / 编辑字段；
+     * - 图鉴条目行 → 编辑 / 删除；
      * - 空白处（node 为 null）与其它节点 → 不弹菜单。
      */
     const menuItems = (node: TreeNode | null): readonly TreeMenuItem[] => {
       if (node === null) return []
+
+      if (node.id === 'section:compendiums') {
+        return [
+          {
+            id: 'new-compendium',
+            label: t('project.explorer.newCompendium'),
+            icon: <BookOpen />,
+            onSelect: () => {
+              setBookDialog({})
+            }
+          }
+        ]
+      }
+
+      if (node.id.startsWith('compendium-entry:')) {
+        if (!scan || scan === 'loading') return []
+        const found = findCompendiumEntry(scan.compendiums, node.id)
+        if (!found) return []
+        return [
+          {
+            id: 'edit-compendium-entry',
+            label: t('project.explorer.editEntry'),
+            icon: <Pencil />,
+            onSelect: () => {
+              setEntryDialog({ book: found.book, entry: found.entry })
+            }
+          },
+          {
+            id: 'delete-compendium-entry',
+            label: t('project.explorer.deleteEntry'),
+            icon: <Trash2 />,
+            onSelect: () => {
+              setEntryDeleteTarget(found.entry)
+            }
+          }
+        ]
+      }
+
+      if (node.id.startsWith('compendium:')) {
+        if (!scan || scan === 'loading') return []
+        const book = findCompendium(scan.compendiums, node.id)
+        if (!book) return []
+        return [
+          {
+            id: 'new-compendium-entry',
+            label: t('project.explorer.newEntry'),
+            icon: <FilePlus />,
+            onSelect: () => {
+              setEntryDialog({ book })
+            }
+          },
+          {
+            id: 'edit-compendium-fields',
+            label: t('project.explorer.editFields'),
+            icon: <Pencil />,
+            onSelect: () => {
+              setBookDialog({ book })
+            }
+          }
+        ]
+      }
 
       if (node.id === 'section:chapters') {
         return [
@@ -383,6 +496,16 @@ export const ProjectExplorer = defineTemplate<ProjectExplorerProps>(
 
     /** 双击：章节正文打开 `.md`，线索打开自己的 YAML；目录 / 分组 / 图鉴不打开。 */
     const activate = (id: string): void => {
+      if (id.startsWith('compendium-entry:')) {
+        const found = findCompendiumEntry(scan.compendiums, id)
+        if (found) setEntryDialog({ book: found.book, entry: found.entry })
+        return
+      }
+      if (id.startsWith('compendium:')) {
+        const book = findCompendium(scan.compendiums, id)
+        if (book) setBookDialog({ book })
+        return
+      }
       if (id.startsWith('chapter:')) {
         const chapter = findChapterFile(scan.chapters, id)
         if (chapter?.file) {
@@ -497,6 +620,45 @@ export const ProjectExplorer = defineTemplate<ProjectExplorerProps>(
             </DialogFooter>
           </DialogContent>
         </Dialog>
+        {bookDialog ? (
+          <CompendiumBookDialog
+            {...(bookDialog.book ? { book: bookDialog.book } : {})}
+            onClose={() => {
+              setBookDialog(null)
+            }}
+            onSaved={() => {
+              setBookDialog(null)
+              reload()
+            }}
+          />
+        ) : null}
+
+        {entryDialog ? (
+          <CompendiumEntryDialog
+            book={entryDialog.book}
+            {...(entryDialog.entry ? { entry: entryDialog.entry } : {})}
+            onClose={() => {
+              setEntryDialog(null)
+            }}
+            onSaved={() => {
+              setEntryDialog(null)
+              reload()
+            }}
+          />
+        ) : null}
+
+        {entryDeleteTarget ? (
+          <CompendiumEntryDeleteDialog
+            entry={entryDeleteTarget}
+            onClose={() => {
+              setEntryDeleteTarget(null)
+            }}
+            onSaved={() => {
+              setEntryDeleteTarget(null)
+              reload()
+            }}
+          />
+        ) : null}
       </>
     )
   }
