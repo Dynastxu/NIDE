@@ -127,7 +127,15 @@ export default defineConfig({
     // pnpm 严格依赖下必须在根 devDependencies 显式装这两个 7.x preset，否则插桩会报
     // Cannot find module（装成 8.x 则会因 allowDeclareFields 被移除而报错）。
     // 注意 2：reactDevToolsReact19Shim 是 0.10.2 的 React 19 / 自定义 root 兼容补丁（见定义处）。
-    plugins: [reactDevToolsReact19Shim, reactDevToolsPlus(), react(), tailwindcss()],
+    // 注意 3：关闭内置的 React Scan plugin。0.10.2 会无条件注册 React Scan（autoStart），
+    // 其 shadow DOM 工具栏的 Tailwind 指令没有被编译，布局高度会变成 1677 万像素，
+    // 把整个窗口撑出横向 / 纵向滚动条（窗口底部出现白色区域）。我们只用组件树面板。
+    plugins: [
+      reactDevToolsReact19Shim,
+      reactDevToolsPlus({ scan: { enabled: false, showToolbar: false } }),
+      react(),
+      tailwindcss()
+    ],
     build: {
       outDir: fromRoot('out/renderer'),
       rollupOptions: { input: fromRoot('apps/desktop/src/renderer/index.html') }
