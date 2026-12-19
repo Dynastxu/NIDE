@@ -98,15 +98,33 @@ function AppFrame(props: { children: React.ReactNode }): React.ReactElement {
     }
   }, [])
 
-  // 菜单视图展开时按 Esc 收起（菜单下拉自己会先消费 Esc，不会到这里）。
+  // 菜单视图是临时状态：按 Esc、点击菜单视图之外（不含打开的下拉）、窗口失焦都收起，
+  // 回到原来的项目下拉（参考 WebStorm）。菜单下拉自己会先消费 Esc，不会到这里。
   useEffect(() => {
     if (!isProjectWindow || !menuOpen) return
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') setMenuOpen(false)
     }
+    const onBlur = (): void => {
+      setMenuOpen(false)
+    }
+    const onPointerDown = (event: PointerEvent): void => {
+      const target = event.target
+      if (
+        target instanceof Element &&
+        target.closest('.nide-titlebar__left, [data-slot="menubar-content"], [role="menu"]')
+      ) {
+        return
+      }
+      setMenuOpen(false)
+    }
     window.addEventListener('keydown', onKeyDown)
+    window.addEventListener('blur', onBlur)
+    document.addEventListener('pointerdown', onPointerDown, true)
     return () => {
       window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('blur', onBlur)
+      document.removeEventListener('pointerdown', onPointerDown, true)
     }
   }, [isProjectWindow, menuOpen])
 
