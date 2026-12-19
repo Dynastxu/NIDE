@@ -28,7 +28,6 @@ const render = (props: {
         onOpen={noop}
         onCreate={noop}
         onOpenDirectory={noop}
-        onRefresh={noop}
       />
     </I18nProvider>
   )
@@ -53,6 +52,12 @@ describe('ProjectList（项目页）', () => {
     expect(html).toContain('新建项目')
     expect(html).toContain('打开项目')
     expect(html).not.toMatch(/\sdisabled(?:=|\s|>)/)
+  })
+
+  it('右上角是新建项目按钮，不再提供刷新', () => {
+    const html = render({ projects })
+    expect(html).toContain('新建项目')
+    expect(html).not.toContain('刷新')
   })
 
   it('有错误时显示错误', () => {

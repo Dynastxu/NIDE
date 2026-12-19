@@ -37,7 +37,6 @@ export const messages: Readonly<Record<string, string>> = {
 
   'welcome.projects.title': 'Projects',
   'welcome.projects.subtitle': 'Open a project to start writing.',
-  'welcome.projects.refresh': 'Refresh',
   'welcome.projects.emptyTitle': 'No projects yet',
   'welcome.projects.emptyDescription':
     'Create a project or open an existing folder. Recently opened projects show up here.',
@@ -45,8 +44,6 @@ export const messages: Readonly<Record<string, string>> = {
   'welcome.projects.open': 'Open project',
   'welcome.projects.picked': 'Selected folder: {path}',
   'welcome.projects.cancelled': 'Selection cancelled',
-  'welcome.projects.created': 'Project created: {path}',
-  'welcome.projects.opened': 'Project opened: {path}',
   'welcome.projects.actionFailed': 'Failed ({reason}): {detail}',
   'welcome.projects.disabledHint': 'Available after the file dialog lands (M1)',
   'welcome.plugins.title': 'Plugins',

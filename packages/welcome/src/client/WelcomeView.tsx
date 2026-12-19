@@ -56,10 +56,10 @@ export function WelcomeView(): ReactElement {
   }, [host])
 
   /**
-   * 新建或打开一个目录，成功后刷新列表并打开工作台窗口。
+   * 新建或打开一个目录，成功后打开工作台窗口并关闭当前欢迎窗口。
    *
    * 两条入口（选目录 / 点最近项目）都走这里，避免只有一条路会开窗。
-   * 每一步都写一条可见提示：没反应时能看出卡在第几步。
+   * 成功时不写"已打开项目"提示——窗口直接切到工作台；失败仍留在欢迎页显示错误。
    *
    * @param mode - create 新建，open 打开已有
    * @param dir - 项目根目录
@@ -93,13 +93,9 @@ export function WelcomeView(): ReactElement {
             return
           }
           setError(null)
-          setNotice(
-            t(mode === 'create' ? 'welcome.projects.created' : 'welcome.projects.opened', {
-              path: dir
-            })
-          )
-          refresh()
+          setNotice(null)
           windowControls().openWindow({ id: 'window-workbench', projectPath: dir })
+          windowControls().close()
         } catch (reason) {
           setError(reason instanceof Error ? reason.message : String(reason))
           setNotice(null)
@@ -108,7 +104,7 @@ export function WelcomeView(): ReactElement {
         }
       })()
     },
-    [host, refresh, t]
+    [host, t]
   )
 
   /**
@@ -177,7 +173,6 @@ export function WelcomeView(): ReactElement {
               onOpenDirectory={() => {
                 chooseDirectory('open')
               }}
-              onRefresh={refresh}
             />
           ) : (
             <PluginList />

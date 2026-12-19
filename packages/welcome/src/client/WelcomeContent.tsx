@@ -38,13 +38,11 @@ export interface ProjectListProps {
   onCreate: () => void
   /** 点"打开项目"时调用（打开选目录对话框） */
   onOpenDirectory: () => void
-  /** 点"刷新"时调用 */
-  onRefresh: () => void
   /** 正在处理某个动作时禁用 */
   busy?: boolean
   /** 上一步失败的原因 */
   error?: string | null
-  /** 上一步成功的提示（新建/打开之后） */
+  /** 上一步提示（取消选择文件对话框） */
   notice?: string | null
 }
 
@@ -62,12 +60,11 @@ export const ProjectList = defineTemplate<ProjectListProps>({ name: 'ProjectList
           <p className="text-muted-foreground text-sm">{t('welcome.projects.subtitle')}</p>
         </div>
         <Button
-          label={t('welcome.projects.refresh')}
-          variant="outline"
+          label={t('welcome.projects.create')}
           size="sm"
           disabled={props.busy}
           onClick={() => {
-            props.onRefresh()
+            props.onCreate()
           }}
         />
       </header>

@@ -39,7 +39,6 @@ export const messages: Readonly<Record<string, string>> = {
   /* 欢迎 */
   'welcome.projects.title': '项目',
   'welcome.projects.subtitle': '打开一个项目，开始写作。',
-  'welcome.projects.refresh': '刷新',
   'welcome.projects.emptyTitle': '还没有项目',
   'welcome.projects.emptyDescription':
     '新建一个项目，或打开已有的目录。最近打开的项目会出现在这里。',
@@ -47,8 +46,6 @@ export const messages: Readonly<Record<string, string>> = {
   'welcome.projects.open': '打开项目',
   'welcome.projects.picked': '已选择目录：{path}',
   'welcome.projects.cancelled': '已取消选择',
-  'welcome.projects.created': '已创建项目：{path}',
-  'welcome.projects.opened': '已打开项目：{path}',
   'welcome.projects.actionFailed': '操作失败（{reason}）：{detail}',
   'welcome.projects.disabledHint': '文件对话框能力（M1）落地后可用',
   'welcome.plugins.title': '插件',
