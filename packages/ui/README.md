@@ -18,7 +18,7 @@ shadcn 组件**不是模板**：要进插槽的控件由 `src/kit/` 包一层 `d
 | --- | --- |
 | `src/components/ui/` | shadcn base 组件源码（button / card / separator / scroll-area / sidebar / input / label / empty / dialog / popover / calendar / **menubar / dropdown-menu**）；Dialog 用 Base UI Dialog 原语，Popover 用 Base UI Popover 原语，Menu / Menubar 用 Base UI Menu / Menubar 原语，Calendar 用 react-day-picker；`cn-dialog*` / `cn-popover*` / `cn-calendar*` 取自 base-nova + `tw-animate-css` 的 data-open / data-closed 动画 |
 | `src/kit/DatePicker.tsx` | 日期选择器模板（shadcn base date-picker 示例同款：描边 `Button` 触发器 + `PopoverContent` 里的 `Calendar`；值 `YYYY-MM-DD`、`min` / `max` 禁用越界日期、可清除；date-fns 按 locale 格式化） |
-| `src/kit/` | 模板：终态（Button / Input / TitleBar 的按钮 / TitleBarMenuButton / TitleBarSettingsButton / TitleBarLeading / AppMenubar / Tree / TreeMenu / TabView）与组合（SidebarLayout / TitleBar / SidebarNav / ToolWindow）；Tree 的右键菜单与 AppMenubar 共用 `@nide/ui-contracts` 的 `MenuItem` 分组 / priority / 快捷键约定 |
+| `src/kit/` | 模板：终态（Button / Input / TitleBar 的按钮 / TitleBarMenuButton / TitleBarSettingsButton / TitleBarLeading / AppMenubar / Tree / TreeMenu / TabView）与组合（SidebarLayout / TitleBar / SidebarNav / ToolWindow）；**`TitleBar` 是可复用外框**：最左应用 icon + 左 / 中 / 右三段插槽 + 最右三个窗口控制按钮；Tree 的右键菜单与 AppMenubar 共用 `@nide/ui-contracts` 的 `MenuItem` 分组 / priority / 快捷键约定 |
 | `src/lib/utils.ts` | `cn()`（clsx + tailwind-merge），与 shadcn 上游路径一致 |
 | `src/styles/cn.css` | base 风格的 `cn-*` 类（从 style-vega.css 摘出用到的部分） |
 

@@ -1,16 +1,10 @@
 import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { windowControls, type BootInfo } from '@nide/sdk'
+import { bootInfo, windowControls, type BootInfo } from '@nide/sdk'
 import { I18nProvider, createI18n } from '@nide/i18n'
 import { locale as enLocale, messages as enMessages } from '@nide/i18n-en-us'
 import { locale as zhLocale, messages as zhMessages } from '@nide/i18n-zh-cn'
-import {
-  TitleBar,
-  TitleBarLabel,
-  TitleBarLeading,
-  TitleBarSettingsButton,
-  WindowControls
-} from '@nide/ui'
+import { TitleBar, TitleBarLabel, TitleBarLeading, TitleBarSettingsButton } from '@nide/ui'
 import {
   shortcutRegistry,
   useTitleBarActions,
@@ -68,9 +62,11 @@ function ShellFailure(props: { missing?: string; reason?: string | null }): Reac
 }
 
 /**
- * 应用外框：自绘标题栏 + 窗口内容。
+ * 应用外框：可复用的自绘标题栏（应用 icon + 三段插槽 + 窗口控制）+ 窗口内容。
  *
- * 标题栏三段插槽：左边应用名，中间留空（以后放当前文档名），右边窗口按钮。
+ * 自定义标题栏菜单（菜单按钮 / 菜单视图、项目切换、右侧设置按钮与标题栏视图贡献）
+ * **只在项目窗口（`window-workbench`）显示**；欢迎 / 设置 / 错误窗口只有应用 icon、
+ * 中间的应用名与最右的三个窗口控制按钮。
  *
  * @param props - 窗口内容
  * @returns 外框
@@ -78,6 +74,7 @@ function ShellFailure(props: { missing?: string; reason?: string | null }): Reac
 function AppFrame(props: { children: React.ReactNode }): React.ReactElement {
   const [maximized, setMaximized] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [isProjectWindow] = useState(() => bootInfo()?.window === 'window-workbench')
   const actions = useTitleBarActions()
   const leftViews = useTitleBarViews('left')
   const centerViews = useTitleBarViews('center')
@@ -103,7 +100,7 @@ function AppFrame(props: { children: React.ReactNode }): React.ReactElement {
 
   // 菜单视图展开时按 Esc 收起（菜单下拉自己会先消费 Esc，不会到这里）。
   useEffect(() => {
-    if (!menuOpen) return
+    if (!isProjectWindow || !menuOpen) return
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') setMenuOpen(false)
     }
@@ -111,22 +108,47 @@ function AppFrame(props: { children: React.ReactNode }): React.ReactElement {
     return () => {
       window.removeEventListener('keydown', onKeyDown)
     }
-  }, [menuOpen])
+  }, [isProjectWindow, menuOpen])
 
   const controls = windowControls()
 
   const center =
-    centerViews.length > 0 ? (
+    isProjectWindow && centerViews.length > 0 ? (
       centerViews.map((View, index) => <View key={`center-${index}`} />)
     ) : (
       <TitleBarLabel text="NIDE" />
     )
 
+  const right = isProjectWindow
+    ? [
+        // 其他包贡献的右侧视图（按 priority 排，大的靠左）
+        ...rightViews.map((View, index) => <View key={`right-${index}`} />),
+        // 窗口包注册的动作（可选），排在默认设置按钮左边
+        ...actions.map((Action, index) => <Action key={`action-${index}`} />),
+        <TitleBarSettingsButton
+          key="settings"
+          onClick={() => {
+            controls.openWindow({ id: 'window-settings', projectPath: null })
+          }}
+        />
+      ]
+    : actions.map((Action, index) => <Action key={`action-${index}`} />)
+
   return (
     <div className="nide-app">
       <TitleBar
+        maximized={maximized}
+        onMinimize={() => {
+          controls.minimize()
+        }}
+        onToggleMaximize={() => {
+          controls.toggleMaximize()
+        }}
+        onClose={() => {
+          controls.close()
+        }}
         slots={{
-          left: (
+          left: isProjectWindow ? (
             <TitleBarLeading
               menuOpen={menuOpen}
               onToggleMenu={() => {
@@ -137,33 +159,9 @@ function AppFrame(props: { children: React.ReactNode }): React.ReactElement {
               }}
               views={leftViews}
             />
-          ),
+          ) : null,
           center,
-          right: [
-            // 其他包贡献的右侧视图（按 priority 排，大的靠左）
-            ...rightViews.map((View, index) => <View key={`right-${index}`} />),
-            // 窗口包注册的动作（可选），排在默认设置按钮左边
-            ...actions.map((Action, index) => <Action key={`action-${index}`} />),
-            <TitleBarSettingsButton
-              key="settings"
-              onClick={() => {
-                controls.openWindow({ id: 'window-settings', projectPath: null })
-              }}
-            />,
-            <WindowControls
-              key="window-controls"
-              maximized={maximized}
-              onMinimize={() => {
-                controls.minimize()
-              }}
-              onToggleMaximize={() => {
-                controls.toggleMaximize()
-              }}
-              onClose={() => {
-                controls.close()
-              }}
-            />
-          ]
+          right
         }}
       />
       <div className="nide-app__content">{props.children}</div>

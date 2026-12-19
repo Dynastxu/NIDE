@@ -10,28 +10,47 @@ import { AppMenubar } from './AppMenubar.tsx'
 import './TitleBar.css'
 
 /**
- * 自绘标题栏的属性。
+ * 自绘标题栏的属性（ADR 0034 修订）。
  *
- * 三个插槽都声明了但允许传 `null`——不是每个窗口都三段都用得上。
+ * 标题栏自带最左的应用 icon 与最右的最小化 / 最大化 / 关闭按钮；窗口包 / 能力包只通过
+ * 左 / 中 / 右三段插槽放其它内容（菜单、项目切换、标题等）。不用的插槽传 `null`。
  */
 export interface TitleBarProps {
-  /** 左 / 中 / 右三段；不用的传 `null` */
+  /** 应用 icon 与窗口控制按钮之间的内容：左 / 中 / 右三段；不用的传 `null` */
   slots: Slots<'left' | 'center' | 'right'>
+  /** 当前是否最大化（决定中间按钮是最大化还是还原） */
+  maximized?: boolean
+  /** 点击最小化 */
+  onMinimize: () => void
+  /** 点击最大化 / 还原 */
+  onToggleMaximize: () => void
+  /** 点击关闭 */
+  onClose: () => void
 }
 
 /**
- * 自绘标题栏：左 / 中 / 右三段插槽。
+ * 可复用的自绘标题栏：应用 icon（最左）+ 三段插槽 + 窗口控制按钮（最右）。
  *
- * `frame: false` 的窗口用它替代系统标题栏（ADR 0017）。整条是拖拽区，里面的按钮
- * 用 `.nide-titlebar__no-drag` 排除，否则点不动。
+ * `frame: false` 的窗口用它替代系统标题栏（ADR 0017 / 0034）。整条是拖拽区，插槽里的
+ * 按钮与窗口控制按钮用 `.nide-titlebar__no-drag` 排除，否则点不动。所有窗口共用这一层
+ * 外框；菜单、项目切换、设置按钮等由窗口通过插槽注入（自定义标题栏菜单只在项目窗口）。
  */
 export const TitleBar = defineTemplate<TitleBarProps, [typeof TITLE_BAR_INTERFACE]>(
   { name: 'TitleBar', implements: [TITLE_BAR_INTERFACE] },
   (props) => (
     <header className="nide-titlebar">
+      <span className="nide-titlebar__app" data-slot="titlebar-app-icon" aria-hidden="true">
+        <span className="nide-titlebar__app-mark">N</span>
+      </span>
       <div className="nide-titlebar__left">{props.slots?.left}</div>
       <div className="nide-titlebar__center">{props.slots?.center}</div>
       <div className="nide-titlebar__right">{props.slots?.right}</div>
+      <WindowControls
+        maximized={props.maximized}
+        onMinimize={props.onMinimize}
+        onToggleMaximize={props.onToggleMaximize}
+        onClose={props.onClose}
+      />
     </header>
   )
 )

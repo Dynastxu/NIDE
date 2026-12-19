@@ -19,15 +19,27 @@
 
 ## 结论
 
-### 1. 标题栏视图注册表 `titleBarViews`
+### 1. 可复用标题栏与 `titleBarViews`
 
-放在 `@nide/ui-contracts`：每条贡献 `{ id, region: 'left'|'center'|'right', priority?, component }`，
+**`TitleBar` 是所有窗口共用的外框**（`@nide/ui`）：最左是应用 icon（`N` 标识，与侧栏同款），
+最右是内置的最小化 / 最大化 / 关闭三个窗口控制按钮；`TitleBarProps` 接收
+`maximized` 与三个窗口控制回调；中间只通过 `left / center / right` 三段插槽插入内容
+（不用的传 `null`）。`TITLE_BAR_INTERFACE` 的三段插槽契约保持不变。
+
+**自定义标题栏菜单只在项目窗口（`window-workbench`）显示。** 壳按启动信息里的窗口 id
+决定往插槽里放什么：
+
+- 项目窗口：左插槽 = 菜单按钮 +（菜单视图 ? `AppMenubar` : `titleBarViews` 左区域视图）；
+  中间 = `center` 视图或 NIDE 标题；右侧 = `right` 视图 + 窗口动作 + 默认设置按钮
+  （`TitleBarSettingsButton`，位于窗口控制按钮左侧）。
+- 欢迎 / 设置 / 错误窗口：左右插槽为空（或窗口自己的 `titleBarActions`），中间只显示
+  NIDE 标题；**没有菜单按钮、菜单视图、项目切换、标题栏视图贡献或默认设置按钮**。
+
+`titleBarViews` 放在 `@nide/ui-contracts`：每条贡献 `{ id, region, priority?, component }`，
 同区域按 priority 降序（大的靠左），同权重按注册顺序；重复 id 抛错，撤销只移除自己。
-`TitleBar` 接口的三段插槽保持不变（不破坏 ADR 0024 的公开契约）。
-
-默认实现在 `@nide/ui`：`TitleBarLeading` 负责“菜单按钮 +（菜单视图 ? `AppMenubar` : 左区域视图）”；
-`TitleBarSettingsButton` 是每个窗口都有的默认设置按钮，由壳放在右区域、窗口按钮左侧。
-`titleBarActions` 保留给窗口包的额外右侧动作，但不再是设置按钮的唯一来源。
+注册表本身按窗口隔离；当前只有项目包的 `ProjectTitleBarView` 贡献到 left，且模板自身也只
+在 `window-workbench` 渲染（其他窗口即使拿到模板也返回空位）。`titleBarActions` 保留给
+窗口包的额外右侧动作。
 
 ### 2. 菜单贡献模型 `menus`
 
@@ -70,8 +82,10 @@ keydown 监听。窗口包 / 能力包不需要也不允许跨窗口共享注册
 - `@nide/project`：左侧 `ProjectTitleBarView`（priority 100，当前项目 + 最近项目下拉，打开最近项目
   先 `project.open` 再开 `window-workbench`）；顶栏“项目”菜单（priority 100）：“打开项目…”
   (`Mod+O`)、“新建项目…” (`Mod+Shift+N`)。
-- 壳 `apps/desktop`：顶栏“窗口”菜单（priority 0）：设置 (`Mod+,`)、最小化、最大化/还原、关闭窗口；
-  默认设置按钮在右区域，点开 `window-settings`。
+- 壳 `apps/desktop`：只有项目窗口装配 `TitleBarLeading`（菜单视图）与右侧默认设置按钮；
+  顶栏“窗口”菜单（priority 0）：设置 (`Mod+,`)、最小化、最大化/还原、关闭窗口。
+  设置按钮只在项目窗口出现，点开 `window-settings`；欢迎 / 设置 / 错误窗口使用基础标题栏
+  （应用 icon + 中间 NIDE 标题 + 窗口控制）。
 - 版本控制（git）暂不贡献顶部视图也不留占位，等 `@nide/git` 包实现时再注册。
 
 ## 代价与边界
@@ -80,6 +94,8 @@ keydown 监听。窗口包 / 能力包不需要也不允许跨窗口共享注册
   （`project/client/index.ts` 已处理），否则会触发“重复注册”错误。
 - 菜单快捷键自动注册以条目 id 为命令 id；动态本地右键菜单条目只展示快捷键文本，不自动抢占全局按键。
 - 顶栏菜单默认只列有贡献的菜单；目前是“项目 / 窗口”，不照搬 WebStorm 的全部菜单，也不做空占位。
+- 标题栏自定义内容只属于项目窗口；若未来要让其他窗口也展示菜单或项目切换，需要显式扩展
+  窗口类型条件，而不是把逻辑塞回 `TitleBar`。
 
 ## 何时重看
 

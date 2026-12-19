@@ -88,8 +88,8 @@ export const ProjectTitleBarView = defineTemplate(
 
     const recent = projects.filter((project) => project.path !== currentPath)
 
-    // 设置 / 错误窗口没有项目上下文，不显示项目切换视图（贡献仍注册，主窗口与欢迎窗口可用）。
-    if (boot?.window === 'window-settings' || boot?.window === 'window-error') return null
+    // 自定义标题栏菜单只在项目窗口显示；其他窗口即使拿到这个模板也保持空位。
+    if (boot?.window !== 'window-workbench') return null
 
     return (
       <DropdownMenu
